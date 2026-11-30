@@ -48,7 +48,7 @@ export function HomeBfHero({ giftSavings, backgroundDesktop, backgroundMobile }:
           <h1 id="hbfTitle">We&rsquo;re sitting this one out.</h1>
           <p className="hbf__dek">
             No doorbusters. Two better ideas instead.{" "}
-            <a href={HOME_BF_LETTER_HREF} data-hero-cta="bf_letter">Read why</a>
+            <a href={HOME_BF_LETTER_HREF} data-hero-cta="bf_letter">Read the letter</a>
           </p>
         </div>
         <div className="hbf__right">
