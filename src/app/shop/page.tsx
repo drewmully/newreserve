@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cmGiftHeroLive } from "@/lib/homeHero";
 import {
   getCollectionProducts,
   type ShopifyProduct,
@@ -94,6 +95,7 @@ export async function renderShopPage({ homeHero }: { homeHero?: HomeHeroProps } 
           presentation={presentation}
           journalPosts={journalPosts}
           homeHero={homeHero}
+          cmHero={cmGiftHeroLive()}
         />
       </main>
 
