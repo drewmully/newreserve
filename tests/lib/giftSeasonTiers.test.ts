@@ -18,6 +18,7 @@ import {
   isGiftSaleActive,
   parseGiftTier,
   seasonCountFromLineItems,
+  perSeasonPrice,
   seasonSavings,
   withLivePrices,
 } from "@/lib/gifts/giftSeason";
@@ -52,8 +53,8 @@ describe("Reserve tiers", () => {
   it("Classic prices, SKUs and variant ids", () => {
     expect(GIFT_TIER_OPTIONS.classic.map((o) => [o.seasons, o.price, o.sku, o.variantId])).toEqual([
       [1, 125, "RES-GIFT-C-1S", "51083668553920"],
-      [2, 230, "RES-GIFT-C-2S", "51083670749376"],
-      [4, 420, "RES-GIFT-C-4S", "51083670782144"],
+      [2, 240, "RES-GIFT-C-2S", "51083670749376"],
+      [4, 460, "RES-GIFT-C-4S", "51083670782144"],
     ]);
     expect(GIFT_SEASON_OPTIONS).toBe(GIFT_TIER_OPTIONS.signature);
     expect(GIFT_TIER_OPTIONS.signature.map((o) => o.price)).toEqual([299, 550, 1000]);
@@ -62,11 +63,12 @@ describe("Reserve tiers", () => {
   });
   it("savings are computed within the tier", () => {
     const c = GIFT_TIER_OPTIONS.classic;
-    expect(c.map((o) => seasonSavings(o.price, o.seasons, c[0].price))).toEqual([0, 20, 80]);
+    expect(c.map((o) => seasonSavings(o.price, o.seasons, c[0].price))).toEqual([0, 10, 40]);
+    expect(c.map((o) => perSeasonPrice(o.price, o.seasons))).toEqual([125, 120, 115]);
   });
   it("live prices apply per variant id; Classic falls back to config", () => {
-    const live = withLivePrices(GIFT_TIER_OPTIONS.classic, { "51083670749376": 240 });
-    expect(live.map((o) => o.price)).toEqual([125, 240, 420]);
+    const live = withLivePrices(GIFT_TIER_OPTIONS.classic, { "51083670749376": 250 });
+    expect(live.map((o) => o.price)).toEqual([125, 250, 460]);
   });
   it("parseGiftTier defaults to signature", () => {
     expect(parseGiftTier("classic")).toBe("classic");
@@ -154,10 +156,20 @@ describe("sale display", () => {
     expect(giftSalePrice(229.99, 10)).toBe(206.99);
     expect(giftSalePrice(299, 0)).toBe(299);
     expect(giftSaleDiscount(299, 10)).toBe(29.9);
-    expect(giftSaleDiscount(420, 10)).toBe(42);
+    expect(giftSaleDiscount(460, 10)).toBe(46);
+  });
+  it("sale savings: n x regular 1-season price minus the sale total", () => {
+    const save = (tier: "classic" | "signature", i: number) => {
+      const o = GIFT_TIER_OPTIONS[tier];
+      return seasonSavings(giftSalePrice(o[i].price, 10), o[i].seasons, o[0].price);
+    };
+    expect([save("signature", 1), save("signature", 2)]).toEqual([103, 296]);
+    expect([save("classic", 1), save("classic", 2)]).toEqual([34, 86]);
   });
   it("free shipping threshold is a constant", () => {
     expect(FREE_SHIPPING_THRESHOLD).toBe(150);
+    const lp = readFileSync(path.resolve(__dirname, "../..", "src/app/lp/gift-season/GiftSeasonLPClient.tsx"), "utf8");
+    expect(lp).toMatch(/tier === "signature" \|\| total >= FREE_SHIPPING_THRESHOLD/);
   });
   it("page decides the sale on the server and passes a prop", () => {
     const page = readFileSync(path.resolve(__dirname, "../..", "src/app/lp/gift-season/page.tsx"), "utf8");

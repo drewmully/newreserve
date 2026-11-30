@@ -33,8 +33,8 @@ describe("Gift a Season pricing copy", () => {
     expect(src).not.toMatch(/\$250 per season|\* ?250/);
     expect(src).toMatch(/perSeasonPrice\(total, option\.seasons\)/);
     expect(src).toMatch(/perSeasonPrice\(o\.price, o\.seasons\)/);
-    // Savings are within the tier, at the prices shown (sale-aware).
-    expect(src).toMatch(/seasonSavings\(shown\(o\.price\), o\.seasons, shown\(singlePrice\)\)/);
+    // Savings: n x regular 1-season price minus the (sale) total, within the tier.
+    expect(src).toMatch(/seasonSavings\(shown\(o\.price\), o\.seasons, singlePrice\)/);
     expect(src).not.toMatch(/\$1[0-9]{2}\b|\$[2-9][0-9]{2}\b|\$1,000|10% off/);
     expect(src).not.toMatch(/Save \$\d/);
     expect(src).toMatch(/Paid once, never renews\./);

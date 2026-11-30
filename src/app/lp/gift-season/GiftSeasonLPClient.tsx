@@ -249,8 +249,9 @@ export default function GiftSeasonLPClient({
   );
   const checkoutReady = option.variantId !== "";
   const total = shown(option.price);
-  const freeShipping = total >= FREE_SHIPPING_THRESHOLD;
-  const optionSave = seasonSavings(shown(option.price), option.seasons, shown(singlePrice));
+  // Free at FREE_SHIPPING_THRESHOLD or more; Signature always qualifies.
+  const freeShipping = tier === "signature" || total >= FREE_SHIPPING_THRESHOLD;
+  const optionSave = seasonSavings(shown(option.price), option.seasons, singlePrice);
 
   function handleFirstFocus(e: React.FocusEvent<HTMLElement>) {
     if (formStarted.current) return;
@@ -489,7 +490,7 @@ export default function GiftSeasonLPClient({
                     const active = o.seasons === seasons;
                     const copy = OPTION_COPY[o.seasons];
                     const each = perSeasonPrice(o.price, o.seasons);
-                    const save = seasonSavings(shown(o.price), o.seasons, shown(singlePrice));
+                    const save = seasonSavings(shown(o.price), o.seasons, singlePrice);
                     return (
                       <button
                         key={o.seasons}

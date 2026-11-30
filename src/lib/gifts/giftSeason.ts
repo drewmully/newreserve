@@ -71,7 +71,7 @@ export const GIFT_RESERVE_TIERS = [
     name: "Reserve Classic",
     line: "A stylist-picked Reserve, in their sizes.",
     badges: [] as string[],
-    prices: { 1: 125, 2: 230, 4: 420 },
+    prices: { 1: 125, 2: 240, 4: 460 },
     skuPrefix: "RES-GIFT-C-",
     variantIds: {
       1: envId(process.env.NEXT_PUBLIC_SHOPIFY_GIFT_CLASSIC_1_VARIANT_ID, "51083668553920"),
