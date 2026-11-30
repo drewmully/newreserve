@@ -531,7 +531,7 @@ export default function GiftSeasonLPClient({
                           </div>
                           {save > 0 ? (
                             <div
-                              className={`text-[11px] font-medium leading-snug ${active ? "text-bone" : "text-ember"}`}
+                              className={`text-[11px] font-medium leading-snug ${active ? "text-bone" : "text-[#9a4c14]"}`}
                               data-testid={`season-${o.seasons}-save`}
                             >
                               Save {formatUsd(save)}
@@ -679,7 +679,7 @@ export default function GiftSeasonLPClient({
                         <span>Subtotal</span>
                         <span>{formatUsd(option.price)}</span>
                       </div>
-                      <div className="flex justify-between text-ember" data-testid="gift-sale-line-mobile">
+                      <div className="flex justify-between text-[#9a4c14]" data-testid="gift-sale-line-mobile">
                         <span>{GIFT_SEASON_SALE.name} {GIFT_SEASON_SALE.percentOff}% off</span>
                         <span>-{formatUsd(giftSaleDiscount(option.price, pct))}</span>
                       </div>
@@ -695,7 +695,9 @@ export default function GiftSeasonLPClient({
                     {formatUsd(perSeasonPrice(total, option.seasons))} per season · Paid once, never renews.
                   </div>
                   <div className="mt-0.5 text-[11px] text-charcoal/60" data-testid="season-cadence-mobile">
-                    {option.seasons === 1 ? "Ships once, one Reserve." : "Ships quarterly, one Reserve every 3 months."}{" "}
+                    {option.seasons === 1 ? "Ships once, one Reserve." : "Ships quarterly, one Reserve every 3 months."}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-charcoal/60" data-testid="season-shipping-mobile">
                     {freeShipping ? "Free shipping." : "Shipping calculated at checkout."}
                   </div>
                 </div>
@@ -795,7 +797,7 @@ export default function GiftSeasonLPClient({
                     <span>Subtotal</span>
                     <span data-testid="gift-summary-subtotal">{formatUsd(option.price)}</span>
                   </div>
-                  <div className="flex justify-between text-ember" data-testid="gift-summary-sale">
+                  <div className="flex justify-between text-[#9a4c14]" data-testid="gift-summary-sale">
                     <span>{GIFT_SEASON_SALE.name} {GIFT_SEASON_SALE.percentOff}% off</span>
                     <span>-{formatUsd(giftSaleDiscount(option.price, pct))}</span>
                   </div>
