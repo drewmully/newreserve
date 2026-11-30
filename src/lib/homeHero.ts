@@ -30,6 +30,26 @@ export const HOME_BF_HERO_ENDS_AT = Date.parse("2026-12-02T04:59:00Z");
 export function homeBfHeroLive(now: number = Date.now()): boolean {
   return HOME_BF_HERO_ACTIVE && now < HOME_BF_HERO_ENDS_AT;
 }
+/**
+ * Cyber Monday 2026 gift hero (HomeCmHero): 10% off any Gift a Season.
+ * Replaces the hero on "/" and "/shop" until endsAt, then each page falls
+ * back to what it showed before ("/" the holiday hero, "/shop" the photo
+ * hero). Copy lives here so the eyebrow can change without touching layout.
+ */
+export const CM_GIFT_HERO = {
+  active: true,
+  eyebrow: "Cyber Monday only",
+  headline: "10% off any Gift a Season.",
+  sub: "A prepaid golf apparel gift for 1, 2 or 4 seasons, stylist-picked in their sizes. Ends tonight at midnight ET.",
+  cta: "Give a season",
+  href: "/lp/gift-season",
+  tag: "10% off today",
+  /** Mon 2026-11-30 11:59pm ET. */
+  endsAt: "2026-12-01T04:59:00Z",
+} as const;
+export function cmGiftHeroLive(now: number = Date.now()): boolean {
+  return CM_GIFT_HERO.active && now < Date.parse(CM_GIFT_HERO.endsAt);
+}
 export const HOME_BF_LETTER_HREF = "/blog/why-were-skipping-black-friday-november-2026";
 /**
  * Paused 2026-11-26: everyone gets the photo hero (no swap after load).

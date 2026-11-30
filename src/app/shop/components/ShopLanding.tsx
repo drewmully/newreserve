@@ -19,6 +19,7 @@ import { ShopHeroHotspots } from "./ShopHeroHotspots";
 import { CompactVariantPicker } from "./CompactVariantPicker";
 import { HomeHeroExperiment } from "./HomeHeroExperiment";
 import { HomeBfHero } from "./HomeBfHero";
+import { HomeCmHero } from "./HomeCmHero";
 import "./shop-redesign.css";
 import "./shop-redesign-native.css";
 import "./shop-outfit.css";
@@ -53,7 +54,7 @@ export interface HomeHeroProps {
   bfHero?: boolean;
 }
 
-export function ShopLanding({ products, editProducts = products, productsByCategory, theme, presentation = getShopPresentation(), journalPosts = [], homeHero }: {
+export function ShopLanding({ products, editProducts = products, productsByCategory, theme, presentation = getShopPresentation(), journalPosts = [], homeHero, cmHero = false }: {
   products: ShopifyProduct[];
   /** Seasonal hero, bar and copy. Computed on the server so hydration matches. */
   presentation?: ShopSeasonPresentation;
@@ -62,6 +63,8 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
   theme: SeasonalTheme;
   journalPosts?: Array<{slug: string; title: string; excerpt: string; image: string; imageAlt: string}>;
   homeHero?: HomeHeroProps;
+  /** Cyber Monday gift hero on "/" and "/shop"; decided on the server. */
+  cmHero?: boolean;
 }) {
   const { addItemsToCart, hasShopDiscount, memberPrice, shopDiscountRate } = useMembership();
   const [quick, setQuick] = useState<ShopifyProduct | null>(null);
@@ -146,7 +149,10 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
     <>
       <ScrollToTop />
       <div className="shop-redesign shop-first" style={{ "--accent": theme.accent, "--accent-d": theme.accentDark } as CSSProperties}>
-        {homeHero?.bfHero ? <HomeBfHero giftSavings={homeHero.giftSavings ?? null} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} /> : homeHero ? <HomeHeroExperiment season={presentation.editName} reservePrice={homeHero.reservePrice}>{heroSection}</HomeHeroExperiment> : heroSection}
+        {(() => {
+          const normalHero = homeHero?.bfHero ? <HomeBfHero giftSavings={homeHero.giftSavings ?? null} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} /> : homeHero ? <HomeHeroExperiment season={presentation.editName} reservePrice={homeHero.reservePrice}>{heroSection}</HomeHeroExperiment> : heroSection;
+          return cmHero ? <HomeCmHero page={homeHero ? "home" : "shop"} fallback={normalHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} /> : normalHero;
+        })()}
         <div className="shop-colorway-strip" aria-hidden="true" style={{ background: presentation.colorwayStrip }} />
         <section className="sec" id="edit">
           <div className="wrap">
