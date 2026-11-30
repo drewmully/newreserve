@@ -7,7 +7,10 @@
 
 import {
   GIFT_SEASON_ATTR,
-  GIFT_SEASON_OPTIONS,
+  ALL_GIFT_SEASON_OPTIONS,
+  GIFT_SEASON_SKU_RE,
+  giftTierFromLineItem,
+  parseGiftTier,
   parseShipMode,
   readAttr,
 } from "@/lib/gifts/giftSeason";
@@ -25,8 +28,8 @@ export function giftSeasonLine<T extends LineLike>(lineItems: T[] | null | undef
   return (
     (lineItems ?? []).find((li) => {
       const sku = (li.sku ?? "").trim().toUpperCase();
-      if (/^RES-GIFT-\dS$/.test(sku)) return true;
-      return GIFT_SEASON_OPTIONS.some((o) => o.variantId === String(li.variant_id ?? ""));
+      if (GIFT_SEASON_SKU_RE.test(sku)) return true;
+      return ALL_GIFT_SEASON_OPTIONS.some((o) => o.variantId === String(li.variant_id ?? ""));
     }) ?? null
   );
 }
@@ -41,7 +44,10 @@ export function readGiftSeasonOrderData(order: {
   const notes = order.note_attributes ?? [];
   const pick = (noteKey: string, propKey: string) =>
     readAttr(notes, noteKey) ?? readAttr(props, propKey);
+  const tierAttr = readAttr(notes, GIFT_SEASON_ATTR.tier);
   return {
+    /** Line SKU / variant wins (what was paid for); cart attribute next. */
+    tier: (line ? giftTierFromLineItem(line) : null) ?? parseGiftTier(tierAttr),
     recipientName: pick("gift_recipient_name", "Recipient"),
     recipientEmail: (pick("gift_recipient_email", "_recipient_email") ?? "").toLowerCase(),
     message: readAttr(notes, "gift_message"),

@@ -87,6 +87,8 @@ export interface GiftOrderDoc {
   gift_kind?: "subscription" | "season";
   /** Prepaid box count: 1, 2 or 4. */
   seasons_total?: number;
+  /** Reserve tier the gifter paid for. Missing = Signature (pre-tier docs). */
+  gift_tier?: "classic" | "signature";
   /** Every Shopify order that carries one of the prepaid boxes. */
   box_orders?: GiftSeasonBoxOrder[];
   /** Flat list of box order ids for array-contains lookups. */
@@ -173,6 +175,7 @@ export async function createGiftOrderDoc(
       Pick<
         GiftOrderDoc,
         | "gift_kind"
+        | "gift_tier"
         | "seasons_total"
         | "box_orders"
         | "box_order_ids"

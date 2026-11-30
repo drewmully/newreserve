@@ -3,8 +3,9 @@
 /**
  * /lp/gift-season: Gift a Season of Mully Reserve.
  *
- * Prepaid, one checkout, no auto-renewal, no reveal. The gifter picks 1, 2 or
- * 4 seasons (prices come from the Shopify variants), enters the recipient's
+ * Prepaid, one checkout, no auto-renewal, no reveal. The gifter picks a
+ * Reserve tier (Step 1), 1, 2 or 4 seasons (Step 2, prices come from the
+ * Shopify variants of that tier), enters the recipient's
  * first name and sizes, an optional note and email, and where season 1
  * ships, then pays once through Shopify checkout. Season 1 ships right away.
  * Copy rules: no em dashes, "Reserve" never "box".
@@ -24,11 +25,21 @@ import {
   type GiftHeroVariant,
 } from "./GiftSeasonHero";
 import {
-  GIFT_SEASON_OPTIONS,
+  DEFAULT_GIFT_TIER,
+  FREE_SHIPPING_THRESHOLD,
+  GIFT_RESERVE_TIERS,
+  GIFT_SEASON_SALE,
+  GIFT_TIER_OPTIONS,
   formatUsd,
+  getGiftTier,
+  giftSaleBannerText,
+  giftSaleDiscount,
+  giftSalePrice,
+  isGiftSaleActive,
   perSeasonPrice,
   seasonSavings,
   withLivePrices,
+  type GiftReserveTier,
   type GiftSeasonCount,
 } from "@/lib/gifts/giftSeason";
 import {
@@ -64,7 +75,7 @@ const OPTION_COPY: Record<GiftSeasonCount, { title: string; detail: string; badg
 };
 
 export const GIFT_STEPS = [
-  { title: "Choose a length and their sizes", body: "Pick 1, 2 or 4 seasons, add their usual sizes and a note." },
+  { title: "Choose a Reserve, a length and their sizes", body: "Pick Classic or Signature, 1, 2 or 4 seasons, then add their usual sizes and a note." },
   {
     title: "We ship the first one now",
     body: `Season 1 ships in ${GIFT_SEASON_SHIP_WINDOW}, to them or to you to hand over.`,
@@ -103,16 +114,53 @@ export function giftFaq(timingLine: string) {
   ];
 }
 
+/** Struck-through original plus the sale price, or just the price. */
+function SalePrice({
+  price,
+  percentOff,
+  strikeClassName = "",
+  testId,
+}: {
+  price: number;
+  percentOff: number;
+  strikeClassName?: string;
+  testId?: string;
+}) {
+  if (!(percentOff > 0)) return <span data-testid={testId}>{formatUsd(price)}</span>;
+  return (
+    <span data-testid={testId}>
+      <s className={`font-sans font-normal text-[0.6em] align-middle mr-1.5 decoration-1 ${strikeClassName}`}>
+        <span className="sr-only">Was </span>
+        {formatUsd(price)}
+      </s>
+      <span className="sr-only">Now </span>
+      {formatUsd(giftSalePrice(price, percentOff))}
+    </span>
+  );
+}
+
 export default function GiftSeasonLPClient({
   livePrices = null,
   heroVariant = "a",
+  saleActive = false,
 }: {
+  /** Decided on the server (page.tsx) so SSR and hydration agree. */
+  saleActive?: boolean;
   /** Hero option for Drew's comparison (?hero=a|b). Defaults to A. */
   heroVariant?: GiftHeroVariant;
   /** Live Storefront variant prices keyed by numeric variant id. */
   livePrices?: Record<string, number> | null;
 }) {
-  const options = useMemo(() => withLivePrices(GIFT_SEASON_OPTIONS, livePrices), [livePrices]);
+  const tierOptions = useMemo(
+    () => ({
+      classic: withLivePrices(GIFT_TIER_OPTIONS.classic, livePrices),
+      signature: withLivePrices(GIFT_TIER_OPTIONS.signature, livePrices),
+    }),
+    [livePrices]
+  );
+  const [tier, setTier] = useState<GiftReserveTier>(DEFAULT_GIFT_TIER);
+  const tierConfig = getGiftTier(tier);
+  const options = tierOptions[tier];
   const [seasons, setSeasons] = useState<GiftSeasonCount>(4);
   const [recipientName, setRecipientName] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
@@ -173,8 +221,18 @@ export default function GiftSeasonLPClient({
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setTimeout(() => setNow(Date.now()), 0);
-    return () => clearTimeout(t);
+    // Drop the sale display at endsAt if the page is left open.
+    const left = Date.parse(GIFT_SEASON_SALE.endsAt) - Date.now();
+    const end = left > 0 && left < 86_400_000 ? setTimeout(() => setNow(Date.now()), left + 1000) : null;
+    return () => {
+      clearTimeout(t);
+      if (end) clearTimeout(end);
+    };
   }, []);
+  // Server decides first (no hydration mismatch); the client only turns it off.
+  const saleOn = saleActive && isGiftSaleActive(now);
+  const pct = saleOn ? GIFT_SEASON_SALE.percentOff : 0;
+  const shown = (p: number) => giftSalePrice(p, pct);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -183,11 +241,16 @@ export default function GiftSeasonLPClient({
     [options, seasons]
   );
 
-  const fromPrice = useMemo(() => Math.min(...options.map((o) => o.price)), [options]);
+  const allOptions = useMemo(() => [...tierOptions.classic, ...tierOptions.signature], [tierOptions]);
+  const fromPrice = useMemo(() => Math.min(...allOptions.map((o) => o.price)), [allOptions]);
   const singlePrice = useMemo(
     () => options.find((o) => o.seasons === 1)?.price ?? 0,
     [options]
   );
+  const checkoutReady = option.variantId !== "";
+  const total = shown(option.price);
+  const freeShipping = total >= FREE_SHIPPING_THRESHOLD;
+  const optionSave = seasonSavings(shown(option.price), option.seasons, shown(singlePrice));
 
   function handleFirstFocus(e: React.FocusEvent<HTMLElement>) {
     if (formStarted.current) return;
@@ -211,11 +274,19 @@ export default function GiftSeasonLPClient({
     trackEvent("gift_season_view", { properties: { lp_source: LP_SOURCE, hero: heroVariant } }).catch(() => {});
   }, []);
 
+  function pickTier(next: GiftReserveTier) {
+    setTier(next);
+    trackEvent("gift_season_tier_selected", {
+      properties: { tier: next, seasons, sale: saleOn, lp_source: LP_SOURCE },
+    }).catch(() => {});
+  }
+
   function pick(n: GiftSeasonCount) {
     setSeasons(n);
     trackEvent("gift_season_length_selected", {
       properties: {
         seasons: n,
+        tier,
         value: options.find((o) => o.seasons === n)?.price ?? null,
         lp_source: LP_SOURCE,
       },
@@ -226,6 +297,7 @@ export default function GiftSeasonLPClient({
     setError(null);
     const input = {
       seasons,
+      tier,
       recipientName,
       recipientEmail,
       message,
@@ -246,7 +318,7 @@ export default function GiftSeasonLPClient({
       // Read by the confirmation page for mode-specific next steps.
       window.localStorage.setItem(
         "mully_gift_season_last",
-        JSON.stringify({ t: input.giftToken, name: recipientName.trim(), mode: shipMode, seasons, email: recipientEmail.trim().length > 0, at: Date.now() })
+        JSON.stringify({ t: input.giftToken, name: recipientName.trim(), mode: shipMode, seasons, tier, email: recipientEmail.trim().length > 0, at: Date.now() })
       );
     } catch {
       /* ignore */
@@ -255,7 +327,9 @@ export default function GiftSeasonLPClient({
     trackEvent("gift_season_checkout_clicked", {
       properties: {
         seasons,
-        value: option.price,
+        tier,
+        sale: saleOn,
+        value: total,
         currency: "USD",
         has_message: message.trim().length > 0,
         has_recipient_email: recipientEmail.trim().length > 0,
@@ -281,6 +355,15 @@ export default function GiftSeasonLPClient({
       <style>{`@media (max-width: 639px) { body.gs-hide-chat #helix-chat-container { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity 150ms; } }`}</style>
       <ShopSeasonalHeader accent="#4A3528" returnsLabel="Easy Returns" />
       <main className="pt-24">
+        {saleOn ? (
+          <div
+            className="bg-forest text-bone text-center px-4 py-2.5 text-[12px] sm:text-[13px] leading-snug tracking-[0.01em]"
+            role="note"
+            data-testid="gift-sale-banner"
+          >
+            {giftSaleBannerText()}
+          </div>
+        ) : null}
         <section
           className="lg:grid lg:grid-cols-2 lg:min-h-[calc(100svh-96px)]"
           data-testid={`gift-hero-${heroVariant}`}
@@ -313,12 +396,12 @@ export default function GiftSeasonLPClient({
                     data-testid="gift-hero-cta"
                     className="inline-flex flex-1 items-center justify-center min-h-12 bg-ember hover:bg-ember/90 text-bone px-6 rounded-md text-sm font-medium tracking-wide transition"
                   >
-                    Choose a gift length
+                    Choose the Reserve
                   </a>
                   <div className="shrink-0 text-right">
                     <div className="text-[10px] uppercase tracking-[0.14em] text-[#625e55]">From</div>
-                    <div className="font-serif text-[22px] leading-none text-[#111]" data-testid="gift-hero-from">
-                      {formatUsd(fromPrice)}
+                    <div className="font-serif text-[22px] leading-none text-[#111] whitespace-nowrap" data-testid="gift-hero-from">
+                      <SalePrice price={fromPrice} percentOff={pct} strikeClassName="text-[#625e55]" />
                     </div>
                   </div>
                 </div>
@@ -329,79 +412,141 @@ export default function GiftSeasonLPClient({
                 id="gift-picker"
                 ref={pickerSectionRef}
                 className="mt-10 lg:mt-7 scroll-mt-28"
-                aria-label="Choose a gift length"
+                aria-label="Choose the Reserve and a gift length"
               >
-                  <h2 className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f] mb-2 font-normal" data-testid="gift-step-1-label">
-                    Step 1 of 2 · Choose a gift length
-                  </h2>
-                  <div
-                    ref={pickerRef}
-                    className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2 pt-1"
-                    role="radiogroup"
-                    aria-label="Gift length"
-                  >
-                    {options.map((o) => {
-                      const active = o.seasons === seasons;
-                      const copy = OPTION_COPY[o.seasons];
-                      const each = perSeasonPrice(o.price, o.seasons);
-                      const save = seasonSavings(o.price, o.seasons, singlePrice);
-                      return (
-                        <button
-                          key={o.seasons}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          data-testid={`season-${o.seasons}`}
-                          onClick={() => pick(o.seasons)}
-                          className={`relative text-left rounded-md border px-3 py-3 transition flex sm:block items-center justify-between gap-3 ${
-                            active
-                              ? "border-forest bg-forest text-bone"
-                              : "border-forest/20 bg-bone hover:border-forest/40"
-                          }`}
-                        >
-                          {copy.badge ? (
-                            <span
-                              className={`absolute -top-2 right-2 sm:left-2 sm:right-auto whitespace-nowrap text-[9px] uppercase tracking-[0.12em] px-1.5 py-0.5 rounded ${
-                                active ? "bg-ember text-bone" : "bg-ember/90 text-bone"
-                              }`}
-                            >
-                              {copy.badge}
-                            </span>
-                          ) : null}
-                          <div className="min-w-0">
-                            <div className="text-sm font-medium">{copy.title}</div>
-                            <div className={`text-[11px] mt-0.5 sm:mt-1 leading-snug ${active ? "text-bone/80" : "text-charcoal/60"}`}>
-                              {copy.detail}
-                            </div>
-                          </div>
-                          <div className="text-right sm:text-left sm:mt-2 shrink-0">
-                            <div className={`font-serif text-xl ${active ? "text-bone" : "text-forest"}`}>
-                              {formatUsd(o.price)}
-                            </div>
-                            <div
-                              className={`text-[11px] leading-snug ${active ? "text-bone/85" : "text-charcoal/70"}`}
-                              data-testid={`season-${o.seasons}-each`}
-                            >
-                              {formatUsd(each)} per season
-                            </div>
-                            {save > 0 ? (
-                              <div
-                                className={`text-[11px] font-medium leading-snug ${active ? "text-bone" : "text-ember"}`}
-                                data-testid={`season-${o.seasons}-save`}
+                <h2 className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f] mb-2 font-normal" data-testid="gift-step-1-label">
+                  Step 1 of 3 · Choose the Reserve
+                </h2>
+                <div
+                  ref={pickerRef}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"
+                  role="radiogroup"
+                  aria-label="Reserve"
+                >
+                  {GIFT_RESERVE_TIERS.map((t) => {
+                    const active = t.id === tier;
+                    const from = Math.min(...tierOptions[t.id].map((o) => o.price));
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        data-testid={`tier-${t.id}`}
+                        onClick={() => pickTier(t.id)}
+                        className={`relative text-left rounded-md border px-4 pt-4 pb-3.5 transition flex flex-col ${
+                          active
+                            ? "border-forest bg-forest text-bone"
+                            : "border-forest/20 bg-bone hover:border-forest/40"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="font-serif text-[19px] leading-tight">{t.name}</div>
+                          <span
+                            aria-hidden="true"
+                            className={`mt-1 h-4 w-4 shrink-0 rounded-full border ${
+                              active ? "border-bone border-[5px]" : "border-charcoal/35"
+                            }`}
+                          />
+                        </div>
+                        <div className={`text-[12px] mt-1 leading-snug ${active ? "text-bone/85" : "text-charcoal/70"}`}>
+                          {t.line}
+                        </div>
+                        {t.badges.length ? (
+                          <div className="flex flex-wrap gap-1.5 mt-2.5">
+                            {t.badges.map((b) => (
+                              <span
+                                key={b}
+                                className={`text-[9.5px] uppercase tracking-[0.12em] px-1.5 py-0.5 rounded-sm whitespace-nowrap ${
+                                  active ? "bg-bone/15 text-bone" : "bg-forest/[0.08] text-forest"
+                                }`}
                               >
-                                Save {formatUsd(save)}
-                              </div>
-                            ) : null}
+                                {b}
+                              </span>
+                            ))}
                           </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="text-[11px] text-charcoal/70 mt-3 leading-relaxed" data-testid="gift-season-timing">
-                    {giftSeasonTimingLine({ now })} {QUARTERLY_LINE}
-                  </p>
+                        ) : null}
+                        <div className={`mt-auto pt-3 text-[12px] ${active ? "text-bone/85" : "text-charcoal/70"}`}>
+                          From{" "}
+                          <span className={`font-serif text-[17px] ${active ? "text-bone" : "text-forest"}`} data-testid={`tier-${t.id}-from`}>
+                            <SalePrice price={from} percentOff={pct} strikeClassName={active ? "text-bone/70" : "text-charcoal/55"} />
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
 
-                {/* Desktop: one CTA to step 2, trust row directly under it. */}
+                <h2 className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f] mt-7 mb-2 font-normal" data-testid="gift-step-2-label">
+                  Step 2 of 3 · Choose a gift length
+                </h2>
+                <div
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2 pt-1"
+                  role="radiogroup"
+                  aria-label="Gift length"
+                >
+                  {options.map((o) => {
+                    const active = o.seasons === seasons;
+                    const copy = OPTION_COPY[o.seasons];
+                    const each = perSeasonPrice(o.price, o.seasons);
+                    const save = seasonSavings(shown(o.price), o.seasons, shown(singlePrice));
+                    return (
+                      <button
+                        key={o.seasons}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        data-testid={`season-${o.seasons}`}
+                        onClick={() => pick(o.seasons)}
+                        className={`relative text-left rounded-md border px-3 py-3 transition flex sm:block items-center justify-between gap-3 ${
+                          active
+                            ? "border-forest bg-forest text-bone"
+                            : "border-forest/20 bg-bone hover:border-forest/40"
+                        }`}
+                      >
+                        {copy.badge ? (
+                          <span
+                            className={`absolute -top-2 right-2 sm:left-2 sm:right-auto whitespace-nowrap text-[9px] uppercase tracking-[0.12em] px-1.5 py-0.5 rounded ${
+                              active ? "bg-ember text-bone" : "bg-ember/90 text-bone"
+                            }`}
+                          >
+                            {copy.badge}
+                          </span>
+                        ) : null}
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium">{copy.title}</div>
+                          <div className={`text-[11px] mt-0.5 sm:mt-1 leading-snug ${active ? "text-bone/80" : "text-charcoal/60"}`}>
+                            {copy.detail}
+                          </div>
+                        </div>
+                        <div className="text-right sm:text-left sm:mt-2 shrink-0">
+                          <div className={`font-serif text-xl whitespace-nowrap ${active ? "text-bone" : "text-forest"}`} data-testid={`season-${o.seasons}-price`}>
+                            <SalePrice price={o.price} percentOff={pct} strikeClassName={active ? "text-bone/70" : "text-charcoal/55"} />
+                          </div>
+                          <div
+                            className={`text-[11px] leading-snug ${active ? "text-bone/85" : "text-charcoal/70"}`}
+                            data-testid={`season-${o.seasons}-each`}
+                          >
+                            {formatUsd(shown(each))} per season
+                          </div>
+                          {save > 0 ? (
+                            <div
+                              className={`text-[11px] font-medium leading-snug ${active ? "text-bone" : "text-ember"}`}
+                              data-testid={`season-${o.seasons}-save`}
+                            >
+                              Save {formatUsd(save)}
+                            </div>
+                          ) : null}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-charcoal/70 mt-3 leading-relaxed" data-testid="gift-season-timing">
+                  {giftSeasonTimingLine({ now })} {QUARTERLY_LINE}
+                </p>
+
+                {/* Desktop: one CTA to step 3, trust row directly under it. */}
                 <div className="hidden lg:block mt-5">
                   <a
                     href="#gift-details"
@@ -412,7 +557,7 @@ export default function GiftSeasonLPClient({
                     data-testid="gift-hero-cta-desktop"
                     className="flex w-full items-center justify-center min-h-12 bg-ember hover:bg-ember/90 text-bone px-6 rounded-md text-sm font-medium tracking-wide transition"
                   >
-                    Continue with {option.label} · {formatUsd(option.price)}
+                    Continue with {tierConfig.name}, {option.label} · {formatUsd(total)}
                   </a>
                   <HeroTrustRow className="mt-3 justify-center" />
                 </div>
@@ -427,7 +572,7 @@ export default function GiftSeasonLPClient({
           className="max-w-2xl lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 mt-10 lg:mt-16 scroll-mt-28"
           data-testid="gift-season-details"
         >
-          <div className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f]">Step 2 of 2</div>
+          <div className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f]" data-testid="gift-step-3-label">Step 3 of 3</div>
           <h2 className="font-serif font-normal text-[25px] lg:text-[30px] leading-[1.2] tracking-[-0.025em] text-[#111] mt-1 mb-4">
             Who is it for?
           </h2>
@@ -524,32 +669,56 @@ export default function GiftSeasonLPClient({
                   </fieldset>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-forest/15 lg:hidden">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.14em] text-charcoal/60 whitespace-nowrap">
-                      Reserve gift, {option.label}
+                <div className="mt-4 pt-4 border-t border-forest/15 lg:hidden" data-testid="gift-summary-mobile">
+                  <div className="text-[11px] uppercase tracking-[0.14em] text-charcoal/60">
+                    {tierConfig.name}, {option.label}
+                  </div>
+                  {saleOn ? (
+                    <div className="mt-2 space-y-1 text-[12px] text-[#625e55]">
+                      <div className="flex justify-between">
+                        <span>Subtotal</span>
+                        <span>{formatUsd(option.price)}</span>
+                      </div>
+                      <div className="flex justify-between text-ember" data-testid="gift-sale-line-mobile">
+                        <span>{GIFT_SEASON_SALE.name} {GIFT_SEASON_SALE.percentOff}% off</span>
+                        <span>-{formatUsd(giftSaleDiscount(option.price, pct))}</span>
+                      </div>
                     </div>
-                    <div className="font-serif text-3xl text-forest mt-1" data-testid="season-total">
-                      {formatUsd(option.price)}
-                    </div>
+                  ) : null}
+                  <div className="mt-2 flex items-baseline justify-between">
+                    <span className="text-sm text-[#111]">Total</span>
+                    <span className="font-serif text-3xl text-forest" data-testid="season-total">
+                      {formatUsd(total)}
+                    </span>
                   </div>
                   <div className="mt-1 text-[11px] text-charcoal/60">
-                    {formatUsd(perSeasonPrice(option.price, option.seasons))} per season · Paid once, never renews.
+                    {formatUsd(perSeasonPrice(total, option.seasons))} per season · Paid once, never renews.
                   </div>
                   <div className="mt-0.5 text-[11px] text-charcoal/60" data-testid="season-cadence-mobile">
-                    {option.seasons === 1 ? "Ships once, one Reserve." : "Ships quarterly, one Reserve every 3 months."}
+                    {option.seasons === 1 ? "Ships once, one Reserve." : "Ships quarterly, one Reserve every 3 months."}{" "}
+                    {freeShipping ? "Free shipping." : "Shipping calculated at checkout."}
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleCheckout}
-                  disabled={loading}
+                  disabled={loading || !checkoutReady}
+                  aria-disabled={loading || !checkoutReady}
                   data-testid="gift-season-checkout"
-                  className="w-full mt-4 bg-ember hover:bg-ember/90 disabled:opacity-60 text-bone py-3.5 rounded-md text-sm font-medium tracking-wide transition"
+                  className="w-full mt-4 bg-ember hover:bg-ember/90 disabled:bg-charcoal/25 disabled:text-charcoal/70 disabled:cursor-not-allowed text-bone py-3.5 px-4 rounded-md text-sm font-medium tracking-wide transition"
                 >
-                  {loading ? "Opening checkout..." : `Give ${option.label} · ${formatUsd(option.price)}`}
+                  {!checkoutReady
+                    ? `${tierConfig.name} is not available yet`
+                    : loading
+                      ? "Opening checkout..."
+                      : `Give ${option.label} · ${formatUsd(total)}`}
                 </button>
+                {!checkoutReady ? (
+                  <div className="mt-2 text-center text-[11px] text-charcoal/70" data-testid="gift-season-tier-unavailable">
+                    Choose {getGiftTier(tier === "classic" ? "signature" : "classic").name} in Step 1 to give a Reserve today.
+                  </div>
+                ) : null}
                 <div className="mt-3 text-center text-[11px] text-charcoal/60" data-testid="gift-season-microline">
                   Paid once. Never renews. Secure Shopify checkout.
                 </div>
@@ -574,7 +743,7 @@ export default function GiftSeasonLPClient({
               <div className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f]">Order summary</div>
               <div className="mt-4 flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-sm text-[#111]">Reserve gift, {option.label}</div>
+                  <div className="text-sm text-[#111]">{tierConfig.name}, {option.label}</div>
                   <div className="text-[12px] text-[#625e55] mt-0.5">{OPTION_COPY[option.seasons].detail}</div>
                 </div>
                 <button
@@ -589,18 +758,22 @@ export default function GiftSeasonLPClient({
               <div className="mt-4 pt-4 border-t border-forest/10 space-y-1.5 text-[12px] text-[#625e55]">
                 <div className="flex justify-between">
                   <span>Per season</span>
-                  <span>{formatUsd(perSeasonPrice(option.price, option.seasons))}</span>
+                  <span>{formatUsd(perSeasonPrice(total, option.seasons))}</span>
                 </div>
                 <div className="flex justify-between" data-testid="gift-summary-cadence">
                   <span>Ships</span>
                   <span>{shipCadence(option.seasons)}</span>
                 </div>
-                {seasonSavings(option.price, option.seasons, singlePrice) > 0 ? (
-                  <div className="flex justify-between text-ember">
-                    <span>You save</span>
-                    <span>{formatUsd(seasonSavings(option.price, option.seasons, singlePrice))}</span>
+                {optionSave > 0 ? (
+                  <div className="flex justify-between">
+                    <span>Multi-season saving</span>
+                    <span>{formatUsd(optionSave)}</span>
                   </div>
                 ) : null}
+                <div className="flex justify-between" data-testid="gift-summary-shipping">
+                  <span>Shipping</span>
+                  <span>{freeShipping ? "Free" : "Calculated at checkout"}</span>
+                </div>
                 {recipientName.trim() ? (
                   <div className="flex justify-between">
                     <span>For</span>
@@ -616,10 +789,22 @@ export default function GiftSeasonLPClient({
                   <span data-testid="summary-sizes">{`${requiredSizingCount(sizing).done} of ${requiredSizingCount(sizing).total}`}</span>
                 </div>
               </div>
+              {saleOn ? (
+                <div className="mt-4 pt-4 border-t border-forest/10 space-y-1.5 text-[12px] text-[#625e55]">
+                  <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span data-testid="gift-summary-subtotal">{formatUsd(option.price)}</span>
+                  </div>
+                  <div className="flex justify-between text-ember" data-testid="gift-summary-sale">
+                    <span>{GIFT_SEASON_SALE.name} {GIFT_SEASON_SALE.percentOff}% off</span>
+                    <span>-{formatUsd(giftSaleDiscount(option.price, pct))}</span>
+                  </div>
+                </div>
+              ) : null}
               <div className="mt-4 pt-4 border-t border-forest/10 flex items-baseline justify-between">
                 <span className="text-sm text-[#111]">Total</span>
                 <span className="font-serif text-[28px] leading-none text-[#111]" data-testid="gift-summary-total">
-                  {formatUsd(option.price)}
+                  {formatUsd(total)}
                 </span>
               </div>
               <div className="mt-2 text-right text-[11px] text-[#625e55]">Paid once, never renews.</div>
@@ -663,7 +848,7 @@ export default function GiftSeasonLPClient({
                 className="mt-7 inline-block bg-bone text-forest hover:bg-bone/90 py-3 px-7 rounded-md text-sm font-medium tracking-wide transition"
                 data-testid="gift-moment-cta"
               >
-                Choose a gift length
+                Choose the Reserve
               </button>
             </div>
           </div>

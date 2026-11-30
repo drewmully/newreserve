@@ -21,6 +21,9 @@
 
 export type GiftSeasonCount = 1 | 2 | 4;
 
+/** Reserve tier the gifter picks in Step 1. */
+export type GiftReserveTier = "classic" | "signature";
+
 export interface GiftSeasonOption {
   seasons: GiftSeasonCount;
   label: string;
@@ -29,62 +32,189 @@ export interface GiftSeasonOption {
    *  published. */
   price: number;
   sku: string;
-  /** Numeric Shopify variant id (string to stay JSON safe). */
+  /** Numeric Shopify variant id (string to stay JSON safe). Empty when the
+   *  variant is not configured yet (checkout is disabled for it). */
   variantId: string;
+  tier: GiftReserveTier;
 }
 
 /** Regular Reserve Member price per season (used by the continue offer).
  *  Never $249. Gift prices are separate, see GIFT_SEASON_PRICES. */
 export const RESERVE_SEASON_PRICE = 250;
 
-/**
- * Gift a Season prices set by Drew on 2026-11-11. These mirror the draft
- * Shopify variants (RES-GIFT-1S/2S/4S) and are only a fallback: the LP reads
- * live variant prices from the Storefront when available, and per-season
- * math is always derived from the variant price.
- */
-export const GIFT_SEASON_PRICES: Record<GiftSeasonCount, number> = {
-  1: 299,
-  2: 550,
-  4: 1000,
-};
-
 /** Months between Reserve boxes (normal quarterly cycle). */
 export const SEASON_INTERVAL_MONTHS = 3;
 
-// Draft product "Reserve Gift Season" (gid://shopify/Product/10327639392448)
-// created 2026-11-11. Env overrides let ops swap variants without a deploy.
-const DEFAULT_VARIANT_IDS: Record<GiftSeasonCount, string> = {
-  1: "50765708820672",
-  2: "50765708853440",
-  4: "50765708886208",
-};
-
-function envVariant(n: GiftSeasonCount): string {
-  const raw =
-    n === 1
-      ? process.env.NEXT_PUBLIC_SHOPIFY_GIFT_SEASON_1_VARIANT_ID
-      : n === 2
-        ? process.env.NEXT_PUBLIC_SHOPIFY_GIFT_SEASON_2_VARIANT_ID
-        : process.env.NEXT_PUBLIC_SHOPIFY_GIFT_SEASON_4_VARIANT_ID;
+function envId(raw: string | undefined, fallback: string): string {
   const trimmed = raw?.trim();
-  return trimmed && /^\d+$/.test(trimmed) ? trimmed : DEFAULT_VARIANT_IDS[n];
+  return trimmed && /^\d+$/.test(trimmed) ? trimmed : fallback;
 }
 
-export const GIFT_SEASON_OPTIONS: GiftSeasonOption[] = ([1, 2, 4] as const).map(
-  (seasons) => ({
+/**
+ * Gift a Season Reserve tiers, in display order. Names, copy, badges and
+ * fallback prices live here so they are easy to change. Prices are only a
+ * fallback: the LP reads live variant prices from the Storefront.
+ *
+ * Signature is the original "Reserve Gift Season" product (draft
+ * gid://shopify/Product/10327639392448, RES-GIFT-1S/2S/4S, prices set by
+ * Drew on 2026-11-11). Classic is "Reserve Gift Season Classic" (draft
+ * gid://shopify/Product/10400829112512, RES-GIFT-C-1S/2S/4S, created
+ * 2026-11-30). Env vars override variant ids without a deploy; a tier whose
+ * variant id is empty shows a disabled checkout.
+ *
+ * NEXT_PUBLIC_* must be read with literal property names so Next inlines
+ * them in the client bundle.
+ */
+export const GIFT_RESERVE_TIERS = [
+  {
+    id: "classic",
+    name: "Reserve Classic",
+    line: "A stylist-picked Reserve, in their sizes.",
+    badges: [] as string[],
+    prices: { 1: 125, 2: 230, 4: 420 },
+    skuPrefix: "RES-GIFT-C-",
+    variantIds: {
+      1: envId(process.env.NEXT_PUBLIC_SHOPIFY_GIFT_CLASSIC_1_VARIANT_ID, "51083668553920"),
+      2: envId(process.env.NEXT_PUBLIC_SHOPIFY_GIFT_CLASSIC_2_VARIANT_ID, "51083670749376"),
+      4: envId(process.env.NEXT_PUBLIC_SHOPIFY_GIFT_CLASSIC_4_VARIANT_ID, "51083670782144"),
+    },
+  },
+  {
+    id: "signature",
+    name: "Reserve Signature",
+    line: "Our fullest Reserve, with more pieces and top-shelf brands.",
+    badges: ["Most popular", "Free shipping"],
+    prices: { 1: 299, 2: 550, 4: 1000 },
+    skuPrefix: "RES-GIFT-",
+    variantIds: {
+      1: envId(process.env.NEXT_PUBLIC_SHOPIFY_GIFT_SEASON_1_VARIANT_ID, "50765708820672"),
+      2: envId(process.env.NEXT_PUBLIC_SHOPIFY_GIFT_SEASON_2_VARIANT_ID, "50765708853440"),
+      4: envId(process.env.NEXT_PUBLIC_SHOPIFY_GIFT_SEASON_4_VARIANT_ID, "50765708886208"),
+    },
+  },
+] as const satisfies ReadonlyArray<{
+  id: GiftReserveTier;
+  name: string;
+  line: string;
+  badges: readonly string[];
+  prices: Record<GiftSeasonCount, number>;
+  skuPrefix: string;
+  variantIds: Record<GiftSeasonCount, string>;
+}>;
+
+export type GiftReserveTierConfig = (typeof GIFT_RESERVE_TIERS)[number];
+
+export const DEFAULT_GIFT_TIER: GiftReserveTier = "signature";
+
+export function getGiftTier(tier: GiftReserveTier): GiftReserveTierConfig {
+  return GIFT_RESERVE_TIERS.find((t) => t.id === tier) ?? GIFT_RESERVE_TIERS[1];
+}
+
+export function parseGiftTier(raw: unknown): GiftReserveTier {
+  return String(raw ?? "").trim().toLowerCase() === "classic" ? "classic" : "signature";
+}
+
+/** Signature fallback prices (kept for callers and tests). */
+export const GIFT_SEASON_PRICES: Record<GiftSeasonCount, number> = { ...getGiftTier("signature").prices };
+
+function tierOptions(tier: GiftReserveTierConfig): GiftSeasonOption[] {
+  return ([1, 2, 4] as const).map((seasons) => ({
     seasons,
     label: seasons === 1 ? "1 season" : `${seasons} seasons`,
-    price: GIFT_SEASON_PRICES[seasons],
-    sku: `RES-GIFT-${seasons}S`,
-    variantId: envVariant(seasons),
-  })
-);
+    price: tier.prices[seasons],
+    sku: `${tier.skuPrefix}${seasons}S`,
+    variantId: tier.variantIds[seasons],
+    tier: tier.id,
+  }));
+}
+
+/** Options per tier, in 1 / 2 / 4 order. */
+export const GIFT_TIER_OPTIONS: Record<GiftReserveTier, GiftSeasonOption[]> = {
+  classic: tierOptions(getGiftTier("classic")),
+  signature: tierOptions(getGiftTier("signature")),
+};
+
+/** Signature options (the original product). */
+export const GIFT_SEASON_OPTIONS: GiftSeasonOption[] = GIFT_TIER_OPTIONS.signature;
+
+/** Every option with a configured variant id, across tiers (order matching). */
+export const ALL_GIFT_SEASON_OPTIONS: GiftSeasonOption[] = [
+  ...GIFT_TIER_OPTIONS.classic,
+  ...GIFT_TIER_OPTIONS.signature,
+].filter((o) => o.variantId !== "");
+
+/** Gift season SKU: RES-GIFT-<n>S (Signature) or RES-GIFT-C-<n>S (Classic). */
+export const GIFT_SEASON_SKU_RE = /^RES-GIFT-(C-)?(\d)S$/;
+
+/**
+ * Tier of a paid gift season line: Classic by SKU (RES-GIFT-C-<n>S) or
+ * Classic variant id, otherwise Signature. Null when it is not a gift line.
+ */
+export function giftTierFromLineItem(li: { variant_id?: unknown; sku?: string | null }): GiftReserveTier | null {
+  const m = (li.sku ?? "").trim().toUpperCase().match(GIFT_SEASON_SKU_RE);
+  if (m) return m[1] ? "classic" : "signature";
+  const vid = li.variant_id === null || li.variant_id === undefined ? "" : String(li.variant_id).trim();
+  const byVariant = vid ? ALL_GIFT_SEASON_OPTIONS.find((o) => o.variantId === vid) : undefined;
+  return byVariant ? byVariant.tier : null;
+}
+
+/**
+ * Free US shipping threshold in dollars (moving from $100 to $150, pending
+ * Drew). The LP summary uses it to say whether shipping is free or
+ * calculated at checkout; Shopify applies the real rule.
+ */
+export const FREE_SHIPPING_THRESHOLD = 150;
 
 export function getGiftSeasonOption(
-  seasons: number
+  seasons: number,
+  tier: GiftReserveTier = DEFAULT_GIFT_TIER
 ): GiftSeasonOption | null {
-  return GIFT_SEASON_OPTIONS.find((o) => o.seasons === seasons) ?? null;
+  return GIFT_TIER_OPTIONS[tier]?.find((o) => o.seasons === seasons) ?? null;
+}
+
+// ── Sale display ───────────────────────────────────────────────────────────
+
+/**
+ * Gift a Season sale shown on the LP. Display only: the discount itself is a
+ * Shopify automatic discount, so cart and checkout carry no discount code.
+ * Active only while now < endsAt. Set percentOff to 0 to turn it off.
+ */
+export const GIFT_SEASON_SALE = {
+  percentOff: 10,
+  label: "Cyber Monday only",
+  /** Short name for the summary line ("Cyber Monday 10% off"). */
+  name: "Cyber Monday",
+  endsLine: "Ends tonight at midnight ET.",
+  endsAt: "2026-12-01T04:59:00Z",
+} as const;
+
+export type GiftSeasonSale = {
+  percentOff: number;
+  label: string;
+  name: string;
+  endsLine: string;
+  endsAt: string;
+};
+
+export function isGiftSaleActive(nowMs: number, sale: GiftSeasonSale = GIFT_SEASON_SALE): boolean {
+  const end = Date.parse(sale.endsAt);
+  return sale.percentOff > 0 && Number.isFinite(end) && nowMs < end;
+}
+
+/** Sale price, rounded to cents. */
+export function giftSalePrice(price: number, percentOff: number): number {
+  if (!(percentOff > 0)) return price;
+  return Math.round(price * (100 - percentOff)) / 100;
+}
+
+/** Discount amount (original minus sale price), in cents-exact dollars. */
+export function giftSaleDiscount(price: number, percentOff: number): number {
+  return Math.round((price - giftSalePrice(price, percentOff)) * 100) / 100;
+}
+
+/** "Cyber Monday only: 10% off any Gift a Season. Ends tonight at midnight ET." */
+export function giftSaleBannerText(sale: GiftSeasonSale = GIFT_SEASON_SALE): string {
+  return `${sale.label}: ${sale.percentOff}% off any Gift a Season. ${sale.endsLine}`;
 }
 
 /** Price per season derived from the variant price (cents-rounded). */
@@ -123,7 +253,7 @@ export function withLivePrices(
 ): GiftSeasonOption[] {
   if (!live) return options;
   return options.map((o) => {
-    const p = live[o.variantId];
+    const p = o.variantId ? live[o.variantId] : undefined;
     return typeof p === "number" && Number.isFinite(p) && p > 0 ? { ...o, price: p } : o;
   });
 }
@@ -143,7 +273,7 @@ function normalizeVariantId(v: unknown): string | null {
 
 /**
  * Resolve the season count from a paid order's line items. Matches on
- * variant id first, then SKU (RES-GIFT-<n>S) so an env swap can't strand an
+ * variant id first, then SKU (RES-GIFT-<n>S or RES-GIFT-C-<n>S) so an env swap can't strand an
  * order. Returns null if no gift season line is present.
  */
 export function seasonCountFromLineItems(
@@ -151,11 +281,11 @@ export function seasonCountFromLineItems(
 ): GiftSeasonCount | null {
   for (const li of lineItems ?? []) {
     const vid = normalizeVariantId(li.variant_id);
-    const byVariant = GIFT_SEASON_OPTIONS.find((o) => o.variantId === vid);
+    const byVariant = vid ? ALL_GIFT_SEASON_OPTIONS.find((o) => o.variantId === vid) : undefined;
     if (byVariant) return byVariant.seasons;
-    const skuMatch = (li.sku ?? "").trim().toUpperCase().match(/^RES-GIFT-(\d)S$/);
+    const skuMatch = (li.sku ?? "").trim().toUpperCase().match(GIFT_SEASON_SKU_RE);
     if (skuMatch) {
-      const n = parseSeasonCount(skuMatch[1]);
+      const n = parseSeasonCount(skuMatch[2]);
       if (n) return n;
     }
   }
@@ -166,6 +296,7 @@ export function seasonCountFromLineItems(
 export const GIFT_SEASON_ATTR = {
   kind: "gift_kind", // "season"
   seasons: "gift_seasons", // "1" | "2" | "4"
+  tier: "gift_tier", // "classic" | "signature"
   child: "gift_season_child", // "true" on $0 box orders we create
   parentOrderId: "gift_season_parent_order_id",
   boxNumber: "gift_season_box_number",
