@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import GiftSeasonLPClient from "./GiftSeasonLPClient";
 import { canonical } from "@/lib/seo";
 import { fetchGiftSeasonLivePrices } from "@/lib/gifts/giftSeasonPrices";
+import { isGiftSaleActive } from "@/lib/gifts/giftSeason";
 
 export const revalidate = 300;
 
@@ -33,5 +34,8 @@ export default async function GiftSeasonLPPage({
   const [{ hero }, livePrices] = await Promise.all([searchParams, fetchGiftSeasonLivePrices()]);
   // ?hero=a|b lets Drew compare hero options on the preview. Default A.
   const heroVariant = hero === "b" ? "b" : "a";
-  return <GiftSeasonLPClient livePrices={livePrices} heroVariant={heroVariant} />;
+  // Decided per request on the server so SSR and hydration agree. The
+  // discount itself is a Shopify automatic discount.
+  const saleActive = isGiftSaleActive(Date.now());
+  return <GiftSeasonLPClient livePrices={livePrices} heroVariant={heroVariant} saleActive={saleActive} />;
 }

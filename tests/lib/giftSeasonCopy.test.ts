@@ -31,9 +31,11 @@ describe("Gift a Season pricing copy", () => {
   it("LP has no hard-coded per-season price", () => {
     const src = readFileSync(path.resolve(__dirname, "../..", "src/app/lp/gift-season/GiftSeasonLPClient.tsx"), "utf8");
     expect(src).not.toMatch(/\$250 per season|\* ?250/);
-    expect(src).toMatch(/perSeasonPrice\(option\.price, option\.seasons\)/);
+    expect(src).toMatch(/perSeasonPrice\(total, option\.seasons\)/);
     expect(src).toMatch(/perSeasonPrice\(o\.price, o\.seasons\)/);
-    expect(src).toMatch(/seasonSavings\(o\.price, o\.seasons, singlePrice\)/);
+    // Savings: n x regular 1-season price minus the (sale) total, within the tier.
+    expect(src).toMatch(/seasonSavings\(shown\(o\.price\), o\.seasons, singlePrice\)/);
+    expect(src).not.toMatch(/\$1[0-9]{2}\b|\$[2-9][0-9]{2}\b|\$1,000|10% off/);
     expect(src).not.toMatch(/Save \$\d/);
     expect(src).toMatch(/Paid once, never renews\./);
     expect(src).toMatch(/Paid once\. Never renews\. Secure Shopify checkout\./);
@@ -46,7 +48,8 @@ describe("Gift a Season pricing copy", () => {
     expect(src).toMatch(/giftSeasonTimingLine\(\{ now/);
     for (const m of src.matchAll(/[^\n]*[Ff]ree shipping[^\n]*/g)) {
       const at = m.index ?? 0;
-      expect(src.slice(Math.max(0, at - 200), at)).toMatch(/GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES/);
+      // Either the exchanges flag or the store threshold (FREE_SHIPPING_THRESHOLD).
+      expect(src.slice(Math.max(0, at - 200), at + m[0].length)).toMatch(/GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES|freeShipping \?/);
     }
     expect(src.match(/<details/g)?.length).toBe(1);
     expect(src.match(/\bq: "/g)?.length).toBeGreaterThanOrEqual(4);
@@ -62,7 +65,12 @@ describe("Gift a Season pricing copy", () => {
     expect(lp).toMatch(/\/lp\/discover\/Unboxing-7\.jpg/);
     expect(lp).toMatch(/data-testid="gift-moment"/);
     expect(lp).not.toMatch(/In a typical Reserve|gift-season-examples/);
-    expect(lp).toMatch(/Step 1 of 2 · Choose a gift length/);
+    expect(lp).toMatch(/Step 1 of 3 · Choose the Reserve/);
+    expect(lp).toMatch(/Step 2 of 3 · Choose a gift length/);
+    expect(lp).toMatch(/Step 3 of 3/);
+    expect(lp).not.toMatch(/of 2\b/);
+    expect(lp.indexOf("Step 1 of 3")).toBeLessThan(lp.indexOf("Step 2 of 3"));
+    expect(lp.indexOf("Step 2 of 3")).toBeLessThan(lp.indexOf("Step 3 of 3"));
     expect(lp).toMatch(/returnsLabel="Easy Returns"/);
     expect(lp).toMatch(/gift-order-summary/);
     expect(hero).toMatch(/\/shop\/hero-fall-2026\.jpg/);
@@ -76,7 +84,7 @@ describe("Gift a Season pricing copy", () => {
     // Recipient form is step 2, after the picker.
     expect(lp.indexOf('id="gift-picker"')).toBeLessThan(lp.indexOf('id="gift-details"'));
     expect(lp.indexOf('id="gift-details"')).toBeLessThan(lp.indexOf('name="recipientName"'));
-    expect(lp).toMatch(/Math\.min\(\.\.\.options\.map\(\(o\) => o\.price\)\)/);
+    expect(lp).toMatch(/Math\.min\(\.\.\.allOptions\.map\(\(o\) => o\.price\)\)/);
     expect(lp).not.toMatch(/reserve-founders-hero/);
   });
   it("no reveal: no send date, no self-give toggle, ship mode radio in Step 2", () => {

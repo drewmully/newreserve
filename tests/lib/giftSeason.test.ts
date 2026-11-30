@@ -339,6 +339,7 @@ describe("checkout", () => {
     expect(cart).not.toHaveProperty("sellingPlanId");
     const line = Object.fromEntries(cart.lineAttributes.map((a) => [a.key, a.value]));
     expect(line).toEqual({
+      Reserve: "Reserve Signature",
       Recipient: "Sam",
       Shirt: "L",
       Waist: "34",

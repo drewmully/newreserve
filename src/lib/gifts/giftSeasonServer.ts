@@ -12,7 +12,9 @@ import { SHOPIFY_MEMBERSHIP_PLANS } from "@/lib/membershipConfig";
 import type { GiftOrderDoc } from "@/lib/gifts/giftOrder";
 import {
   GIFT_SEASON_ATTR,
+  getGiftTier,
   giftSeasonChildTags,
+  parseGiftTier,
   isValidGiftAddress,
   needsNextAddress,
   seasonProgress,
@@ -286,9 +288,12 @@ export async function createSeasonBoxOrder(
     throw new Error(`gift ${parentOrderId} has no next-season address`);
   }
 
-  const tags = [...giftSeasonChildTags(boxNumber, seasons), `gift-parent-${parentOrderId}`];
+  const tier = parseGiftTier(gift.gift_tier);
+  const tierName = getGiftTier(tier).name;
+  const tags = [...giftSeasonChildTags(boxNumber, seasons), `gift-tier-${tier}`, `gift-parent-${parentOrderId}`];
   const note = [
     `RESERVE GIFT SEASON: box ${boxNumber} of ${seasons} (prepaid on order #${gift.shopify_order_number}).`,
+    `Tier: ${tierName}`,
     `Recipient: ${gift.recipient_first_name ?? ""} <${gift.recipient_email}>`.trim(),
     formatSizingNote(gift.sizing),
   ].join("\n");
@@ -318,6 +323,7 @@ export async function createSeasonBoxOrder(
           { key: GIFT_SEASON_ATTR.parentOrderId, value: parentOrderId },
           { key: GIFT_SEASON_ATTR.boxNumber, value: String(boxNumber) },
           { key: GIFT_SEASON_ATTR.seasons, value: String(seasons) },
+          { key: GIFT_SEASON_ATTR.tier, value: tier },
           { key: "gift", value: "true" },
         ],
         lineItems: [
@@ -333,6 +339,7 @@ export async function createSeasonBoxOrder(
             // Same line properties as the paid order so the stylist sees
             // sizes on every season.
             customAttributes: [
+              { key: "Reserve", value: tierName },
               ...(gift.recipient_first_name ? [{ key: "Recipient", value: gift.recipient_first_name }] : []),
               ...sizingLineAttributes(sanitizeSizing(gift.sizing)),
               { key: "Season", value: `${boxNumber} of ${seasons}` },

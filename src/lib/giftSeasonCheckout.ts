@@ -20,7 +20,10 @@ import { getStoredAttribution, attributionToCartAttributes } from "./attribution
 import {
   GIFT_SEASON_ATTR,
   SHIP_MODE_COPY,
+  DEFAULT_GIFT_TIER,
   getGiftSeasonOption,
+  getGiftTier,
+  type GiftReserveTier,
   type GiftSeasonCount,
   type GiftShipMode,
 } from "./gifts/giftSeason";
@@ -33,6 +36,8 @@ import {
 
 export interface GiftSeasonCheckoutInput {
   seasons: GiftSeasonCount;
+  /** Reserve tier from Step 1. Defaults to Signature. */
+  tier?: GiftReserveTier;
   recipientName: string;
   /** Optional. Used later for address and sizing updates. */
   recipientEmail: string;
@@ -60,7 +65,9 @@ export function createClientGiftToken(): string {
 }
 
 export function validateGiftSeasonInput(input: GiftSeasonCheckoutInput): string | null {
-  if (!getGiftSeasonOption(input.seasons)) return "Pick a gift length.";
+  const option = getGiftSeasonOption(input.seasons, input.tier ?? DEFAULT_GIFT_TIER);
+  if (!option) return "Pick a gift length.";
+  if (!option.variantId) return `${getGiftTier(option.tier).name} is not available yet. Pick another Reserve.`;
   if (!input.recipientName.trim()) return "Add the recipient's first name.";
   const missing = missingSizing(input.sizing);
   if (missing.length) return `Pick their ${missing[0].toLowerCase()}.`;
@@ -81,12 +88,15 @@ export function buildGiftSeasonCart(input: GiftSeasonCheckoutInput): {
   lineAttributes: Array<{ key: string; value: string }>;
   attributes: Array<{ key: string; value: string }>;
 } {
-  const option = getGiftSeasonOption(input.seasons);
+  const tier = input.tier ?? DEFAULT_GIFT_TIER;
+  const option = getGiftSeasonOption(input.seasons, tier);
   if (!option) throw new Error("Unknown gift length");
+  if (!option.variantId) throw new Error("Gift variant not configured");
   const name = input.recipientName.trim().slice(0, 100);
   const email = input.recipientEmail.trim().toLowerCase();
   const message = input.message.trim().slice(0, MESSAGE_MAX);
   const lineAttributes = [
+    { key: "Reserve", value: getGiftTier(tier).name },
     { key: "Recipient", value: name },
     ...sizingLineAttributes(input.sizing),
     { key: "Ships to", value: SHIP_MODE_COPY[input.shipMode].lineValue },
@@ -99,6 +109,7 @@ export function buildGiftSeasonCart(input: GiftSeasonCheckoutInput): {
     { key: "gift", value: "true" },
     { key: GIFT_SEASON_ATTR.kind, value: "season" },
     { key: GIFT_SEASON_ATTR.seasons, value: String(input.seasons) },
+    { key: GIFT_SEASON_ATTR.tier, value: tier },
     { key: GIFT_SEASON_ATTR.shipMode, value: input.shipMode },
     { key: GIFT_SEASON_ATTR.token, value: input.giftToken },
     { key: "gift_recipient_name", value: name },

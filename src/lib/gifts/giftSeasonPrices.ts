@@ -4,14 +4,16 @@
  * visible to the Storefront yet (draft product) or on any error, and the LP
  * falls back to GIFT_SEASON_PRICES.
  */
-import { GIFT_SEASON_OPTIONS } from "./giftSeason";
+import { ALL_GIFT_SEASON_OPTIONS } from "./giftSeason";
 
 export async function fetchGiftSeasonLivePrices(): Promise<Record<string, number> | null> {
   const domain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
   const token = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN;
   if (!domain || !token) return null;
   try {
-    const ids = GIFT_SEASON_OPTIONS.map((o) => `gid://shopify/ProductVariant/${o.variantId}`);
+    // Signature always; Classic once its variant ids are set (empty ids are
+    // filtered out of ALL_GIFT_SEASON_OPTIONS).
+    const ids = ALL_GIFT_SEASON_OPTIONS.map((o) => `gid://shopify/ProductVariant/${o.variantId}`);
     const res = await fetch(`https://${domain}/api/2024-10/graphql.json`, {
       method: "POST",
       headers: {

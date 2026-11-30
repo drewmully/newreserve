@@ -506,6 +506,7 @@ async function persistGiftSeasonOrder(
     address_source: shipToRecipient && parentAddress ? ("parent_order" as const) : null,
     address_collected_at: shipToRecipient && parentAddress ? now : null,
     gift_kind: "season" as const,
+    gift_tier: g.tier,
     seasons_total: input.seasons,
     box_orders: [
       {
@@ -528,7 +529,7 @@ async function persistGiftSeasonOrder(
     await patchGiftOrder(id, { last_error: "gift season order is missing sizes (check line item properties)" });
   }
   console.log(
-    `[orders-paid] gift season (${input.seasons}, ${g.shipMode}) created for order ${order.id}`
+    `[orders-paid] gift season (${g.tier}, ${input.seasons}, ${g.shipMode}) created for order ${order.id}`
   );
 
   const created = await getGiftOrderById(id);
