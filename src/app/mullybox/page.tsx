@@ -58,6 +58,11 @@ export default function MullyboxComingSoon() {
             <WaitlistForm />
           </div>
         </section>
+        <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#f5f1e8]/60 md:ml-auto">
+          <Link href="/mullybox/legal/terms" className="hover:text-white hover:underline">Terms of Service</Link>
+          <Link href="/mullybox/legal/box-rules" className="hover:text-white hover:underline">Odds and Values</Link>
+          <Link href="/mullybox/legal/privacy" className="hover:text-white hover:underline">Privacy</Link>
+        </footer>
       </div>
     </main>
   );
