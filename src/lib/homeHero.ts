@@ -24,7 +24,7 @@ export const HOME_HERO_FLAG = "home-hero-dual";
  * replaces the photo hero and the dual test on "/" only (not /shop).
  * Set false to bring back the seasonal photo hero.
  */
-export const HOME_BF_HERO_ACTIVE = true;
+export const HOME_BF_HERO_ACTIVE = false;
 /** Auto-off after Cyber Monday: Tue 2026-12-01 11:59pm ET (CMO, 2026-11-27). */
 export const HOME_BF_HERO_ENDS_AT = Date.parse("2026-12-02T04:59:00Z");
 export function homeBfHeroLive(now: number = Date.now()): boolean {
@@ -37,7 +37,7 @@ export function homeBfHeroLive(now: number = Date.now()): boolean {
  * hero). Copy lives here so the eyebrow can change without touching layout.
  */
 export const CM_GIFT_HERO = {
-  active: true,
+  active: false,
   eyebrow: "Cyber Monday only",
   headline: "10% off any Gift a Season.",
   sub: "A prepaid golf apparel gift for 1, 2 or 4 seasons, stylist-picked in their sizes. Ends tonight at midnight ET.",
