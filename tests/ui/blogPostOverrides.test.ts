@@ -71,3 +71,27 @@ describe("money-claim cleanup (Dec 2026)", () => {
     expect(out[1].paragraphs).toEqual(["kept"]);
   });
 });
+
+describe("no hard-coded prices (Dec 2026)", () => {
+  const PRICE_SLUGS = [
+    "golf-capsule-wardrobe-12-essential-pieces",
+    "what-to-wear-private-golf-club-dress-code",
+    "greyson-vs-peter-millar-golf-comparison",
+  ];
+  // Price-band collection labels such as "golf gifts under $100" are category names, not prices.
+  const PRICE = /\$\d(?![\d,]*\]\(\/shop\/gifts\/under-)/;
+
+  it.each(PRICE_SLUGS)("%s overrides and addenda carry no hard-coded price", (slug) => {
+    const text = `${overrideText(slug)} ${addendaText(slug).replace(/under \$100\]\(\/shop\/gifts\/under-100\)/g, "")}`;
+    expect(text).not.toMatch(PRICE);
+    expect(text).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("capsule replace addenda run before the Outer Layer category link append", () => {
+    const heading = "The Outer Layer: Quarter-Zip and Vest";
+    const out = applyAddenda("golf-capsule-wardrobe-12-essential-pieces", [{ heading, paragraphs: ["stored with Price: $125 to $148."] }]);
+    const paras = out.find((s) => s.heading === heading)!.paragraphs;
+    expect(paras.join(" ")).not.toMatch(/\$\d/);
+    expect(paras[paras.length - 1]).toContain("[golf vests for men](/shop/vests)");
+  });
+});
