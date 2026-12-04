@@ -18,12 +18,16 @@ import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { faqPageJsonLd, faqsFor } from "@/lib/blogFaq";
 import { isLetter, LETTER_COLLECTION, letterArticleJsonLd, sentLine } from "@/lib/newsletterCollection";
 import { LetterSignup } from "../LetterSignup";
+import { BlogComparisonTable } from "../BlogComparisonTable";
+import { BlogFaq } from "../BlogFaq";
+import { blogArticleJsonLd } from "@/lib/blogJsonLd";
 
 export const dynamic = "force-dynamic";
 interface Props { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPostBySlug((await params).slug);
-  if (!post) return {};
+  const found = await getPostBySlug((await params).slug);
+  if (!found) return {};
+  const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug] };
   const letter = isLetter(post);
   return { title: `${post.title} | ${letter ? "The Mully Letter" : "Mully Journal"}`, description: post.excerpt, alternates: canonical(`/blog/${post.slug}`),
     openGraph: { title: post.title, description: post.excerpt, type: "article", images: [{ url: post.image, alt: post.imageAlt }],
@@ -56,18 +60,19 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   ]);
   const rows = splitRows(products);
   const sent = letter ? sentLine(post.publishedAt) : null;
-  const faqLd = faqPageJsonLd(faqsFor(sections));
+  // One FAQPage per post: section Q&As (blog_posts.sections) plus the coded override FAQ.
+  const faqLd = faqPageJsonLd([...faqsFor(sections), ...(post.faq?.items ?? []).map(f => ({ question: f.q, answer: f.a }))]);
   return <ShopPageShell>
     <BlogCommerceProvider slug={post.slug} template="blog" giftLead={leading}>
     <main className="shop-page-main">
-      {letter && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(letterArticleJsonLd(post)) }} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(letter ? letterArticleJsonLd(post) : blogArticleJsonLd(post)) }} />
       {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqLd) }} />}
       <article className="shop-article">
         {letter
           ? <Link href={LETTER_COLLECTION.path} className="shop-text-link text-xs">← {LETTER_COLLECTION.name}</Link>
           : <Link href="/blog" className="shop-text-link text-xs">← The Journal</Link>}
         <header className="shop-page-heading">
-          <div className="shop-journal-meta mb-4"><span>{post.category}</span><span>{post.date}</span><span>{post.readTime}</span></div>
+          <div className="shop-journal-meta mb-4"><span>{post.category}</span><span>{post.date}</span><span>{post.readTime}</span>{post.dateModified && <span>Updated {new Date(`${post.dateModified}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</span>}</div>
           <h1>{post.title}</h1><p>{post.excerpt}</p>
           {sent && <p className="text-xs">{sent}</p>}
         </header>
@@ -77,6 +82,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
           {post.highlights.length > 0 && <aside className="shop-article-highlights" aria-label="Key points">
             <ul>{post.highlights.map(point => <li key={point}>{point}</li>)}</ul>
           </aside>}
+          {post.comparison && <BlogComparisonTable comparison={post.comparison} />}
           {letter && <LetterSignup placement="inline" />}
           <ProductRow products={rows.top} block="product_row_top" size="compact" />
           {sections.map((section, i) => <Fragment key={section.heading || i}>
@@ -98,6 +104,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
             </section>
             {i === 1 && commerce?.reserveMid && <ReserveMid />}
           </Fragment>)}
+          {post.faq && <BlogFaq heading={post.faq.heading} items={post.faq.items} />}
           <div className="shop-article-highlights"><p><InlineText text={post.closing} /></p></div>
           {letter
             ? <LetterEndCard copy={endCopy} />

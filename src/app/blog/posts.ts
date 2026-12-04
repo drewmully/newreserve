@@ -48,6 +48,8 @@ export interface BlogPost {
   closing: string;
   /** ISO publish timestamp (publish_date column). */
   publishedAt?: string;
+  /** ISO last-update timestamp (updated_at column). */
+  updatedAt?: string;
 }
 
 export const CATEGORY_COLORS: Record<BlogCategory, string> = {
@@ -90,6 +92,7 @@ function mapRowToPost(row: Record<string, unknown>): BlogPost {
     sections: row.sections as BlogSection[],
     closing: row.closing as string,
     publishedAt: (row.publish_date as string | null) ?? undefined,
+    updatedAt: (row.updated_at as string | null) ?? undefined,
   };
 }
 

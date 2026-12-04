@@ -10,6 +10,8 @@ import GiftSeasonLPClient from "./GiftSeasonLPClient";
 import { canonical } from "@/lib/seo";
 import { fetchGiftSeasonLivePrices } from "@/lib/gifts/giftSeasonPrices";
 import { isGiftSaleActive } from "@/lib/gifts/giftSeason";
+import { giftFaqJsonLd } from "@/lib/gifts/giftSeasonFaq";
+import { serializeJsonLd } from "@/lib/safeJsonLd";
 
 export const revalidate = 300;
 
@@ -37,5 +39,8 @@ export default async function GiftSeasonLPPage({
   // Decided per request on the server so SSR and hydration agree. The
   // discount itself is a Shopify automatic discount.
   const saleActive = isGiftSaleActive(Date.now());
-  return <GiftSeasonLPClient livePrices={livePrices} heroVariant={heroVariant} saleActive={saleActive} />;
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(giftFaqJsonLd()) }} />
+    <GiftSeasonLPClient livePrices={livePrices} heroVariant={heroVariant} saleActive={saleActive} />
+  </>;
 }

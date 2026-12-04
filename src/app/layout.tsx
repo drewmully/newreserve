@@ -8,6 +8,8 @@ import { TakeAShotGate } from "./shop/components/takeAShot/TakeAShotGate";
 import { PostHogFlagSync } from "./components/PostHogFlagSync";
 import { AnalyticsTracker } from "./components/AnalyticsTracker";
 import { SourceSessionNavigation } from "./components/SourceSessionNavigation";
+import { serializeJsonLd } from "@/lib/safeJsonLd";
+import { ORGANIZATION_JSON_LD, WEBSITE_JSON_LD } from "@/lib/brandJsonLd";
 import "./globals.css";
 
 /**
@@ -148,6 +150,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased">
+        {/* Brand entity schema on every page (SEO s08, GEO refresh). */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(ORGANIZATION_JSON_LD) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(WEBSITE_JSON_LD) }} />
         {/* X / Twitter conversion tracking base pixel */}
         <Script
           id="x-pixel"
