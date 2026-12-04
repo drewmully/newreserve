@@ -1,4 +1,4 @@
-.about__hero{max-width:1120px;margin:0 auto;padding:56px 24px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.about__hero{max-width:1120px;margin:0 auto;padding:88px 24px 56px}
 .about__kick{font-family:var(--mono,ui-monospace,monospace);font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:0 0 14px;color:rgba(31,29,26,.55)}
 .about__hero h1{font-family:var(--serif,"Playfair Display",serif);font-weight:400;font-size:clamp(34px,4.2vw,54px);line-height:1.06;margin:0 0 22px;color:#1f1d1a}
 .about__lede{font-size:17px;line-height:1.65;color:rgba(31,29,26,.75);margin:0;max-width:540px}
@@ -15,21 +15,19 @@
 .about__btn--primary{background:#1e3a2c;color:#f5f1e8}
 .about__team{padding-bottom:64px}
 .about__people{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:20px}
-.about__people figure{margin:0}
+.about__people figure{margin:0;border-top:1px solid rgba(31,29,26,.18);padding-top:18px}
 .about__people img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
-.about__people figcaption{display:flex;flex-direction:column;gap:6px;padding-top:14px;font-size:15px;line-height:1.55;color:rgba(31,29,26,.75)}
+.about__people figcaption{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.55;color:rgba(31,29,26,.75)}
 .about__people strong{font-family:var(--serif,"Playfair Display",serif);font-weight:400;font-size:22px;color:#1f1d1a}
 .about__people em{font-style:normal;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(31,29,26,.5)}
 .about__contact{padding-bottom:80px}
 .about__contact p{margin:0 0 6px;font-size:15px;color:rgba(31,29,26,.75)}
 .about__contact a{color:#1e3a2c;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){
- .about__hero{grid-template-columns:1fr;gap:24px;padding:32px 20px 36px}
+ .about__hero{padding:44px 20px 32px}
  .about__lede{font-size:16px}
  .about__grid{grid-template-columns:1fr;padding:0 20px 44px;gap:14px}
  .about__grid article{padding:22px}
  .about__team,.about__contact{padding-left:20px;padding-right:20px}
- .about__people{grid-template-columns:1fr 1fr;gap:16px}
- .about__people figure:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
- .about__people figure:last-child figcaption{padding-top:0}
+ .about__people{grid-template-columns:1fr;gap:20px}
 }

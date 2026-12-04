@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { ShopPageShell } from "../shop/components/ShopPageShell";
 import { canonical } from "@/lib/seo";
@@ -25,9 +24,9 @@ const jsonLd = {
 };
 
 const team = [
-  { name: "Drew", img: "/founders/drew.webp", line: "A venture investor who spent his career spotting what is worth building, and now aims the same eye at what is worth wearing.", meta: "12 handicap, 20 years playing" },
-  { name: "Jack", img: "/founders/jack.webp", line: "Ran large-scale digital operations, so every Reserve ships right and fits right.", meta: "7 handicap, 20 years playing" },
-  { name: "Martine", img: "/founders/martine.webp", line: "Curates every Reserve edit.", meta: "Mully stylist" },
+  { name: "Drew", line: "A venture investor who spent his career spotting what is worth building, and now aims the same eye at what is worth wearing.", meta: "12 handicap, 20 years playing" },
+  { name: "Jack", line: "Ran large-scale digital operations, so every Reserve ships right and fits right.", meta: "7 handicap, 20 years playing" },
+  { name: "Martine", line: "Curates every Reserve edit.", meta: "Mully stylist" },
 ];
 
 export default function AboutPage() {
@@ -40,7 +39,6 @@ export default function AboutPage() {
           <h1>Better golf clothes, picked by people who play.</h1>
           <p className="about__lede">Mully is a golf apparel and gear shop, and the team behind Mully Reserve. Every piece we carry is selected by Mully, from brands worth knowing like Greyson, Rhone, Quiet Golf, Field Day and Penfold. Mully, formerly Mullybox, is built in Detroit.</p>
         </div>
-        <img className="about__heroImg" src="/lp/discover/Unboxing-7.jpg" alt="A Mully Reserve opened to show a leather belt and golf accessories" width={1080} height={1080} fetchPriority="high" />
       </section>
 
       <section className="about__grid" aria-label="What Mully does">
@@ -68,7 +66,6 @@ export default function AboutPage() {
         <h2>Who is behind Mully</h2>
         <div className="about__people">
           {team.map(p => <figure key={p.name}>
-            <img src={p.img} alt={p.name} width={320} height={320} loading="lazy" />
             <figcaption><strong>{p.name}</strong><span>{p.line}</span><em>{p.meta}</em></figcaption>
           </figure>)}
         </div>
