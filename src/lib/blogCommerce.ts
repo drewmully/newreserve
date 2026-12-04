@@ -43,6 +43,12 @@ export const BLOG_COMMERCE: Record<string, BlogCommerceEntry> = {
     intent: "gift",
     products: ["olydoe-merino-ponte-vest", "olydoe-merino-ponte-quarter-zip", "technically-golf-nio-half-zip", "olydoe-pima-long-sleeve-polo"],
   },
+  // Spring layering guide: Reserve is the sell (spring acquisition window); rows come from the inline links.
+  "what-to-wear-golfing-in-spring": {
+    intent: "reserve",
+    reserveMid: true,
+    products: ["technically-golf-nio-half-zip", "olydoe-merino-ponte-quarter-zip", "olydoe-merino-ponte-vest", "rhone-long-game-jacket"],
+  },
   // Subscription comparison: the sell is Reserve itself, so no product rows.
   "best-golf-subscription-boxes-2026-compared": { products: [], intent: "reserve", reserveMid: true },
   // Product handles come from the inline links in blogAddenda (s09).
