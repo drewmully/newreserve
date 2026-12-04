@@ -190,6 +190,11 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     ],
     closing: "The subscription box you choose should reflect what you actually value: community, brand quality, variety, or price. If stylist-picked, multi-brand curation matters to you, Mully Reserve is the answer. Take the style quiz at mymully.com/subscription.",
   },
+  // Stored closing claimed "average members saving $400+ annually" (unverified money
+  // claim) and Reserve pricing, and pointed at plain-text mymully.com/onboarding.
+  "best-golf-pants-2026-rhone-commuter": {
+    closing: "If you want one pair of pants that covers most rounds, most trips, and most off-course days, start with Rhone and get the fit right. If you would rather have a Mully stylist pick the pants and the rest of the outfit, see how [Mully Reserve](/subscription) works: one curated shipment each season.",
+  },
 };
 
 export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection[] {
