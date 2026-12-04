@@ -5,27 +5,23 @@ import { ScrollReveal } from "@/components/outings/ScrollReveal";
 import { ContactForm } from "@/components/outings/ContactForm";
 import { StickyBar } from "@/components/outings/StickyBar";
 
-/* ── Shopify CDN images ── */
+/* ── Real imagery only (CMO directive, 12/4/2026) ──
+   Course photo: public/shop/hero-fall-2026.jpg and its crops (documented real).
+   Product flats: public/real/ (Carl's approved set, see public/real/SOURCES.md).
+   Packaging and founder slots have no real photo yet, so they render as
+   type-only cards below instead of an image. */
 const IMG = {
-  hero: "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_11_2026_11_59_56_AM.png?v=1771257707",
+  hero: "/shop-redesign/lifestyle/course-dawn-mobile.webp",
   boxContents:
     "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/2fccfbdb-2404-4526-ace9-9a0f1313d3b3.png?v=1771257707",
-  grid1:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_03_56_34_PM.png?v=1771257707",
-  grid2:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_03_40_21_PM.png?v=1771257707",
-  grid3:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_01_51_41_PM.png?v=1771258943",
-  grid4:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_03_14_47_PM.png?v=1771257707",
-  unboxing:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_04_48_19_PM.png?v=1771257707",
-  founder:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_12_2026_08_53_22_AM.png?v=1771257707",
-  lifestyle1:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_03_35_39_PM.png?v=1771257707",
-  lifestyle2:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_03_49_24_PM.png?v=1771257707",
+  grid: [
+    { src: "/real/season-fall.webp", alt: "Maroon and white striped golf polo, folded" },
+    { src: "/real/tile-apparel-square.webp", alt: "Rust quilted golf vest" },
+    { src: "/real/season-summer.webp", alt: "Light blue golf polo" },
+    { src: "/real/tile-gear-square.webp", alt: "Navy zip golf accessory pouch" },
+  ],
+  lifestyle1: "/real/gift-season-card.webp",
+  lifestyle2: "/shop/hero-fall-2026.jpg",
 };
 
 export default function OutingsPage() {
@@ -89,7 +85,7 @@ export default function OutingsPage() {
               <div className="img-container aspect-[4/5] lg:aspect-[3/4] rounded-sm">
                 <Image
                   src={IMG.hero}
-                  alt="Man on a golf course holding open a custom Mully gift box"
+                  alt="Golf course fairway and bunkers at dawn"
                   width={600}
                   height={800}
                   priority
@@ -184,11 +180,11 @@ export default function OutingsPage() {
         {/* 4-image grid strip */}
         <ScrollReveal>
           <div className="grid grid-cols-2 md:grid-cols-4">
-            {[IMG.grid1, IMG.grid2, IMG.grid3, IMG.grid4].map((src, i) => (
-              <div key={i} className="img-container aspect-square">
+            {IMG.grid.map(({ src, alt }) => (
+              <div key={src} className="img-container aspect-square">
                 <Image
                   src={src}
-                  alt={`Mully gift box product shot ${i + 1}`}
+                  alt={alt}
                   width={400}
                   height={400}
                   className="w-full h-full object-cover"
@@ -272,14 +268,18 @@ export default function OutingsPage() {
                   <span>Build Your Box</span>
                 </a>
               </div>
-              <div className="img-container aspect-[4/3] rounded-sm order-1 lg:order-2">
-                <Image
-                  src={IMG.unboxing}
-                  alt="Top-down view of hands opening a custom branded Mully gift box"
-                  width={600}
-                  height={450}
-                  className="w-full h-full object-cover"
-                />
+              {/* Type-only card: no real packaging photo yet */}
+              <div
+                aria-hidden="true"
+                className="aspect-[4/3] rounded-sm order-1 lg:order-2 border border-border bg-surface flex flex-col items-center justify-center text-center px-8"
+              >
+                <p className="text-[11px] uppercase tracking-[0.25em] text-muted mb-5">
+                  Event-branded packaging &amp; welcome card
+                </p>
+                <div className="gold-line w-12 mb-5" />
+                <p className="font-serif text-[clamp(32px,4.5vw,52px)] leading-[1.05] tracking-[-0.02em] text-cream">
+                  Mully
+                </p>
               </div>
             </div>
           </ScrollReveal>
@@ -294,7 +294,7 @@ export default function OutingsPage() {
           <div className="img-container aspect-[16/9]">
             <Image
               src={IMG.lifestyle1}
-              alt="Mully gift box lifestyle shot"
+              alt="Three golf polos and a quarter-zip laid flat"
               width={800}
               height={450}
               className="w-full h-full object-cover"
@@ -303,7 +303,7 @@ export default function OutingsPage() {
           <div className="img-container aspect-[16/9]">
             <Image
               src={IMG.lifestyle2}
-              alt="Mully gift box on the course"
+              alt="Tree-lined golf course fairway at dawn"
               width={800}
               height={450}
               className="w-full h-full object-cover"
@@ -436,14 +436,18 @@ export default function OutingsPage() {
         <div className="max-w-[1200px] mx-auto px-6 md:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <ScrollReveal>
-              <div className="img-container aspect-[3/4] max-w-md mx-auto lg:mx-0 rounded-sm">
-                <Image
-                  src={IMG.founder}
-                  alt="Mully founder"
-                  width={450}
-                  height={600}
-                  className="w-full h-full object-cover"
-                />
+              {/* Type-only card: no real founder photo yet */}
+              <div
+                aria-hidden="true"
+                className="aspect-[3/4] max-w-md mx-auto lg:mx-0 rounded-sm border border-border bg-surface flex flex-col items-center justify-center text-center px-8"
+              >
+                <p className="font-serif text-[clamp(40px,6vw,72px)] leading-[1.05] tracking-[-0.02em] text-cream mb-5">
+                  Mully
+                </p>
+                <div className="gold-line w-12 mb-5" />
+                <p className="text-[11px] uppercase tracking-[0.25em] text-muted">
+                  Founder, Mully
+                </p>
               </div>
             </ScrollReveal>
 

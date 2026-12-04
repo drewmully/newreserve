@@ -14,7 +14,7 @@ export const metadata: Metadata = {
       "A pro shop in a box for indoor golf simulator clubs. Hardware, fresh inventory each quarter, and three revenue streams. Powered by Mully.",
     siteName: "Mully Reserve",
     type: "website",
-    images: ["/simulatorclubs/starter-kit-hero.webp"],
+    images: ["/shop/hero-fall-2026.jpg"],
   },
   alternates: { canonical: "/simulatorclubs" },
 };
@@ -301,8 +301,8 @@ export default function SimulatorClubsPage() {
       {/* ─── HERO ─── */}
       <section className="relative isolate overflow-hidden bg-obsidian text-bone">
         <Image
-          src="/simulatorclubs/starter-kit-hero.webp"
-          alt="A Mully Starter Kit slatwall display inside a private indoor golf simulator club, lit by warm amber pendants"
+          src="/shop/hero-fall-2026.jpg"
+          alt="Tree-lined golf course fairway and bunkers at dawn"
           fill
           priority
           sizes="100vw"
