@@ -114,7 +114,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "replace",
       heading: "Random Golf Club",
       paragraphs: [
-        "Random Golf Club is a golf community first. [Its site](https://randomgolfclub.com/) is built around trips, rallies, scrambles and events, where you turn up on your own, with any handicap, and leave with a crew. That is the product, and RGC does it well.",
+        "Random Golf Club is a golf community first. [Its site](https://randomgolfclub.com/) is built around trips, matches and events, where you turn up on your own, with any handicap, and leave with a crew. That is the product, and RGC does it well.",
         "The merchandise side is the [Member Box](https://shop.randomgolfclub.com/products/member-box): a bag tag engraved with your name and member number, a felt tee bag, tees, a stamped ball marker and the Membership magazine. It is a welcome kit, not a recurring apparel or gear shipment. If you want to upgrade your Greyson collection, look elsewhere. Best for: golfers who want community and golf trips more than gear.",
       ],
     },

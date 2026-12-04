@@ -18,7 +18,7 @@ export function giftFaq(timingLine: string): GiftFaqItem[] {
     },
     {
       q: "What if I don't know their size?",
-      a: "Pick their usual size. Before each season we email a link to update sizes, and Easy Returns covers the rest.",
+      a: "Pick their usual size. Before each season we email a link to update sizes, and we offer free size exchanges.",
     },
     {
       q: "Who enters the shipping address?",
@@ -28,11 +28,6 @@ export function giftFaq(timingLine: string): GiftFaqItem[] {
       q: "When does it ship?",
       a: `${timingLine} The next seasons ship every 3 months after that.`,
       timing: true,
-    },
-    {
-      q: "What if they're already a member?",
-      // Pending ops confirmation of how gift + membership stacking works.
-      a: "We coordinate it with their membership so pieces don't repeat. Reply to your order confirmation with any questions.",
     },
     {
       q: "Does it really never renew?",

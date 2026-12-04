@@ -53,6 +53,12 @@ describe("GEO refresh: gift FAQ", () => {
     expect(ld.mainEntity.map((q: { name: string }) => q.name)).toEqual(visible.map((f) => f.q));
     expect(JSON.stringify(ld)).not.toMatch(/business day|Order by|\$\d/);
   });
+  it("drops the unconfirmed member question and names only free size exchanges", () => {
+    const all = JSON.stringify(giftFaq("Order by X."));
+    expect(all).not.toMatch(/already a member/i);
+    expect(all).toContain("free size exchanges");
+    expect(all).not.toMatch(/refund|store credit|30.day/i);
+  });
 });
 
 describe("GEO refresh: brand schema", () => {
@@ -62,10 +68,14 @@ describe("GEO refresh: brand schema", () => {
       expect(s).not.toMatch(/offers|price|aggregateRating|review/i);
     }
     expect(ORGANIZATION_JSON_LD.alternateName).toContain("Mullybox");
+    expect(MULLYBOX_PAGE_JSON_LD["@type"]).toBe("WebPage");
+    expect(JSON.stringify(MULLYBOX_PAGE_JSON_LD)).not.toMatch(/"Product"/);
   });
   it("llms.txt has no em dashes or prices", () => {
     const t = readFileSync("public/llms.txt", "utf8");
     expect(t).not.toMatch(/\u2014|\$\d/);
     expect(t).toContain("https://www.mymully.com/subscription");
+    expect(t).toContain("Pontiac, Michigan");
+    expect(t).not.toMatch(/Detroit/);
   });
 });
