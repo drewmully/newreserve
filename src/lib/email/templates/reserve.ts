@@ -8,8 +8,9 @@
  * Tone (Drew's instructions):
  *   - Premium curation, NEVER discounted.
  *   - "Have a guy who handles your golf wardrobe."
- *   - cancel after Q1, $300+ retail value for $250, first-quarter reassurance
- *     (free size exchanges, cancel after Q1). No welcome-gift promise —
+ *   - No retail-value claims and no hard-coded price (2026-12-04). Use the
+ *     /lp/subscription wording: four to six pieces tuned to style and size,
+ *     free size exchanges, cancel after Q1. No welcome-gift promise —
  *     Founding 100 rangefinder was retired 2026-07-13.
  *   - Audience: man 35+, doesn't read fluff. Short. Visual. Load-bearing words only.
  *
@@ -58,7 +59,7 @@ You can see the edit here: ${revealUrl(ctx)}
 
 A few things worth knowing:
 
-- $300+ in retail. You pay $250.
+- Four to six pieces tuned to your style and size.
 - Free size exchanges if a piece misses. Cancel anytime after the first quarter.
 - Sizing is confirmed after checkout with a 60-second form. Nothing ships until I've got your fit right.
 
@@ -91,14 +92,14 @@ Your edit's still here: ${revealUrl(ctx)}
 Drew`,
 });
 
-// Email 3 — ~5 days: value math, $300 for $250
+// Email 3 — ~5 days: curation, no retail-value claim
 export const reserve_3: EmailTemplate = (firstName, ctx) => ({
-  subject: "$300 worth, $250 in",
+  subject: "What you are paying for",
   text: `${hi(firstName)}
 
-The math on Reserve isn't complicated.
+Reserve is simple.
 
-You pay $250 a quarter. The pieces inside are typically $300+ at retail, sourced directly from the brands. If a fit misses, we swap it. If Reserve isn't for you, cancel after the first quarter — no calls, no forms.
+Four to six pieces a quarter, tuned to your style and size, sourced directly from the brands. Free size exchanges if a fit misses. If Reserve isn't for you, cancel after the first quarter. No calls, no forms.
 
 It's not a discount play. It's a curation play. You're paying for someone who actually knows the brands, the fabrics, and what works on a course versus what just looks good on Instagram, to do the work for you.
 
@@ -108,7 +109,7 @@ Your edit: ${revealUrl(ctx)}
 
 Drew
 
-P.S. If you'd rather just see the four pieces I picked for you, that page above shows the whole edit before you commit to anything.`,
+P.S. If you'd rather just see the pieces I picked for you, that page above shows the whole edit before you commit to anything.`,
 });
 
 // Email 4 — ~9 days: positioning + final gift reminder
@@ -154,7 +155,7 @@ You got partway through the style quiz earlier but didn't finish. No pressure �
 Picks up where you left off, takes about 30 seconds:
 ${RESERVE_URL_FALLBACK}
 
-$300+ in retail for $250 is still on the table if you decide Reserve is for you.
+Four to six pieces tuned to your style and size, with free size exchanges, whenever you decide Reserve is for you.
 
 Drew`,
 });
