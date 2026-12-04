@@ -8,12 +8,13 @@ import Link from "next/link";
 import { getProductByHandle, type ShopifyProduct } from "@/lib/shopify";
 import { ShopProductCard } from "../../shop/components/ShopProductCard";
 import {
+  END_COPY,
   RESERVE_MID_COPY,
   ROW_COPY,
   type BlogCommerceBlock,
   type CtaCopy,
+  type EndIntent,
 } from "@/lib/blogCommerce";
-import { LETTER_SUBSCRIBE } from "@/lib/newsletterCollection";
 import { BlogCommerceSlot } from "./BlogCommerceClient";
 import "./blog-commerce.css";
 
@@ -79,44 +80,31 @@ function CtaPanel({ copy, tone }: { copy: CtaCopy; tone: "mid" | "end" }) {
 
 export function ReserveMid() {
   return (
-    <BlogCommerceSlot block="reserve_mid" placement="mid" targetPath={RESERVE_MID_COPY.href}>
+    <BlogCommerceSlot block="reserve_mid" targetPath={RESERVE_MID_COPY.href}>
       <CtaPanel copy={RESERVE_MID_COPY} tone="mid" />
     </BlogCommerceSlot>
   );
 }
 
-/** Where the primary end block sits: before or after the bottom product row. */
-export type EndPlacement = "end_before_row" | "end_after_row";
-
 /**
- * The post's one primary next step: a panel linking to its money page
- * (Reserve, Gift a Season, the gift guide or a shop category).
+ * Intent-matched end block: Reserve or gift panel. `shop` posts use
+ * EndShopLink (after the bottom product row) instead.
  */
-export function EndPanel({ copy, placement }: { copy: CtaCopy; placement: EndPlacement }) {
+export function EndPanel({ intent }: { intent: EndIntent }) {
+  if (intent === "shop") return null;
+  const copy = END_COPY[intent];
   return (
-    <BlogCommerceSlot block="end_block" placement={placement} targetPath={copy.href}>
+    <BlogCommerceSlot block="end_block" targetPath={copy.href}>
       <CtaPanel copy={copy} tone="end" />
     </BlogCommerceSlot>
   );
 }
 
-/**
- * Mully Letter end card: the issue's money page is the primary action and
- * "Get the Mully Letter" is the secondary one. Each half is tracked on its
- * own (end_block and letter_signup, both placement "letter_end_card").
- */
-export function LetterEndCard({ copy }: { copy: CtaCopy }) {
+/** End block for shop-intent posts: "Shop the Mully Edit" link to /shop. */
+export function EndShopLink() {
   return (
-    <aside className="bc-panel bc-panel--end bc-letter-end" aria-label={copy.eyebrow}>
-      <BlogCommerceSlot block="end_block" placement="letter_end_card" targetPath={copy.href}>
-        <p className="bc-eyebrow">{copy.eyebrow}</p>
-        <h2 className="bc-panel__title">{copy.heading}</h2>
-        <p className="bc-panel__body">{copy.body}</p>
-        <Link className="bc-panel__cta" href={copy.href}>{copy.cta} →</Link>
-      </BlogCommerceSlot>
-      <BlogCommerceSlot block="letter_signup" placement="letter_end_card" targetPath={LETTER_SUBSCRIBE.href} className="bc-letter-end__secondary">
-        <p>{LETTER_SUBSCRIBE.heading} <Link className="shop-text-link" href={LETTER_SUBSCRIBE.href}>{LETTER_SUBSCRIBE.cta} →</Link></p>
-      </BlogCommerceSlot>
-    </aside>
+    <BlogCommerceSlot block="end_block" targetPath={ROW_COPY.shopLink.href}>
+      <Link className="bc-shop-link" href={ROW_COPY.shopLink.href}>{ROW_COPY.shopLink.label} →</Link>
+    </BlogCommerceSlot>
   );
 }

@@ -18,39 +18,20 @@
  *   no hard-coded prices, no offers.
  */
 import type { BlogCategory, BlogSection } from "@/app/blog/posts";
-import { isGiftSeason } from "./giftSeason";
-import { GIFT_SEASON_ORDER_BY_RAW, giftSeasonCutoffEndsAt, isPastGiftSeasonCutoff } from "./gifts/giftSeasonConfig";
 
 /** Event `variant` value now that the blocks are the default. */
 export const BLOG_COMMERCE_VARIANT = "live";
 export type BlogCommerceTemplate = "blog" | "archive";
 export type BlogCommerceBlock = "product_row_top" | "product_row_bottom" | "end_block" | "reserve_mid" | "letter_signup";
 
-/**
- * The money page a post's one primary next step points to (Drew, 2026-12:
- * every editorial post and every Mully Letter issue links to ONE money page).
- * Reserve keys share /subscription and differ only in the heading.
- */
-export type MoneyPage =
-  | "reserve" | "reserve-club" | "reserve-trip"
-  | "gift-season" | "gifts"
-  | "vests" | "quarter-zips"
-  | "tops" | "bottoms" | "outerwear" | "gear" | "accessories" | "shop-all";
-
-/** @deprecated Kept as an alias; end blocks are keyed by MoneyPage now. */
-export type EndIntent = MoneyPage;
+/** Which end-of-post block a post gets. */
+export type EndIntent = "shop" | "reserve-club" | "reserve-trip" | "reserve" | "gift";
 
 export interface BlogCommerceEntry {
   /** Product handles to show, in order. Added after any /shop/<handle> links in the post. */
   products?: string[];
-  /** The post's money page. Overrides the gift keyword and category defaults. */
-  intent?: MoneyPage;
-  /**
-   * Render exactly as before and skip the money-page rules (Dec 17 gift
-   * lead included). Used for the subscription comparison post, whose CTAs
-   * the CRO owns in the Reserve quiz funnel work.
-   */
-  locked?: boolean;
+  /** Overrides the category default. */
+  intent?: EndIntent;
   /** Mully Reserve block after the 2nd section (blog template only). */
   reserveMid?: boolean;
 }
@@ -69,227 +50,133 @@ export const BLOG_COMMERCE: Record<string, BlogCommerceEntry> = {
     products: ["technically-golf-nio-half-zip", "olydoe-merino-ponte-quarter-zip", "olydoe-merino-ponte-vest", "rhone-long-game-jacket"],
   },
   // Subscription comparison: the sell is Reserve itself, so no product rows.
-  // Locked: the CRO is changing this post's CTAs in the Reserve quiz funnel PR.
-  "best-golf-subscription-boxes-2026-compared": { products: [], intent: "reserve", reserveMid: true, locked: true },
+  "best-golf-subscription-boxes-2026-compared": { products: [], intent: "reserve", reserveMid: true },
   // Product handles come from the inline links in blogAddenda (s09).
-  // Brand comparison: Reserve picks across brands for you.
-  "greyson-vs-peter-millar-golf-comparison": {
-    intent: "reserve",
-  },
-  // Apparel how-to: polos and quarter-zips.
+  "greyson-vs-peter-millar-golf-comparison": {},
   "what-to-wear-private-golf-club-dress-code": {
-    intent: "tops",
+    intent: "reserve-club",
     products: ["rhone-commuter-polo", "olydoe-merino-ponte-quarter-zip", "olydoe-pima-long-sleeve-polo", "duckhead-classic-fit-gold-school-chino-khaki"],
   },
-  // Cost guide; "what serious golfers do instead" is the Reserve sell.
   "private-golf-club-membership-cost-2026": {
     intent: "reserve-club",
     products: ["rhone-commuter-polo", "rhone-back-nine-knit-polo", "olydoe-oxford-pique-polo", "olydoe-merino-ponte-vest"],
   },
-  // Apparel how-to: the quarter-zip category page.
   "golf-quarter-zip-vs-hoodie": {
-    intent: "quarter-zips",
     products: ["rhone-rise-quarter-zip", "olydoe-merino-ponte-quarter-zip", "technically-golf-nio-half-zip", "sloat-organic-cotton-fleece-hoodie"],
   },
-  // Apparel how-to: polos live in Tops.
   "best-golf-polos-2026-quiet-golf-rhone": {
-    intent: "tops",
     products: ["quiet-golf-remy-polo-active-pique", "rhone-commuter-polo", "quiet-golf-randolph-polo", "rhone-commuter-flyweight-short-7"],
   },
-  // A curated wardrobe each season is what Reserve does.
   "golf-capsule-wardrobe-12-essential-pieces": {
     intent: "reserve",
     products: ["rhone-commuter-polo", "rhone-commuter-flyweight-short-7", "rhone-rise-quarter-zip", "olydoe-merino-ponte-vest"],
   },
-  // Belts sit in Accessories, which is mostly restocking: the gift guide for now.
   "best-golf-belt-2026-braided-leather-stretch": {
-    intent: "gifts",
     products: ["duckhead-stretch-belt", "technically-golf-tiger-stripe-needlepoint-belt", "duckhead-classic-fit-gold-school-chino-khaki", "winston-golf-tour-towel"],
   },
-  // Apparel how-to: shells and layers.
   "best-golf-rain-gear-for-spring-2026": {
-    intent: "outerwear",
     products: ["rhone-long-game-jacket", "rhone-rise-quarter-zip", "technically-golf-nio-half-zip", "olydoe-merino-ponte-vest"],
   },
-  // Trip packing: Reserve outfits the trip.
   "pinehurst-golf-trip-packing-list-spring-2026": {
-    intent: "reserve-trip",
     products: ["rhone-commuter-polo", "rhone-commuter-flyweight-short-7", "rhone-long-game-jacket", "jolly-golf-purist-organizer"],
   },
-  // Shop arrivals post: the full Mully Edit.
   "mully-pro-shop-may-2026-refresh": {
-    intent: "shop-all",
     products: ["rhone-commuter-polo", "quiet-golf-remy-polo-active-pique", "rhone-back-nine-knit-polo", "rhone-commuter-flyweight-short-7"],
   },
-  // Apparel how-to: the outfit starts with the polo.
   "what-to-wear-golf-tournament-spectator-men": {
-    intent: "tops",
+    intent: "shop",
     products: ["quiet-golf-remy-polo-active-pique", "rhone-commuter-flyweight-short-7", "rhone-rise-quarter-zip", "sloat-organic-cotton-six-panel-hat"],
   },
-  // Apparel how-to: layering, vests and shells.
   "major-week-layering-system-golf-2026": {
-    intent: "outerwear",
     products: ["olydoe-pima-long-sleeve-polo", "rhone-rise-quarter-zip", "rhone-voyage-down-vest", "rhone-long-game-jacket"],
   },
-  // Trip packing: Reserve outfits the trip.
   "golf-trip-carry-on-essentials-2026": {
-    intent: "reserve-trip",
     products: ["rhone-commuter-polo", "rhone-commuter-flyweight-short-7", "rhone-rise-quarter-zip", "jolly-golf-purist-organizer"],
   },
-  // Apparel how-to: shorts live in Bottoms.
   "best-golf-shorts-2026": {
-    intent: "bottoms",
     products: ["rhone-commuter-flyweight-short-7", "rhone-commuter-flyweight-short-9", "quiet-golf-remy-polo-active-pique", "rhone-commuter-polo"],
   },
-  // Apparel how-to: pants live in Bottoms.
   "best-golf-pants-2026-rhone-commuter": {
-    intent: "bottoms",
     products: ["duckhead-long-drive-performance-five-pocket", "duckhead-classic-fit-gold-school-chino-khaki", "duckhead-stretch-belt", "rhone-commuter-polo"],
   },
-  // Apparel how-to: wind layers.
   "best-golf-windbreaker-forresters-windblocker-2026": {
-    intent: "outerwear",
     products: ["rhone-long-game-jacket", "technically-golf-nio-half-zip", "rhone-rise-quarter-zip", "duckhead-fremont-sport-performance-quilted-vest-brandy-brown"],
   },
-  // The Reserve Edit by name: Reserve outfits the trip.
   "the-reserve-edit-golf-trip-packing-list-2026": {
-    intent: "reserve-trip",
     products: ["quiet-golf-remy-polo-active-pique", "rhone-commuter-flyweight-short-7", "rhone-rise-quarter-zip", "jolly-golf-purist-organizer"],
   },
-  // Apparel how-to: rain shells.
   "best-golf-rain-jacket-forresters-rainshedder-guide": {
-    intent: "outerwear",
     products: ["rhone-long-game-jacket", "rhone-rise-quarter-zip", "rhone-commuter-polo", "olydoe-merino-ponte-vest"],
   },
 };
 
 /** Restored archive posts (/blogs/news/<handle>). Golf gloves are not carried. */
 export const ARCHIVE_COMMERCE: Record<string, BlogCommerceEntry> = {
-  // General golf read: Reserve is the default next step.
   "how-the-official-world-golf-rankings-determine-golfs-top-players-a-deep-dive-into-the-ranking-system": {
     intent: "reserve",
     products: ["rhone-commuter-polo", "olydoe-oxford-pique-polo", "rhone-rise-quarter-zip"],
   },
-  // General golf read: Reserve is the default next step.
   "how-is-a-golf-handicap-calculated-the-complete-guide": {
     intent: "reserve",
     products: ["quiet-golf-remy-polo-active-pique", "olydoe-og-supima-hollow-polo", "technically-golf-nio-half-zip"],
   },
-  // Swing tip, no apparel angle: Reserve is the default next step.
   "the-fix-heres-how-to-finally-stop-hitting-the-ball-off-the-hosel": {
-    intent: "reserve",
+    intent: "shop",
     products: ["rhone-approach-tech-polo", "winston-golf-tour-towel", "jolly-golf-purist-organizer", "rhone-commuter-flyweight-short-7"],
   },
-  // Buddies trip: Reserve outfits the trip.
   "best-formats-for-golf-trips-with-your-buddies": {
-    intent: "reserve-trip",
+    intent: "shop",
     products: ["rhone-commuter-polo", "rhone-commuter-flyweight-short-7", "jolly-golf-purist-organizer", "stitch-roller-duffle"],
   },
-  // General golf read: Reserve is the default next step.
   "golf-formats-explained-different-ways-to-play-the-game": {
-    intent: "reserve",
+    intent: "shop",
     products: ["quiet-golf-remy-polo-active-pique", "olydoe-og-supima-hollow-polo", "rhone-commuter-flyweight-short-7", "winston-golf-tour-towel"],
   },
-  // Resort trip: Reserve outfits the trip.
   "top-5-golf-resorts-in-michigan": {
     intent: "reserve-trip",
     products: ["rhone-long-game-jacket", "rhone-rise-quarter-zip", "rhone-voyage-down-vest", "stitch-roller-duffle"],
   },
-  // Gloves are not carried and Accessories is mostly restocking: the gift guide for now.
   "what-is-a-cadet-glove-size": {
-    intent: "gifts",
+    intent: "shop",
     products: ["winston-golf-tour-towel", "jolly-golf-purist-organizer", "rhone-approach-tech-polo", "sloat-organic-cotton-six-panel-hat"],
   },
-  // Hats sit in Accessories, which is mostly restocking: the gift guide for now.
   "choosing-the-perfect-golf-hat-tips-for-comfort-and-performance": {
-    intent: "gifts",
+    intent: "shop",
     products: ["sloat-organic-cotton-six-panel-hat", "winston-golf-tour-towel", "jolly-golf-purist-organizer", "rhone-approach-tech-polo"],
   },
-  // Gear is mostly restocking: the gift guide for now.
   "5-essential-golf-wearables-every-player-should-know-about": {
-    intent: "gifts",
+    intent: "shop",
     products: ["rhone-approach-tech-polo", "technically-golf-nio-half-zip", "jolly-golf-purist-organizer"],
   },
-  // General golf read: Reserve is the default next step.
   "golf-ball-rollback": {
     intent: "reserve",
     products: ["olydoe-oxford-pique-polo", "rhone-back-nine-knit-polo", "olydoe-merino-ponte-quarter-zip"],
   },
-  // Swing tip, no apparel angle: Reserve is the default next step.
   "how-to-properly-transition-from-the-backswing-to-the-downswing": {
-    intent: "reserve",
+    intent: "shop",
     products: ["rhone-approach-tech-polo", "quiet-golf-remy-polo-active-pique", "rhone-commuter-flyweight-short-7", "winston-golf-tour-towel"],
   },
-  // Outing prizes and tee gifts: the gift guide.
   "golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist": {
-    intent: "gifts",
+    intent: "shop",
     products: ["winston-golf-tour-towel", "jolly-golf-purist-organizer", "rhone-commuter-polo", "sloat-organic-cotton-six-panel-hat"],
   },
 };
 
-/** Defaults for posts with no explicit `intent`. */
-const CATEGORY_INTENT: Record<BlogCategory, MoneyPage> = {
-  Gear: "shop-all",
-  Partners: "shop-all",
-  Guides: "shop-all",
+const CATEGORY_INTENT: Record<BlogCategory, EndIntent> = {
+  Gear: "shop",
+  Partners: "shop",
+  Guides: "shop",
   Travel: "reserve-trip",
   "The Craft": "reserve-club",
   "Inside the Reserve": "reserve",
-  "The Mully Letter": "reserve",
+  "The Mully Letter": "shop",
 };
 
-const GIFT_SLUG = /(^|-)gifts?(-|$)/;
-
-/** A post's own money page: explicit config, then gift keywords, then category. */
-export function endIntentFor(slug: string, category: BlogCategory | null, entry?: BlogCommerceEntry): MoneyPage {
+/** End-of-post intent: explicit config, then gift keywords, then category. */
+export function endIntentFor(slug: string, category: BlogCategory | null, entry?: BlogCommerceEntry): EndIntent {
   if (entry?.intent) return entry.intent;
-  if (GIFT_SLUG.test(slug)) return "gifts";
-  return (category && CATEGORY_INTENT[category]) || "shop-all";
-}
-
-/**
- * Gift lead: while it runs, every unlocked post and Letter issue leads with
- * Gift a Season instead of its own money page. It runs inside the seasonal
- * window (isGiftSeason, Nov 15 to Dec 24 ET) and:
- * - until the Gift a Season order-by cutoff (NEXT_PUBLIC_GIFT_SEASON_ORDER_BY,
- *   end of day ET), the last day to order for it to arrive by Christmas;
- * - after the cutoff only when GIFT_SEASON_LAST_MINUTE_READY is true.
- * With no valid cutoff configured it never runs. Evaluated on the server at
- * render time; /blog/<slug>?gift_lead=1 previews it.
- */
-export const GIFT_LEAD_PAGE: MoneyPage = "gift-season";
-
-/**
- * Flip to true once the last-minute gift path ships (email-the-gift and a
- * gift date), so Gift a Season can keep leading after the order-by cutoff.
- */
-export const GIFT_SEASON_LAST_MINUTE_READY: boolean = false;
-
-export function isGiftLead(
-  now: Date = new Date(),
-  cutoffRaw: string = GIFT_SEASON_ORDER_BY_RAW,
-  lastMinuteReady: boolean = GIFT_SEASON_LAST_MINUTE_READY,
-): boolean {
-  if (!isGiftSeason(now) || giftSeasonCutoffEndsAt(cutoffRaw) === null) return false;
-  return !isPastGiftSeasonCutoff(now.getTime(), cutoffRaw) || lastMinuteReady;
-}
-
-export function isGiftPage(page: MoneyPage): boolean {
-  return page === "gift-season" || page === "gifts";
-}
-
-/**
- * The one primary next step for a post or Letter issue. `giftLead` comes
- * from isGiftLead() (or a preview override); locked posts ignore it.
- */
-export function primaryMoneyPage(page: MoneyPage, opts: { giftLead: boolean; locked?: boolean }): MoneyPage {
-  if (opts.locked) return page;
-  return opts.giftLead ? GIFT_LEAD_PAGE : page;
-}
-
-/** Shop category targets render after the bottom product row; Reserve and gift panels sit before it. */
-export function isShopPage(page: MoneyPage): boolean {
-  return !page.startsWith("reserve") && !isGiftPage(page);
+  if (/(^|-)gifts?(-|$)/.test(slug)) return "gift";
+  return (category && CATEGORY_INTENT[category]) || "shop";
 }
 
 // /shop/gifts is the gift guide hub, not a product handle.
@@ -323,126 +210,43 @@ export function splitRows<T extends { slug: string }>(products: T[]): { top: T[]
 export const ROW_COPY = {
   top: "Shop this story",
   bottom: "Shop the pieces",
+  shopLink: { label: "Shop the Mully Edit", href: "/shop" },
 };
 
 export interface CtaCopy { eyebrow: string; heading: string; body: string; cta: string; href: string }
 
-// Reserve is quarterly: one curated shipment each season. Never "box" here.
-// Headings and bodies say different things: the general heading carries the
-// quarterly line; the club and trip bodies open with it instead.
-const RESERVE_HOW = "Take a short style quiz on fit, sizing and the brands you already wear. A stylist picks every piece, and your fit is confirmed before anything ships.";
-const RESERVE_QUARTERLY = "Mully Reserve is one curated shipment each season.";
-const RESERVE_CTA = "See how Mully Reserve works";
-const SHOP_EYEBROW = "Shop Mully";
+const RESERVE_BODY = "Take a short style quiz on fit, sizing and the brands you already wear. A stylist picks every piece, and your fit is confirmed before anything ships.";
 
-/** Copy and destination for every money page. */
-export const END_COPY: Record<MoneyPage, CtaCopy> = {
-  reserve: {
-    eyebrow: "Mully Reserve",
-    heading: "One curated shipment each season, picked for your fit.",
-    body: RESERVE_HOW, cta: RESERVE_CTA, href: "/subscription",
-  },
+export const END_COPY: Record<Exclude<EndIntent, "shop">, CtaCopy> = {
   "reserve-club": {
     eyebrow: "Mully Reserve",
-    heading: "Dressed for your club, one season at a time.",
-    body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
+    heading: "A stylist-picked outfit for your club, matched to your fit.",
+    body: RESERVE_BODY,
+    cta: "See how Mully Reserve works",
+    href: "/subscription",
   },
   "reserve-trip": {
     eyebrow: "Mully Reserve",
-    heading: "Packed for the next trip, one season at a time.",
-    body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
+    heading: "A stylist-picked outfit for your next trip, matched to your fit.",
+    body: RESERVE_BODY,
+    cta: "See how Mully Reserve works",
+    href: "/subscription",
   },
-  // Gift a Season claims, matching /lp/gift-season: stylist-picked in the
-  // sizes the giver picks, paid once, never renews, sizes can be updated
-  // before each season. No shipping timelines.
-  "gift-season": {
+  reserve: {
+    eyebrow: "Mully Reserve",
+    heading: "A stylist-picked outfit, matched to your fit.",
+    body: RESERVE_BODY,
+    cta: "See how Mully Reserve works",
+    href: "/subscription",
+  },
+  gift: {
     eyebrow: "Gift a Season",
-    heading: "Give him a season of Mully Reserve.",
-    body: "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and he can update his sizes before each season.",
+    heading: "A stylist-picked season for the golfer on your list.",
+    body: "Choose one, two or four seasons. You pay once and it never renews, and he can update his sizes before each season.",
     cta: "Give a season",
     href: "/lp/gift-season",
   },
-  gifts: {
-    eyebrow: "Golf gifts",
-    heading: "Golf gifts for men, picked by Mully.",
-    body: "Pieces from the Mully shop, sorted by price so you can start with your budget.",
-    cta: "Shop golf gifts",
-    href: "/shop/gifts",
-  },
-  vests: {
-    eyebrow: SHOP_EYEBROW,
-    heading: "Golf vests, picked by Mully.",
-    body: "The layer that keeps your core warm and leaves your arms free to swing.",
-    cta: "Shop golf vests",
-    href: "/shop/vests",
-  },
-  "quarter-zips": {
-    eyebrow: SHOP_EYEBROW,
-    heading: "Golf quarter-zips, picked by Mully.",
-    body: "The one layer that works on the first tee and at the bar after.",
-    cta: "Shop quarter-zips",
-    href: "/shop/quarter-zips",
-  },
-  tops: {
-    eyebrow: SHOP_EYEBROW,
-    heading: "Polos and quarter-zips, picked by Mully.",
-    body: "Tops that hold up through a full swing and still look right in the clubhouse.",
-    cta: "Shop tops",
-    href: "/shop/collection/shop-tops",
-  },
-  bottoms: {
-    eyebrow: SHOP_EYEBROW,
-    heading: "Pants and shorts, picked by Mully.",
-    body: "Cut for a full swing. Sits right at the bar.",
-    cta: "Shop bottoms",
-    href: "/shop/collection/shop-bottoms",
-  },
-  outerwear: {
-    eyebrow: SHOP_EYEBROW,
-    heading: "Vests, pullovers and shells, picked by Mully.",
-    body: "Stay warm during the frost delay and dry on the back nine.",
-    cta: "Shop outerwear",
-    href: "/shop/collection/shop-outerwear",
-  },
-  gear: {
-    eyebrow: SHOP_EYEBROW,
-    heading: "Towels, belts and carry, picked by Mully.",
-    body: "The finishing pieces for your round and your weekend.",
-    cta: "Shop gear",
-    href: "/shop/collection/shop-gear",
-  },
-  accessories: {
-    eyebrow: SHOP_EYEBROW,
-    heading: "Hats, belts and the small stuff, picked by Mully.",
-    body: "The pieces you notice in the pro shop.",
-    cta: "Shop accessories",
-    href: "/shop/collection/shop-accessories",
-  },
-  "shop-all": {
-    eyebrow: SHOP_EYEBROW,
-    heading: "The Mully Edit.",
-    body: "Golf apparel and accessories worth owning, picked by Mully.",
-    cta: "Shop the Mully Edit",
-    href: "/shop/collection/shop-all",
-  },
 };
-
-/**
- * Copy the locked subscription comparison post keeps, unchanged, until the
- * CRO's Reserve quiz funnel PR replaces it.
- */
-export const LOCKED_RESERVE_END_COPY: CtaCopy = {
-  eyebrow: "Mully Reserve",
-  heading: "A stylist-picked outfit, matched to your fit.",
-  body: "Take a short style quiz on fit, sizing and the brands you already wear. A stylist picks every piece, and your fit is confirmed before anything ships.",
-  cta: "See how Mully Reserve works",
-  href: "/subscription",
-};
-
-/** End-block copy for a resolved primary money page. */
-export function endCopyFor(page: MoneyPage, locked = false): CtaCopy {
-  return locked && page === "reserve" ? LOCKED_RESERVE_END_COPY : END_COPY[page];
-}
 
 export const RESERVE_MID_COPY: CtaCopy = {
   eyebrow: "Mully Reserve",

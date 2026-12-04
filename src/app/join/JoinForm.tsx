@@ -46,7 +46,7 @@ export function JoinForm({ source }: { source: JoinSource }) {
     return (
       <div className="mt-10 border-l-2 border-sage bg-bone px-5 py-6" role="status">
         <h2 className="font-serif text-2xl text-forest">You’re on the list.</h2>
-        <p className="mt-2 text-charcoal/80">The next Mully Letter lands in your inbox soon.</p>
+        <p className="mt-2 text-charcoal/80">The next Mully Edit lands in your inbox soon.</p>
       </div>
     );
   }
