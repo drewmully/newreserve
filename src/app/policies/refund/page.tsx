@@ -22,7 +22,7 @@ export default function RefundPolicyPage() {
 
         <h2>Returns</h2>
         <p>
-          We accept returns within <strong>30 days of delivery</strong> for items that are unworn, unwashed, and in their original packaging with all tags attached. This applies to both Mully Pro Shop orders and subscription box orders. If your order arrived in more than one shipment, the 30 days count from the delivery of each shipment.
+          We accept returns within <strong>30 days of delivery</strong> for items that are unworn, unwashed, and in their original packaging with all tags attached. This applies to both Mully Pro Shop orders and Mully Reserve orders. If your order arrived in more than one shipment, the 30 days count from the delivery of each shipment.
         </p>
         <p>
           To start a return, go to our <a href="/returns">Returns page</a> and look up your order with your order number and email. If you can&rsquo;t complete it there, email <a href="mailto:info@mymully.com">info@mymully.com</a> with your order number and reason for return.
@@ -41,7 +41,7 @@ export default function RefundPolicyPage() {
         </p>
         <ul>
           <li><strong>Mully Pro Shop orders:</strong> Refund to your original payment method for returns started within 30 days of delivery.</li>
-          <li><strong>Subscription box orders:</strong> Refund to your original payment method if you start the return within 14 days of delivery. From day 15 through day 30 after delivery, returns are issued as store credit to your Mully Pro Shop account.</li>
+          <li><strong>Mully Reserve orders:</strong> Refund to your original payment method if you start the return within 14 days of delivery. From day 15 through day 30 after delivery, returns are issued as store credit to your Mully Pro Shop account.</li>
         </ul>
         <p>
           Once we receive and inspect your return, we&rsquo;ll process your refund or store credit within <strong>5&ndash;7 business days</strong>. You&rsquo;ll receive an email confirmation when it has been processed.
