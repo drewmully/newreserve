@@ -75,8 +75,8 @@ export default function ConsultQuizFirstClient() {
               Let&apos;s build your edit.
             </h1>
             <p className="text-sm sm:text-base text-charcoal/65 mt-3 max-w-md mx-auto leading-relaxed">
-              Six quick steps, about a minute. See your quarterly picks before
-              you commit. No phone number required.
+              Six quick steps, about a minute. Fit confirmed before anything
+              ships. No phone number required.
             </p>
           </div>
 
