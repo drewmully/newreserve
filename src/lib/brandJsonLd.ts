@@ -55,25 +55,11 @@ export const RESERVE_SERVICE_JSON_LD = {
 /** Mullybox 2.0: a one-time mystery format, not a subscription. */
 export const MULLYBOX_PAGE_JSON_LD = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/mullybox#webpage`,
-      url: `${SITE_URL}/mullybox`,
-      name: "Mullybox 2.0",
-      description: "Mullybox 2.0 is a one-time golf mystery format from Mully. No subscription. Open it live on your phone and see what you got.",
-      isPartOf: { "@id": WEBSITE_ID },
-      about: { "@id": `${SITE_URL}/mullybox#product` },
-      publisher: { "@id": ORGANIZATION_ID },
-    },
-    {
-      "@type": "Product",
-      "@id": `${SITE_URL}/mullybox#product`,
-      name: "Mullybox 2.0",
-      description: "A one-time golf mystery format from Mully, with no subscription. You open it live on your phone and see what you got.",
-      brand: { "@type": "Brand", name: "Mully" },
-      manufacturer: { "@id": ORGANIZATION_ID },
-      url: `${SITE_URL}/mullybox`,
-    },
-  ],
+  "@type": "WebPage",
+  "@id": `${SITE_URL}/mullybox#webpage`,
+  url: `${SITE_URL}/mullybox`,
+  name: "Mullybox 2.0",
+  description: "Mullybox 2.0 is a one-time golf mystery format from Mully. No subscription. Open it live on your phone and see what you got.",
+  isPartOf: { "@id": WEBSITE_ID },
+  publisher: { "@id": ORGANIZATION_ID },
 };
