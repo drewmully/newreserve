@@ -80,6 +80,11 @@ export function ShopFooter({ accent }: { accent: string }) {
                 </Link>
               </li>
               <li>
+                <Link href="/about" className="hover:text-charcoal">
+                  About
+                </Link>
+              </li>
+              <li>
                 <Link href="/faq" className="hover:text-charcoal">
                   FAQ
                 </Link>
