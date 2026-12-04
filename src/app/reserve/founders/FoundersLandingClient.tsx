@@ -345,11 +345,11 @@ export default function FoundersLandingClient({
             </p>
           </div>
 
-          {/* Hero image, Mully Reserve box, glowing forest green */}
+          {/* Hero image: real product photography (public/real/SOURCES.md) */}
           <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#162b1e] border border-[#F5F1E8]/10">
             <Image
-              src="/reserve-founders-hero.jpg"
-              alt="Mully Reserve box with a striped polo, navy pants, and woven leather belt"
+              src="/real/tile-reserve.webp"
+              alt="Olydoe Pima long sleeve polo, the kind of piece a Reserve brings"
               fill
               priority
               sizes="(min-width: 768px) 55vw, 100vw"

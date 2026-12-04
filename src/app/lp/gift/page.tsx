@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     title: "Mully Reserve Gift — The Curated Golf Box",
     description:
       "A hand-curated quarterly box of premium golf brands. The gift every golfer wants.",
-    images: ["/reserve-founders-hero.jpg"],
+    images: ["/real/season-grid.webp"],
   },
 };
 

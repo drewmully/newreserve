@@ -197,7 +197,7 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
             <div className="sechead"><h2 className="h2">From the Journal</h2><a className="ulink" href="/blog">View all</a></div>
             <div className="journal">
               {journalPosts.length ? journalPosts.map(p => <a className="jcard" href={`/blog/${p.slug}`} key={p.slug}><img src={p.image} alt={p.imageAlt || ""} loading="lazy" /><h3>{p.title}</h3></a>) : [
-                ["The Shelf", "A closer look at the products on our radar.", "/shop-redesign/lifestyle/style-quiet.jpg", "/lp/editorial"],
+                ["The Shelf", "A closer look at the products on our radar.", "/real/tile-gear.webp", "/lp/editorial"],
                 ["Golf destinations", "Explore the places in our destination edit.", "/shop-redesign/lifestyle/pebble.jpg", "/lp/editorial?category=destinations#editorial-top"],
                 ["The Mully 100", "Our collection of golf-adjacent Amazon finds.", "/shop-redesign/lifestyle/kiawah.jpg", "/lp/mully100"],
               ].map(([name, , image, href]) => <a className="jcard" href={href} key={name}><img src={image} alt="" loading="lazy" /><h3>{name}</h3></a>)}
