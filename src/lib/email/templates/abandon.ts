@@ -13,8 +13,8 @@
  *
  * Tone (Drew's instructions, persistent):
  *   - Premium, never discount. Curation that rotates, no SKU guarantees.
- *   - Value anchor is $300+ retail for $250. Reassurance: free size exchanges,
- *     cancel after Q1. No welcome-gift promise (Founding 100 rangefinder
+ *   - No retail-value claims and no hard-coded price (2026-12-04). Use the
+ *     /lp/subscription wording. Reassurance: free size exchanges, cancel after Q1. No welcome-gift promise (Founding 100 rangefinder
  *     retired 2026-07-13).
  *   - NEVER use "box" — use curation / edit / quarter / shipment / Reserve.
  */
@@ -35,20 +35,19 @@ export const abandon_1: EmailTemplate = (firstName) => ({
     : "Your Reserve is held for you",
   text: `${hi(firstName)}
 
-Saw you started checkout on your Reserve. I'm holding the spot — quarters sell out, and yours is reserved while you finish.
+Saw you started checkout on your Reserve. I'm holding the spot. Quarters sell out, and yours is reserved while you finish.
 
 A quick recap of what's on it:
 
-- A quarter of curated apparel and accessories, picked to your style.
-- $300+ in retail. You pay $250.
-- Free size exchanges if a piece misses. Cancel anytime after the first quarter — no calls, no forms.
+- Four to six pieces tuned to your style and size, apparel and accessories.
+- Free size exchanges if a piece misses. Cancel anytime after the first quarter. No calls, no forms.
 - Sizing locked in after checkout with a 60-second form. Nothing ships until I've got your fit right.
 
 Finish here: ${RESERVE_URL}
 
 Drew
 
-P.S. If something held you up — sizing, timing, a question — just reply. I read every one.`,
+P.S. If something held you up, like sizing, timing or a question, just reply. I read every one.`,
 });
 
 // Email 2 — ~24h: answer the friction
@@ -64,7 +63,7 @@ After checkout you fill a 60-second sizing form. Nothing ships until I've got yo
 2. "What if I want to skip a quarter?"
 You can. Pause, skip, change frequency: all of it lives in your account. We don't trap anyone. Members stay because the gear is good, not because the unsubscribe is hidden.
 
-The first quarter is the proof. If Reserve isn't for you after it lands, cancel before Q2 — nothing sticky.
+The first quarter is the proof. If Reserve isn't for you after it lands, cancel before Q2. Nothing sticky.
 
 Pick up where you left off: ${RESERVE_URL}
 
@@ -80,7 +79,7 @@ I'm going to release your spot tomorrow so someone else can claim the quarter.
 
 If you want to keep it, the edit's still here: ${RESERVE_URL}
 
-If now's not the right time, that's fine — no follow-up after this. The quiz answers stay on file, and the $300+ retail-for-$250 quarter holds for the next opening if you come back.
+If now's not the right time, that's fine. No follow-up after this. The quiz answers stay on file, and your edit holds for the next opening if you come back.
 
 Drew`,
 });
