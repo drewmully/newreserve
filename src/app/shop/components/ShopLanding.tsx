@@ -20,6 +20,8 @@ import { CompactVariantPicker } from "./CompactVariantPicker";
 import { HomeHeroExperiment } from "./HomeHeroExperiment";
 import { HomeBfHero } from "./HomeBfHero";
 import { HomeCmHero } from "./HomeCmHero";
+import { HomeGiftHero } from "./HomeGiftHero";
+import { HOLIDAY_GIFT_HERO_PICKS } from "@/lib/homeHero";
 import "./shop-redesign.css";
 import "./shop-redesign-native.css";
 import "./shop-outfit.css";
@@ -54,7 +56,7 @@ export interface HomeHeroProps {
   bfHero?: boolean;
 }
 
-export function ShopLanding({ products, editProducts = products, productsByCategory, theme, presentation = getShopPresentation(), journalPosts = [], homeHero, cmHero = false }: {
+export function ShopLanding({ products, editProducts = products, productsByCategory, theme, presentation = getShopPresentation(), journalPosts = [], homeHero, cmHero = false, giftHero = null }: {
   products: ShopifyProduct[];
   /** Seasonal hero, bar and copy. Computed on the server so hydration matches. */
   presentation?: ShopSeasonPresentation;
@@ -65,6 +67,8 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
   homeHero?: HomeHeroProps;
   /** Cyber Monday gift hero on "/" and "/shop"; decided on the server. */
   cmHero?: boolean;
+  /** Holiday gift hero on "/" and "/shop"; null when off. Decided on the server. */
+  giftHero?: { giftFrom: string | null; giftSavings: string | null } | null;
 }) {
   const { addItemsToCart, hasShopDiscount, memberPrice, shopDiscountRate } = useMembership();
   const [quick, setQuick] = useState<ShopifyProduct | null>(null);
@@ -151,7 +155,13 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
       <div className="shop-redesign shop-first" style={{ "--accent": theme.accent, "--accent-d": theme.accentDark } as CSSProperties}>
         {(() => {
           const normalHero = homeHero?.bfHero ? <HomeBfHero giftSavings={homeHero.giftSavings ?? null} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} /> : homeHero ? <HomeHeroExperiment season={presentation.editName} reservePrice={homeHero.reservePrice}>{heroSection}</HomeHeroExperiment> : heroSection;
-          return cmHero ? <HomeCmHero page={homeHero ? "home" : "shop"} fallback={normalHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} /> : normalHero;
+          if (cmHero) return <HomeCmHero page={homeHero ? "home" : "shop"} fallback={normalHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
+          if (giftHero) {
+            const bySlug = new Map(products.map(p => [p.slug, p]));
+            const guidePhotos = HOLIDAY_GIFT_HERO_PICKS.map(h => bySlug.get(h)).filter((p): p is ShopifyProduct => !!p && p.images.length > 0).slice(0, 3).map(p => ({ src: shopProductPhoto(p), alt: p.name }));
+            return <HomeGiftHero page={homeHero ? "home" : "shop"} fallback={normalHero} giftFrom={giftHero.giftFrom} giftSavings={giftHero.giftSavings} guidePhotos={guidePhotos} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
+          }
+          return normalHero;
         })()}
         <div className="shop-colorway-strip" aria-hidden="true" style={{ background: presentation.colorwayStrip }} />
         <section className="sec" id="edit">

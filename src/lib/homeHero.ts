@@ -1,3 +1,4 @@
+import { isPastGiftOrderBy } from "@/lib/giftGuideDates";
 /**
  * Homepage hero test: home_hero_dual.
  *
@@ -50,6 +51,17 @@ export const CM_GIFT_HERO = {
 export function cmGiftHeroLive(now: number = Date.now()): boolean {
   return CM_GIFT_HERO.active && now < Date.parse(CM_GIFT_HERO.endsAt);
 }
+/**
+ * Holiday 2026 gift hero (HomeGiftHero) on "/" and "/shop": Gift a Season
+ * and the Gift Guide. Ends itself at the Christmas order-by date
+ * (GIFT_ORDER_BY in giftGuideDates.ts). Set false to bring back the photo hero.
+ */
+export const HOLIDAY_GIFT_HERO_ACTIVE = true;
+export function holidayGiftHeroLive(now: Date = new Date()): boolean {
+  return HOLIDAY_GIFT_HERO_ACTIVE && !isPastGiftOrderBy(now);
+}
+/** Gift guide packshots for the hero card, in order (live photos from Shop All). */
+export const HOLIDAY_GIFT_HERO_PICKS = ["olydoe-merino-ponte-vest", "rhone-rise-quarter-zip", "duckhead-stretch-belt", "winston-golf-tour-towel", "rhone-voyage-down-vest"] as const;
 export const HOME_BF_LETTER_HREF = "/blog/why-were-skipping-black-friday-november-2026";
 /**
  * Paused 2026-11-26: everyone gets the photo hero (no swap after load).
