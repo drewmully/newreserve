@@ -42,6 +42,7 @@ export const LEGACY_POSTS: Record<string, LegacyNextCard> = {
 export interface LegacyOverride {
   image?: { url: string; altText: string };
   replace?: [from: string, to: string][];
+  replaceText?: [from: string, to: string][];
 }
 
 export const LEGACY_OVERRIDES: Record<string, LegacyOverride> = {
@@ -54,8 +55,17 @@ export const LEGACY_OVERRIDES: Record<string, LegacyOverride> = {
       ["Mully\u2019s outing boxes are positioned as", "Mully outing gifts are positioned as"],
       [
         " (They also market boxes as <strong>starting at $50</strong> on their product page\u2014useful if you\u2019re building budget tiers.)",
-        " Mully also offers outing gifts, which helps if you\u2019re building budget tiers.",
+        " That makes it easy to set budget tiers.",
       ],
+      ["<em>real event</em>\u2014not just", "<em>real event</em>, not just"],
+      ["score modifier\u2014limit to one hole", "score modifier, limit to one hole"],
+      ["closest approach wins\u2014quick and spectator-friendly", "closest approach wins: quick and spectator-friendly"],
+      ["You don\u2019t need to overspend\u2014just create", "You don\u2019t need to overspend. Just create"],
+    ],
+    // Plain text: excerpt and SEO description (meta, og, twitter).
+    replaceText: [
+      ["35 proven golf outing ideas\u2014from", "35 proven golf outing ideas, from"],
+      ["planning checklist\u2014so you", "planning checklist, so you"],
     ],
   },
 };
@@ -63,6 +73,12 @@ export const LEGACY_OVERRIDES: Record<string, LegacyOverride> = {
 export function applyLegacyOverrides(handle: string, html: string): string {
   let out = html;
   for (const [from, to] of LEGACY_OVERRIDES[handle]?.replace ?? []) out = out.split(from).join(to);
+  return out;
+}
+
+export function applyLegacyTextOverrides(handle: string, text: string): string {
+  let out = text;
+  for (const [from, to] of LEGACY_OVERRIDES[handle]?.replaceText ?? []) out = out.split(from).join(to);
   return out;
 }
 
@@ -199,11 +215,11 @@ export async function getLegacyPost(handle: string): Promise<LegacyPost | null> 
     handle,
     title: brandSwap(a.title),
     html,
-    excerpt: brandSwap(a.excerpt ?? ""),
+    excerpt: applyLegacyTextOverrides(handle, brandSwap(a.excerpt ?? "")),
     publishedAt: a.publishedAt,
     image: override?.image ?? (a.image ? { url: a.image.url, altText: a.image.altText ? brandSwap(a.image.altText) : null } : null),
     seoTitle: a.seo?.title ? brandSwap(a.seo.title) : null,
-    seoDescription: a.seo?.description ? brandSwap(a.seo.description) : null,
+    seoDescription: a.seo?.description ? applyLegacyTextOverrides(handle, brandSwap(a.seo.description)) : null,
     readMinutes: Math.max(1, Math.round(words / 230)),
   };
 }
