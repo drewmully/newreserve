@@ -6,7 +6,6 @@
 .about__grid,.about__team,.about__contact{max-width:1120px;margin:0 auto;padding:0 24px}
 .about{padding-top:0}
 .about__k{font-family:var(--mono,ui-monospace,monospace);font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:0 0 10px}
-.about__kick{color:#e9d9a8}
 .about__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:64px}
 .about__grid article{background:#fff;border:1px solid rgba(31,29,26,.1);border-radius:6px;padding:28px;display:flex;flex-direction:column}
 .about__k{color:rgba(31,29,26,.55)}
