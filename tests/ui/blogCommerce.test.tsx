@@ -14,12 +14,18 @@ import {
   ARCHIVE_COMMERCE,
   BLOG_COMMERCE,
   END_COPY,
+  LOCKED_RESERVE_END_COPY,
   RESERVE_MID_COPY,
   ROW_COPY,
+  endCopyFor,
   endIntentFor,
+  isGiftLead,
+  isShopPage,
+  primaryMoneyPage,
   productHandlesFor,
   splitRows,
 } from "@/lib/blogCommerce";
+import { LETTER_ISSUE_SLUGS, LETTER_MONEY_PAGE, letterMoneyPage } from "@/lib/letterIssues";
 import { LEGACY_HANDLES } from "@/lib/legacyBlog";
 import { BlogCommerceProvider, BlogCommerceSlot } from "@/app/blog/commerce/BlogCommerceClient";
 
@@ -45,14 +51,47 @@ describe("blog commerce config", () => {
     }
   });
 
-  it("maps intent by config, gift keyword, then category", () => {
-    expect(endIntentFor("what-to-wear-private-golf-club-dress-code", "Guides", BLOG_COMMERCE["what-to-wear-private-golf-club-dress-code"])).toBe("reserve-club");
-    expect(endIntentFor("best-golf-subscription-boxes-2026-compared", "Gear", BLOG_COMMERCE["best-golf-subscription-boxes-2026-compared"])).toBe("reserve");
-    expect(endIntentFor("golf-gift-guide-2026", "Guides")).toBe("gift");
-    expect(endIntentFor("best-golf-polos-2026-quiet-golf-rhone", "Gear")).toBe("shop");
+  it("maps money pages by config, gift keyword, then category", () => {
+    expect(endIntentFor("what-to-wear-private-golf-club-dress-code", "Guides", BLOG_COMMERCE["what-to-wear-private-golf-club-dress-code"])).toBe("tops");
+    expect(endIntentFor("greyson-vs-peter-millar-golf-comparison", "Gear", BLOG_COMMERCE["greyson-vs-peter-millar-golf-comparison"])).toBe("reserve");
+    expect(endIntentFor("golf-quarter-zip-vs-hoodie", "Gear", BLOG_COMMERCE["golf-quarter-zip-vs-hoodie"])).toBe("quarter-zips");
+    expect(endIntentFor("golf-gift-guide-2026", "Guides")).toBe("gifts");
+    expect(endIntentFor("a-new-gear-post", "Gear")).toBe("shop-all");
     expect(endIntentFor("pinehurst-golf-trip-packing-list-spring-2026", "Travel")).toBe("reserve-trip");
-    expect(endIntentFor("private-golf-club-membership-cost-2026", "The Craft")).toBe("reserve-club");
-    expect(endIntentFor("mully-pro-shop-may-2026-refresh", "Inside the Reserve")).toBe("reserve");
+    expect(endIntentFor("a-new-craft-post", "The Craft")).toBe("reserve-club");
+  });
+
+  it("gives every configured post and Letter issue a money page", () => {
+    for (const [slug, entry] of Object.entries({ ...BLOG_COMMERCE, ...ARCHIVE_COMMERCE })) {
+      expect(entry.intent, slug).toBeDefined();
+      expect(END_COPY[entry.intent!], slug).toBeDefined();
+    }
+    expect(Object.keys(LETTER_MONEY_PAGE).sort()).toEqual([...LETTER_ISSUE_SLUGS].sort());
+    expect(letterMoneyPage("holiday-golf-gift-guide-mully-edit-november-2026")).toBe("gifts");
+    expect(letterMoneyPage("a-future-issue")).toBe("reserve");
+  });
+
+  it("leaves the subscription comparison post as it was", () => {
+    const entry = BLOG_COMMERCE["best-golf-subscription-boxes-2026-compared"];
+    expect(entry).toMatchObject({ intent: "reserve", reserveMid: true, locked: true });
+    expect(primaryMoneyPage("reserve", { giftLead: true, locked: true })).toBe("reserve");
+    expect(endCopyFor("reserve", true)).toBe(LOCKED_RESERVE_END_COPY);
+  });
+
+  it("leads with Gift a Season from Dec 17 to Dec 24 Eastern", () => {
+    expect(isGiftLead(new Date("2026-12-17T05:00:00Z"))).toBe(true); // 00:00 ET Dec 17
+    expect(isGiftLead(new Date("2026-12-17T04:59:00Z"))).toBe(false); // 23:59 ET Dec 16
+    expect(isGiftLead(new Date("2026-12-25T04:59:00Z"))).toBe(true); // 23:59 ET Dec 24
+    expect(isGiftLead(new Date("2026-12-25T05:00:00Z"))).toBe(false);
+    expect(isGiftLead(new Date("2026-12-04T17:00:00Z"))).toBe(false);
+    expect(primaryMoneyPage("tops", { giftLead: true })).toBe("gift-season");
+    expect(primaryMoneyPage("tops", { giftLead: false })).toBe("tops");
+  });
+
+  it("places shop pages after the bottom row and panels before it", () => {
+    expect(isShopPage("vests")).toBe(true);
+    expect(isShopPage("reserve-club")).toBe(false);
+    expect(isShopPage("gift-season")).toBe(false);
   });
 
   it("collects inline /shop/<handle> links first, then config, de-duplicated", () => {
@@ -68,11 +107,24 @@ describe("blog commerce config", () => {
     expect(splitRows(p(8)).bottom.map(x => x.slug)).toEqual(["p4", "p5", "p6", "p7"]);
   });
 
-  it("copy has no em or double dashes, prices or the word box", () => {
-    const all = JSON.stringify([END_COPY, RESERVE_MID_COPY, ROW_COPY]);
+  it("copy has no em or double dashes, prices, stock or the word box", () => {
+    const all = JSON.stringify([END_COPY, LOCKED_RESERVE_END_COPY, RESERVE_MID_COPY, ROW_COPY]);
     expect(all).not.toMatch(/\u2014|\u2013|--/);
     expect(all).not.toMatch(/\$\d/);
-    expect(all.toLowerCase()).not.toMatch(/\bbox\b|mullybox/);
+    expect(all.toLowerCase()).not.toMatch(/\bbox(es)?\b|mullybox|in stock|sold out|ships? (in|by)|deliver/);
+  });
+
+  it("Reserve copy says quarterly and Gift a Season keeps to the approved claims", () => {
+    for (const key of ["reserve", "reserve-club", "reserve-trip"] as const) {
+      expect(END_COPY[key].body).toContain("one curated shipment each season");
+      expect(END_COPY[key].href).toBe("/subscription");
+    }
+    const gift = END_COPY["gift-season"];
+    expect(gift.href).toBe("/lp/gift-season");
+    expect(gift.body).toMatch(/his usual sizes/);
+    expect(gift.body).toMatch(/update his sizes before each season/);
+    expect(gift.body).toMatch(/no reveal/);
+    expect(gift.body).toMatch(/pay once, up front/);
   });
 });
 
@@ -97,6 +149,22 @@ describe("blog commerce tracking", () => {
     expect(ph.capture).toHaveBeenCalledWith(
       "blog_cta_clicked",
       { slug: "best-golf-polos-2026-quiet-golf-rhone", variant: "live", template: "blog", block: "product_row_top", target_path: "/shop/rhone-commuter-polo", product_handle: "rhone-commuter-polo" },
+      expect.anything(),
+    );
+  });
+
+  it("tracks the primary end block with its placement", () => {
+    render(
+      <BlogCommerceProvider slug="golf-quarter-zip-vs-hoodie" template="blog">
+        <BlogCommerceSlot block="end_block" placement="end_after_row" targetPath="/shop/quarter-zips"><Link href="/shop/quarter-zips">Shop quarter-zips</Link></BlogCommerceSlot>
+      </BlogCommerceProvider>,
+    );
+    const link = screen.getByText("Shop quarter-zips");
+    link.addEventListener("click", e => e.preventDefault());
+    act(() => link.click());
+    expect(ph.capture).toHaveBeenCalledWith(
+      "blog_cta_clicked",
+      { slug: "golf-quarter-zip-vs-hoodie", variant: "live", template: "blog", block: "end_block", target_path: "/shop/quarter-zips", placement: "end_after_row" },
       expect.anything(),
     );
   });

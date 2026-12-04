@@ -44,9 +44,12 @@ export function BlogCommerceProvider({
   return <Ctx.Provider value={{ slug, template }}>{children}</Ctx.Provider>;
 }
 
+// /shop/<x> routes that are category or gift pages, not product handles.
+const SHOP_PAGES = new Set(["collection", "gifts", "vests", "quarter-zips", "new-arrivals"]);
+
 function shopHandle(path: string): string | undefined {
   const m = path.match(/^\/shop\/([a-z0-9][a-z0-9-]*)$/);
-  return m && m[1] !== "collection" ? m[1] : undefined;
+  return m && !SHOP_PAGES.has(m[1]) ? m[1] : undefined;
 }
 
 /** Wraps one commerce block and tracks its views and clicks. */

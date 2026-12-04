@@ -10,8 +10,8 @@ import { notFound, redirect } from "next/navigation";
 import { getAllPublishedPosts } from "../../../blog/posts";
 import { ShopPageShell } from "../../../shop/components/ShopPageShell";
 import { LEGACY_HANDLES, LEGACY_POSTS, getLegacyPost, type LegacyPost } from "@/lib/legacyBlog";
-import { ARCHIVE_COMMERCE, endIntentFor, splitRows } from "@/lib/blogCommerce";
-import { EndPanel, EndShopLink, ProductRow, getBlogCommerceProducts } from "../../../blog/commerce/BlogCommerce";
+import { ARCHIVE_COMMERCE, endCopyFor, endIntentFor, isGiftLead, isGiftPage, primaryMoneyPage, splitRows } from "@/lib/blogCommerce";
+import { EndPanel, ProductRow, getBlogCommerceProducts } from "../../../blog/commerce/BlogCommerce";
 import { BlogCommerceProvider } from "../../../blog/commerce/BlogCommerceClient";
 import { InlineText } from "../../../blog/InlineText";
 import { GiftSeasonLink } from "../../../blog/GiftSeasonLink";
@@ -71,9 +71,10 @@ export default async function LegacyPostPage({ params }: Props) {
   // Content missing or Shopify unreachable: send readers to the Journal (temporary).
   if (!post) redirect("/blog");
   const next = LEGACY_POSTS[handle];
-  // Blog commerce: product row and end block (server-rendered).
+  // Blog commerce: product row and one primary next step to a money page
+  // (server-rendered; the hourly revalidate picks up the Dec 17 gift lead).
   const commerce = ARCHIVE_COMMERCE[handle];
-  const intent = endIntentFor(handle, null, commerce);
+  const moneyPage = primaryMoneyPage(endIntentFor(handle, null, commerce), { giftLead: isGiftLead(), locked: commerce?.locked });
   const [allPosts, products] = await Promise.all([
     getAllPublishedPosts(),
     getBlogCommerceProducts(commerce?.products ?? []),
@@ -107,8 +108,8 @@ export default async function LegacyPostPage({ params }: Props) {
           <div dangerouslySetInnerHTML={{ __html: post.html }} />
           {(ARCHIVE_ADDENDA[handle] ?? []).map(p => <p key={p}><InlineText text={p} /></p>)}
           <ProductRow products={bottom} block="product_row_bottom" size="full" />
-          {intent === "shop" ? <EndShopLink /> : <EndPanel intent={intent} />}
-          <GiftSeasonLink />
+          <EndPanel copy={endCopyFor(moneyPage, commerce?.locked)} placement="end_after_row" />
+          {!isGiftPage(moneyPage) && <GiftSeasonLink />}
           <Link className="shop-legacy-next" href={next.href}>
             <span>Next from Mully</span>
             <strong>{next.headline} →</strong>
