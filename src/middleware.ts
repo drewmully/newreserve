@@ -12,6 +12,8 @@ const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE === "true";
  *   /lp/consult      → 301 to /subscription
  *   /lp/discover     → 301 to /subscription
  *   /lp/subscription → 301 to /subscription
+ *   /reserve/founders → 301 to /subscription (2026-12-04: stale May launch page
+ *                       with old pricing; CMO approved)
  *
  * Rationale (data over 30 days):
  *   - /lp/consult inline_quiz arm: 1.70% session→CTA click (winner)
@@ -32,6 +34,7 @@ const CONSOLIDATED_LP_PATHS = new Set([
   "/lp/consult",
   "/lp/discover",
   "/lp/subscription",
+  "/reserve/founders",
 ]);
 
 export function middleware(request: NextRequest) {
