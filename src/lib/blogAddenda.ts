@@ -180,6 +180,17 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "When a quarter zip is the right answer",
       paragraphs: ["Every quarter-zip and half-zip we carry, with in-stock sizes first, is on one page: [golf quarter-zips for men](/shop/quarter-zips)."],
     },
+    // 2026-12: drops unverified savings and Reserve pricing claims.
+    {
+      kind: "replace",
+      heading: "The Reserve answer: own one of each (and keep the rest tight)",
+      paragraphs: [
+        "If you play more than twice a month, the right move is owning one quarter zip and one hoodie, in weights you actually use. That two-piece kit covers almost every spring and fall round. It also keeps you from buying five mediocre layers that all do the same thing.",
+        "Here is the simple pairing that works for most golfers. Choose a quarter zip that feels clean enough to wear anywhere, like the Rhone Founders Golf Quarter Zip or the Rhone Heritage Midweight Quarter Zip, depending on how cold your mornings are. Then choose a hoodie that feels technical and intentional, like the Field Day Palmer Performance Hoodie for style-forward rounds or the Field Day Ricketts Repel Hoodie when weather is a factor.",
+        "Finish the kit with details that make you look put together without trying. The Will Leather Goods Braided Leather Stretch Woven Belt does that job because it adds subtle character to any golf fit. And if you are traveling, the Penfold Heritage Shoe Bag II is exactly the kind of piece you keep for a decade. It is made from British Millerain Tekwax canvas with a full-grain leather base, and Mully picked it for the golfer who pays attention to details.",
+        "Mully Reserve takes the guessing out of it: a Mully stylist picks the pieces worth owning, one curated shipment each season.",
+      ],
+    },
   ],
   // 2026-11-11: category page links (collection SEO).
   "golf-capsule-wardrobe-12-essential-pieces": [
@@ -187,6 +198,16 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "append",
       heading: "The Outer Layer: Quarter-Zip and Vest",
       paragraphs: ["Shop the layer from what is in stock now: [golf vests for men](/shop/vests) in down, quilted and merino, and [golf quarter-zips](/shop/quarter-zips) from Rhone, Olydoe and Technically Golf."],
+    },
+    // 2026-12: drops unverified savings and Reserve pricing claims.
+    {
+      kind: "replace",
+      heading: "The Finishing Pieces: Belt, Hat, and Rain Jacket",
+      paragraphs: [
+        "Belt: Cuater or Vessel woven golf belt. A woven belt stretches with your swing in a way that a leather belt does not. More important: it looks premium without the stiffness of a dress belt. Buy it in tan, navy, or black. A reversible option doubles its utility. Price: $45 to $65.",
+        "Hat: Quiet Golf Sunday Snapback or Ahead Classic Tour Hat. The hat is the most visible piece of gear you own on the course. Quiet Golf's Sunday model is clean, well-constructed, and signals taste without announcing it loudly. The Ahead Classic Tour Hat is the best choice for a club where the logo-minimal look is expected: structured, cotton, classic fit. Price: $35 to $55.",
+        "Rain Jacket: Galvin Green Gore-Tex Paclite or FootJoy HydroLite. One jacket that actually keeps you dry. Most golfers under-invest here and spend wet rounds wishing they had not. Galvin Green's Paclite Gore-Tex is the benchmark: fully waterproof, packable, and quiet enough that it does not amplify every arm movement. FootJoy's HydroLite is slightly more affordable and performs excellently in rain up to two hours. Either of these will outlast five cheaper alternatives. Price: $200 to $350.",
+      ],
     },
   ],
   "major-week-layering-system-golf-2026": [
@@ -210,6 +231,49 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "On the Golf Course",
       paragraphs: [
         "Hats get their own guide: [Choosing the Perfect Golf Hat](/blogs/news/choosing-the-perfect-golf-hat-tips-for-comfort-and-performance).",
+      ],
+    },
+    // 2026-12: drops unverified savings and Reserve pricing claims.
+    {
+      kind: "replace",
+      heading: "The Bar and Post-Round",
+      paragraphs: [
+        "The 19th hole is where the dress code loosens slightly and the social dynamics get more interesting. At most clubs, post-round casual means clean golf attire is perfectly acceptable: you played the round, you are allowed to sit at the bar in what you wore. The expectation is that the clothes are clean and presentable, not that you have changed into something formal.",
+        "Where guests miss is wearing visibly sweaty or disheveled gear from a hot round and sitting down without making an effort. The implicit standard is that you look like someone who respects the club, not someone who just crawled in from a public course on a humid afternoon. A quick change into a fresh polo is always the right call if your round was warm. Greyson's Yulin keeps well in a bag. It does not wrinkle the way cotton does, making it a good choice for the post-round shirt.",
+        "One last note on the overall approach: private clubs do not exist to trip up their guests. The dress code is a shared agreement among members about the kind of environment they want to maintain. When you understand what that agreement is, it stops being a series of rules to navigate and starts being a framework that makes getting dressed for a round genuinely simple.",
+      ],
+    },
+  ],
+  "best-golf-shorts-2026": [
+    // 2026-12: drops unverified savings and Reserve pricing claims.
+    {
+      kind: "replace",
+      heading: "1. Rhone 9in Commuter Short, the default",
+      paragraphs: [
+        "If you buy one pair of golf shorts this year, make it the Rhone 9in Commuter Short. The fabric is a tailored four-way stretch that holds a press line but moves with a full swing, and it has zero of that synthetic sheen that cheaper performance shorts pick up on camera. The 9 inch inseam sits just above the knee on most guys, which is the safer cut for private clubs where the 7 inch can read a touch short. Clean back pockets, quiet hardware, and the kind of structure that lets you walk into the grill room after the round without changing.",
+        "I wear these for rounds, for travel days, and for picking up the kids. Mully selected Rhone because the fit and fabric are consistently dialed across the entire line, and the Commuter shorts are the pieces I reach for most.",
+      ],
+    },
+  ],
+  "mully-pro-shop-may-2026-refresh": [
+    // 2026-12: drops unverified savings and Reserve pricing claims.
+    {
+      kind: "replace",
+      heading: "The pieces we passed on",
+      paragraphs: [
+        "Editorial transparency, since members ask: we looked hard at three other brands this cycle and passed. One had margins that did not work for the shop. One had a recent quality-control issue we wanted to see resolved before we put our name on it. One had a great product line and a logo placement we could not get past on the polo chest.",
+        "The shop is built on the rule that we only carry what we would actually wear. Sometimes that means saying no to a brand that would sell well. The point of the membership is the curation, not the catalog size. That only works if every piece in the shop is one we genuinely back.",
+      ],
+    },
+  ],
+  "private-golf-club-membership-cost-2026": [
+    // 2026-12: drops unverified savings and Reserve pricing claims.
+    {
+      kind: "replace",
+      heading: "What Serious Golfers Are Doing Instead",
+      paragraphs: [
+        "The most pragmatic answer is a portfolio approach. A golfer who plays 30 to 50 rounds a year, prioritizes good conditions and premium gear, and values community with like-minded players has more options in 2026 than at any prior point. Semi-private clubs with limited membership offer access to well-maintained courses without the initiation ceiling. Reciprocal networks through hospitality programs and resort membership products extend range without the local commitment.",
+        "The gear and access gap is closing from a different direction too. The brands that define private club culture: Greyson, Peter Millar, Rhone, Holderness & Bourne. These are accessible to any golfer willing to pay retail. Programs like Mully Reserve take a different route: a Mully stylist picks the pieces, one curated shipment each season, with no wait list, no assessment notice and no food minimum.",
       ],
     },
   ],
@@ -321,6 +385,54 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
   // claim) and Reserve pricing, and pointed at plain-text mymully.com/onboarding.
   "best-golf-pants-2026-rhone-commuter": {
     closing: "If you want one pair of pants that covers most rounds, most trips, and most off-course days, start with Rhone and get the fit right. If you would rather have a Mully stylist pick the pants and the rest of the outfit, see how [Mully Reserve](/subscription) works: one curated shipment each season.",
+  },
+  // 2026-12: closings drop the unverified $400+ savings, Reserve pricing and
+  // "starts free" claims, and link Mully Reserve to /subscription instead of
+  // plain-text mymully.com/onboarding.
+  "best-golf-belt-2026-braided-leather-stretch": {
+    closing: "A good belt disappears during the swing and shows up in the details after the round. If you want that level of curation in the rest of your kit, see how [Mully Reserve](/subscription) works.",
+  },
+  "best-golf-rain-gear-for-spring-2026": {
+    closing: "Spring weather rewards the golfer who plans ahead, and the right rain kit turns a questionable forecast into a non-issue. If you like gear that is curated with taste, not just stocked, see how [Mully Reserve](/subscription) works.",
+  },
+  "best-golf-rain-jacket-forresters-rainshedder-guide": {
+    closing: "Rain gear is not a luxury purchase. It is the difference between a ruined round and four hours of good golf. If you want a Mully stylist to build the rest of your kit around it, see how [Mully Reserve](/subscription) works.",
+  },
+  "best-golf-shorts-2026": {
+    closing: "Golf shorts are one of the easiest places to upgrade your game-day wardrobe without overthinking it. Get the fit right, get the fabric right, and the rest sorts itself out. If you want a Mully stylist to handle the rest of the outfit, see how [Mully Reserve](/subscription) works.",
+  },
+  "best-golf-windbreaker-forresters-windblocker-2026": {
+    closing: "Buy the wind layer you will actually carry, and spring golf gets easier overnight. If you want a Mully stylist to pick the layers for you, see how [Mully Reserve](/subscription) works.",
+  },
+  "golf-capsule-wardrobe-12-essential-pieces": {
+    closing: "Twelve pieces, bought right, and you will never open your golf bag wondering what to wear. If you would rather have a Mully stylist build the capsule for you, see how [Mully Reserve](/subscription) works: one curated shipment each season.",
+  },
+  "golf-quarter-zip-vs-hoodie": {
+    closing: "Build the right two-layer system once, then stop thinking about it: quarter zip for performance, hoodie for comfort, and a couple of detail pieces that carry the whole look. If you want the Reserve version of that kit, see how [Mully Reserve](/subscription) works.",
+  },
+  "golf-trip-carry-on-essentials-2026": {
+    closing: "Pack once, pack tight, and walk past baggage claim. If you want the same edit picked for you by a Mully stylist, see how [Mully Reserve](/subscription) works.",
+  },
+  "major-week-layering-system-golf-2026": {
+    closing: "Pack the system, not the whole closet, and your week of golf stays focused on shots, not weather. If you want more picks like this, see how [Mully Reserve](/subscription) works.",
+  },
+  "mully-pro-shop-may-2026-refresh": {
+    closing: "The catalog is a living document. Pieces come in, pieces go out, and we tell you why every time. The new arrivals are tagged in the pro shop now. If you would rather have a Mully stylist pick for you, see how [Mully Reserve](/subscription) works.",
+  },
+  "pinehurst-golf-trip-packing-list-spring-2026": {
+    closing: "Pack for weather swings, bring one serious rain layer, and keep your bag organized. If you want a Mully stylist to pick pieces like these for you, see how [Mully Reserve](/subscription) works.",
+  },
+  "private-golf-club-membership-cost-2026": {
+    closing: "Private club membership is still the gold standard for some golfers. For many others, the math stopped making sense a few years ago. If what you want from the club is the wardrobe, see how [Mully Reserve](/subscription) works: one curated shipment each season, picked by a Mully stylist.",
+  },
+  "the-reserve-edit-golf-trip-packing-list-2026": {
+    closing: "Three polos, two bottoms, one layer, and the right accessories. That's a golf trip. If you want a Mully stylist to pack the capsule for you, see how [Mully Reserve](/subscription) works.",
+  },
+  "what-to-wear-golf-tournament-spectator-men": {
+    closing: "Dress like you might get invited inside, stay comfortable for the walk, and let the golf be the loudest thing in your day. If you like this kind of practical gear intel, see how [Mully Reserve](/subscription) works.",
+  },
+  "what-to-wear-private-golf-club-dress-code": {
+    closing: "Know the four contexts, dress for each one, and the only thing you will be thinking about on the first tee is your swing. If you want a Mully stylist to pick pieces that pass the dress code test, see how [Mully Reserve](/subscription) works.",
   },
 };
 
