@@ -33,8 +33,9 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   // ?gift_season=1 previews the seasonal gift link outside Nov 15 to Dec 24.
   const query = await searchParams;
   const forceGiftSeason = query?.gift_season === "1";
-  // ?gift_lead=1 previews the gift lead (see isGiftLead) on any day.
-  const giftLead = query?.gift_lead === "1" || isGiftLead();
+  // ?gift_lead=1 previews the gift lead (see isGiftLead) on any day;
+  // ?gift_lead=0 previews each post's own money page while it runs.
+  const giftLead = query?.gift_lead === "1" || (query?.gift_lead !== "0" && isGiftLead());
   const found = await getPostBySlug(slug);
   if (!found) notFound();
   const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug] };
