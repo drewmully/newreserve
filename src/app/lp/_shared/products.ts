@@ -100,24 +100,6 @@ export const LP_GALLERY: Array<{
     fit: "contain",
     treatment: "flatlay",
   },
-  {
-    src: "/reserve-founders-hero.jpg",
-    alt: "A Mully Reserve quarter laid out — neatly folded apparel, a Reserve card, a braided belt, and a striped polo.",
-    fit: "cover",
-  },
-  {
-    // Outings page hero — staged Mully box with quarter zip, leather pouch,
-    // YETI tumbler, and braided belt.
-    src: "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_11_2026_11_59_56_AM.png?v=1771257707",
-    alt: "A Mully Reserve quarter staged — navy quarter zip, leather pouch, YETI tumbler, and braided belt.",
-    fit: "cover",
-  },
-  {
-    // Outings page unboxing — array of closed Mully boxes from above.
-    src: "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/ChatGPT_Image_Feb_10_2026_04_48_19_PM.png?v=1771257707",
-    alt: "An overhead spread of Mully Reserve quarterly editions on a neutral surface.",
-    fit: "cover",
-  },
   // Last two thumbs are real product photos — Rhone + Quiet Golf for
   // consistent vendor representation in the hero rail.
   ...[RECENT_BOX_PRODUCTS[0], RECENT_BOX_PRODUCTS[2]].map((p) => ({

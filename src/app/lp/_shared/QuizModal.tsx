@@ -69,25 +69,25 @@ const STYLE_CARDS: StyleCard[] = [
     value: "classic",
     label: "Classic",
     blurb: "Timeless. Polo, chinos, sharp.",
-    imageSrc: "/lp/quiz/style-classic.jpg",
+    imageSrc: "/real/style-classic.webp",
   },
   {
     value: "modern",
     label: "Modern",
     blurb: "Tech fabrics. Athletic cut.",
-    imageSrc: "/lp/quiz/style-modern.jpg",
+    imageSrc: "/real/style-modern.webp",
   },
   {
     value: "bold",
     label: "Bold",
     blurb: "Color, pattern, statement.",
-    imageSrc: "/lp/quiz/style-bold.jpg",
+    imageSrc: "/real/style-bold.webp",
   },
   {
     value: "quiet",
     label: "Quiet",
     blurb: "Understated. Better fabrics.",
-    imageSrc: "/lp/quiz/style-quiet.jpg",
+    imageSrc: "/real/style-quiet.webp",
   },
 ];
 
