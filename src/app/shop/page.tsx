@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { cmGiftHeroLive } from "@/lib/homeHero";
+import { cmGiftHeroLive, formatHeroPrice, holidayGiftHeroLive } from "@/lib/homeHero";
+import { fetchGiftSeasonLivePrices } from "@/lib/gifts/giftSeasonPrices";
+import { maxGiftSeasonSavings } from "@/lib/gifts/giftSeason";
 import {
   getCollectionProducts,
   type ShopifyProduct,
@@ -39,6 +41,13 @@ export default async function ShopPage() {
  */
 export async function renderShopPage({ homeHero }: { homeHero?: HomeHeroProps } = {}) {
   const theme = getSeasonalTheme();
+  // Holiday gift hero on "/" and "/shop": live Gift a Season prices only.
+  const giftHeroOn = holidayGiftHeroLive();
+  const giftPrices = giftHeroOn ? await fetchGiftSeasonLivePrices().catch(() => null) : null;
+  const giftHero = giftHeroOn ? {
+    giftFrom: giftPrices ? formatHeroPrice(Math.min(...Object.values(giftPrices))) : null,
+    giftSavings: giftPrices ? maxGiftSeasonSavings(giftPrices) : null,
+  } : null;
   const presentation = getShopPresentation();
 
   // Fetch each category collection independently so one 404 doesn't blank
@@ -96,6 +105,7 @@ export async function renderShopPage({ homeHero }: { homeHero?: HomeHeroProps } 
           journalPosts={journalPosts}
           homeHero={homeHero}
           cmHero={cmGiftHeroLive()}
+          giftHero={giftHero}
         />
       </main>
 

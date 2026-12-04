@@ -1,0 +1,17 @@
+/* Holiday gift hero (HomeGiftHero.tsx). Reuses the .hbf shell and cards. */
+.shop-redesign .hgh__kick{margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:#e9d9a8}
+.shop-redesign .hgh__card--guide .hbf__band{background:linear-gradient(180deg,#f3efe6,#e6dfd0)}
+.shop-redesign .hgh__card--guide .hbf__tag{background:#1e3a2c;color:#f5f1e8}
+.shop-redesign .hgh__card--guide .hbf__btn{background:#ecc560;color:#1f1d1a}
+.shop-redesign .hgh__fan{position:absolute;inset:0}
+.shop-redesign .hgh__fan img{position:absolute;bottom:8%;width:38%;height:76%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.shop-redesign .hgh__fan img:nth-child(1){left:4%;transform:rotate(-6deg)}
+.shop-redesign .hgh__fan img:nth-child(2){left:31%;bottom:10%;z-index:2;width:40%;height:80%}
+.shop-redesign .hgh__fan img:nth-child(3){right:4%;transform:rotate(6deg)}
+.shop-redesign .hgh__tiers{margin:12px 2px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-family:var(--sans);font-size:12px;color:rgba(245,241,232,.7)}
+.shop-redesign .hgh__tiers a{color:#f5f1e8;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap}
+@media (max-width:379px){.shop-redesign .hgh__tiers span{display:none}}
+@media (min-width:1000px){
+ .shop-redesign .hgh__kick{font-size:13px}
+ .shop-redesign .hgh__tiers{font-size:13px;justify-content:flex-end;margin-top:14px}
+}
