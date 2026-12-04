@@ -39,7 +39,7 @@ export function HomeGiftHero({ page, fallback, giftFrom, giftSavings, guidePhoto
       properties: { cta: el.dataset.heroCta, href: el.getAttribute("href"), variant: "holiday_gift_2026", page },
     });
   };
-  const orderBy = giftOrderByShort();
+  const orderBy = giftOrderByShort().replace(/^\w+, /, "");
   return (
     <section className="hbf hgh" id="hero" aria-labelledby="hghTitle" onClick={onClick} data-home-hero="holiday_gift_2026">
       <picture className="hbf__bg" aria-hidden="true">
