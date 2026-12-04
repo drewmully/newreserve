@@ -49,6 +49,18 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "Brands like Peter Millar",
       paragraphs: ["Shopping for a Peter Millar fan? The chino and several of these brands are in our [golf gifts for men](/shop/gifts), sorted by price."],
     },
+    // 2026-12 money pages: the end panel is the one next step, so the
+    // Reserve pricing pitch is cut from the verdict (the other paragraphs
+    // are the live row's text, unchanged).
+    {
+      kind: "replace",
+      heading: "The Verdict: Who Should Wear What",
+      paragraphs: [
+        "Buy Greyson if you play a lot, play hard, and want clothing that performs first and turns heads second. Buy it if you gravitate toward athletic fits, appreciate bolder color choices, and do not mind a brand with a clear personality. The Yulin polo in a solid color reads as premium without the graphic excess of some of Greyson's more aggressive prints. Start there.",
+        "Buy Peter Millar if your golf life extends to the dining room, the office on Fridays, or a member-guest where the dress code matters and your host will notice. The Hales Performance polo in white or navy is the kind of shirt that makes you look like you belong at any private club in the country, regardless of whether you shot 72 or 92. If you only buy one Peter Millar polo, buy it in the Summer Comfort line in a neutral color. It will earn its keep far beyond the course.",
+        "The honest answer is that a complete golf wardrobe has room for both. Greyson handles the rounds you care about playing well. Peter Millar handles everything else.",
+      ],
+    },
   ],
   // s07: answer "golf mystery box" in the subscription comparison post.
   // Price intentionally links to /subscription (no hard-coded prices).
@@ -161,6 +173,14 @@ export const ARCHIVE_ADDENDA: Record<string, string[]> = {
 };
 
 export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
+  // 2026-12 money pages: the end panel is the one next step, so the
+  // closings drop the mymully.com/onboarding pitch.
+  "greyson-vs-peter-millar-golf-comparison": {
+    closing: "Two brands, two philosophies, one honest answer: the better choice depends on where you are going after you finish the round.",
+  },
+  "best-golf-polos-2026-quiet-golf-rhone": {
+    closing: "Build a two polo rotation and let fabric do the work.",
+  },
   "best-golf-subscription-boxes-2026-compared": {
     intro: "Golf subscription boxes have become a legitimate market. The range now runs from low-cost monthly community memberships to quarterly, stylist-curated apparel edits for golfers who care about what they wear. The quality gap between the best and worst options is significant, and the marketing from most providers does not help you find the distinction. Here is what each of these five services actually delivers.",
     highlights: [

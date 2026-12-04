@@ -20,6 +20,8 @@ import {
 interface State {
   slug: string;
   template: BlogCommerceTemplate;
+  /** True while the gift lead replaces the page's own money page (sent as `gift_lead`). */
+  giftLead: boolean;
 }
 
 const Ctx = createContext<State | null>(null);
@@ -35,18 +37,23 @@ function capture(event: string, props: Record<string, unknown>) {
 export function BlogCommerceProvider({
   slug,
   template,
+  giftLead = false,
   children,
 }: {
   slug: string;
   template: BlogCommerceTemplate;
+  giftLead?: boolean;
   children: ReactNode;
 }) {
-  return <Ctx.Provider value={{ slug, template }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ slug, template, giftLead }}>{children}</Ctx.Provider>;
 }
+
+// /shop/<x> routes that are category or gift pages, not product handles.
+const SHOP_PAGES = new Set(["collection", "gifts", "vests", "quarter-zips", "new-arrivals"]);
 
 function shopHandle(path: string): string | undefined {
   const m = path.match(/^\/shop\/([a-z0-9][a-z0-9-]*)$/);
-  return m && m[1] !== "collection" ? m[1] : undefined;
+  return m && !SHOP_PAGES.has(m[1]) ? m[1] : undefined;
 }
 
 /** Wraps one commerce block and tracks its views and clicks. */
@@ -70,6 +77,7 @@ export function BlogCommerceSlot({
   const ref = useRef<HTMLDivElement>(null);
   const slug = ctx?.slug ?? "";
   const template = ctx?.template ?? "blog";
+  const giftLead = ctx?.giftLead ?? false;
   const handlesKey = productHandles?.join(",") ?? "";
 
   useEffect(() => {
@@ -81,13 +89,14 @@ export function BlogCommerceSlot({
       capture("blog_cta_viewed", {
         slug, variant: BLOG_COMMERCE_VARIANT, template, block,
         target_path: targetPath,
+        gift_lead: giftLead,
         ...(placement ? { placement } : {}),
         ...(handlesKey ? { product_handles: handlesKey.split(",") } : {}),
       });
     }, { threshold: 0.5 });
     io.observe(el);
     return () => io.disconnect();
-  }, [slug, template, block, targetPath, handlesKey, placement]);
+  }, [slug, template, block, targetPath, handlesKey, placement, giftLead]);
 
   const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
     const a = (e.target as HTMLElement).closest("a");
@@ -98,6 +107,7 @@ export function BlogCommerceSlot({
     capture("blog_cta_clicked", {
       slug, variant: BLOG_COMMERCE_VARIANT, template, block,
       target_path: path,
+      gift_lead: giftLead,
       ...(placement ? { placement } : {}),
       ...(handle ? { product_handle: handle } : {}),
     });

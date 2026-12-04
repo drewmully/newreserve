@@ -12,7 +12,7 @@ import { JoinForm } from "./JoinForm";
  */
 export const metadata: Metadata = {
   alternates: canonical("/join"),
-  title: "Get The Mully Edit | Mully",
+  title: "Get the Mully Letter | Mully",
   description: "A twice-weekly guide to golf style, gear and the stories behind them.",
 };
 
@@ -29,8 +29,8 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
       </header>
       <main className="flex flex-1 items-center px-6 py-12 md:px-10 md:py-20">
         <div className="mx-auto w-full max-w-xl">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.18em] text-sage">The Mully Edit</p>
-          <h1 className="font-serif text-[2.6rem] leading-[1.05] text-forest md:text-6xl">Get The Mully Edit.</h1>
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.18em] text-sage">The Mully Letter</p>
+          <h1 className="font-serif text-[2.6rem] leading-[1.05] text-forest md:text-6xl">Get the Mully Letter.</h1>
           <p className="mt-4 text-lg leading-relaxed text-charcoal/80 md:text-xl">A twice-weekly guide to golf style, gear and the stories behind them.</p>
           <JoinForm source={source} />
         </div>

@@ -8,7 +8,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("/join page", () => {
   it("renders the copy with no em dashes and whitelists ?source=", async () => {
     const { container } = render(await JoinPage({ searchParams: Promise.resolve({ source: "not-allowed" }) }));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Get The Mully Edit.");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Get the Mully Letter.");
     expect(container.textContent).toContain("A twice-weekly guide to golf style, gear and the stories behind them.");
     expect(container.textContent).not.toMatch(/\u2014/);
     expect(container.querySelector("form")?.getAttribute("data-source")).toBe("forwarded");
