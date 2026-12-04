@@ -52,13 +52,13 @@ export function CuratedShipmentsCard() {
             </h3>
 
             <p className="font-serif text-bone/85 text-[15px] md:text-[16.5px] leading-[1.6] max-w-[46ch] mb-3">
-              A box of things we like, four times a year. Chosen, not
+              A Reserve of things we like, four times a year. Chosen, not
               merchandised. Pieces we would keep on our own shelf, sent
               at a members-only price.
             </p>
 
             <p className="font-serif italic text-bone/60 text-[13.5px] md:text-[14.5px] leading-[1.55] max-w-[42ch] mb-8">
-              Access from $250 a season, or a single quarter at retail.
+              Cancel anytime after your first quarter.
             </p>
 
             <div className="flex items-baseline gap-3 text-[12.5px] md:text-[13.5px] tracking-[0.28em] uppercase">

@@ -23,7 +23,7 @@ const SMS_HREF = `sms:${NUMBER_E164}?&body=${encodeURIComponent(BODY)}`;
 const SMS_HREF_ANDROID = `sms:${NUMBER_E164}?body=${encodeURIComponent(BODY)}`;
 
 export const metadata = {
-  title: "Text Martine — Mully",
+  title: "Text Martine | Mully",
   description: "Open a message to Martine with a note already started.",
   robots: { index: false, follow: false },
 };

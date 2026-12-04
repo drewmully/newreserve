@@ -138,7 +138,7 @@ export const SHOPIFY_MEMBERSHIP_PLANS: Record<
   member: createPlan({
     tier: "member",
     label: "Reserve Member",
-    price: "$249/quarter",
+    price: "$250/quarter",
     variantId: MEMBER_VARIANT_ID,
     sellingPlanId: MEMBER_SELLING_PLAN_ID,
     sellingPlanGroupId: DEFAULT_IDS.member.sellingPlanGroupId,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Developer Handoff | Mully Reserve",
@@ -7,6 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function HandoffPage() {
+  // Internal developer doc: 404 in any production build (live and preview
+  // deploys). Still viewable with `next dev`.
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-6 md:px-12 py-16 md:py-24">

@@ -27,7 +27,7 @@ export default function ShippingPolicyPage() {
 
         <h2>Shipping Methods &amp; Rates</h2>
 
-        <h3>Reserve Member &amp; Black Tier</h3>
+        <h3>Reserve Member Tier</h3>
         <ul>
           <li><strong>Free 2-day shipping</strong> on all orders, no minimum.</li>
           <li>Priority processing: your order ships first.</li>
@@ -55,9 +55,9 @@ export default function ShippingPolicyPage() {
           You&rsquo;ll receive a shipping confirmation email with a tracking number as soon as your order ships. You can also view tracking information in your order history on the Account page.
         </p>
 
-        <h2>Member Boxes</h2>
+        <h2>Reserve Shipments</h2>
         <p>
-          Quarterly member boxes for Reserve Member and Black tiers ship at the beginning of each quarter (January, April, July, October). You&rsquo;ll receive a tracking notification when your box ships. Member boxes always ship free via 2-day delivery.
+          Quarterly Reserve shipments for the Reserve Member tier ship at the beginning of each quarter (January, April, July, October). You&rsquo;ll receive a tracking notification when your shipment ships. Reserve shipments always ship free via 2-day delivery.
         </p>
 
         <h2>Delivery Issues</h2>

@@ -52,9 +52,9 @@ const CAROUSEL_IMAGES = [
 ];
 
 export const metadata = {
-  title: "Text Martine — Mully",
+  title: "Text Martine | Mully",
   description:
-    "Text with Martine, our in-house golf stylist. Two-minute style consult, plus $25 off your first box.",
+    "Text with Martine, our in-house golf stylist. Two-minute style consult, plus $25 off your first Reserve.",
   robots: { index: false, follow: false },
 };
 
@@ -330,7 +330,7 @@ export default function TextMullyPage() {
             lineHeight: 1.55,
           }}
         >
-          Martine curates every Mully Reserve box. Send her a text and she&apos;ll
+          Martine curates every Mully Reserve. Send her a text and she&apos;ll
           walk you through what fits your game, in about two minutes.
         </p>
 
@@ -381,7 +381,7 @@ export default function TextMullyPage() {
                 01
               </span>
               <span>
-                <strong style={{ fontWeight: 600 }}>$25 off your first box.</strong>{" "}
+                <strong style={{ fontWeight: 600 }}>$25 off your first Reserve.</strong>{" "}
                 Martine sends you a code after your consult.
               </span>
             </li>
@@ -406,7 +406,7 @@ export default function TextMullyPage() {
               </span>
               <span>
                 A <strong style={{ fontWeight: 600 }}>two-minute style consult</strong>{" "}
-                so your first box actually fits how and where you play.
+                so your first Reserve actually fits how and where you play.
               </span>
             </li>
             <li

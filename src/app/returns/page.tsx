@@ -484,8 +484,8 @@ function ReturnsContent() {
                 </h1>
                 <p className="text-sm text-charcoal/60 max-w-md mx-auto leading-relaxed">
                   Enter your order details below and we&rsquo;ll pull up your items.
-                  Returns are accepted within 30 days of delivery for unworn, unwashed items with tags attached, for both Pro Shop and subscription box orders.
-                  Pro Shop items are refunded to your original payment method. Subscription box items are refunded if you start the return within 14 days of delivery, and receive store credit from day 15 to day 30.
+                  Returns are accepted within 30 days of delivery for unworn, unwashed items with tags attached, for both Pro Shop and Reserve orders.
+                  Pro Shop items are refunded to your original payment method. Reserve items are refunded if you start the return within 14 days of delivery, and receive store credit from day 15 to day 30.
                   Final sale items can&rsquo;t be returned.
                 </p>
               </div>

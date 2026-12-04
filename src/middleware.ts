@@ -14,6 +14,10 @@ const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE === "true";
  *   /lp/subscription → 301 to /subscription
  *   /reserve/founders → 301 to /subscription (2026-12-04: stale May launch page
  *                       with old pricing; CMO approved)
+ *   /choose-plan, /mulligan, /shop/reserve-member → 301 to /subscription
+ *   /shop/reserve-member-gift → 301 to /lp/gift-season
+ *                       (2026-12-04 stale pages audit: legacy plan, reactivation
+ *                       and Reserve product pages with retired copy and pricing)
  *
  * Rationale (data over 30 days):
  *   - /lp/consult inline_quiz arm: 1.70% session→CTA click (winner)
@@ -35,7 +39,17 @@ const CONSOLIDATED_LP_PATHS = new Set([
   "/lp/discover",
   "/lp/subscription",
   "/reserve/founders",
+  "/choose-plan",
+  "/mulligan",
+  // Exact handle on the shared /shop/[slug] PDP route; other handles untouched.
+  "/shop/reserve-member",
 ]);
+
+/** Retired pages whose replacement is not /subscription. Exact paths only. */
+const RETIRED_PATH_REDIRECTS: Record<string, string> = {
+  // Legacy $300 gift product; Gift a Season replaces it.
+  "/shop/reserve-member-gift": "/lp/gift-season",
+};
 
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -62,6 +76,14 @@ export function middleware(request: NextRequest) {
   if (CONSOLIDATED_LP_PATHS.has(normalized)) {
     const url = request.nextUrl.clone();
     url.pathname = "/subscription";
+    url.search = search;
+    return NextResponse.redirect(url, 301);
+  }
+
+  const retiredTarget = RETIRED_PATH_REDIRECTS[normalized];
+  if (retiredTarget) {
+    const url = request.nextUrl.clone();
+    url.pathname = retiredTarget;
     url.search = search;
     return NextResponse.redirect(url, 301);
   }

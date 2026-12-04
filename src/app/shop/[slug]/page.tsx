@@ -60,18 +60,25 @@ export async function generateStaticParams() {
   }
 }
 
+/** B2B or otherwise non-public PDP handles: reachable by link, never indexed. */
+const NOINDEX_PDP_HANDLES = new Set(["mully-starter-kit-quarterly"]);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const robots = NOINDEX_PDP_HANDLES.has(slug)
+    ? { robots: { index: false, follow: false } }
+    : {};
   try {
     const product = await getProductByHandle(slug);
-    if (!product) return {};
+    if (!product) return robots;
     return {
       title: `${product.name} | ${product.brand} | Mully Shop`,
       description: product.description,
       alternates: canonical(`/shop/${slug}`),
+      ...robots,
     };
   } catch {
-    return {};
+    return robots;
   }
 }
 
