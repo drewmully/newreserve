@@ -32,6 +32,40 @@ export const LEGACY_POSTS: Record<string, LegacyNextCard> = {
   "golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist": { title: "Golf Outing Ideas: 35 Formats, Themes, Contests and Extras", headline: "Outfit the whole group", href: "/outings" },
 };
 
+/**
+ * Display-only fixes for restored posts. The Shopify article is never edited;
+ * these swap the AI hero for real photography and correct old copy after the
+ * body is cleaned. A replacement whose `from` string no longer matches is a
+ * no-op (the Shopify text shows as-is); tests/ui/legacyBlogOverrides.test.ts
+ * pins the strings.
+ */
+export interface LegacyOverride {
+  image?: { url: string; altText: string };
+  replace?: [from: string, to: string][];
+}
+
+export const LEGACY_OVERRIDES: Record<string, LegacyOverride> = {
+  "golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist": {
+    image: {
+      url: "/shop/hero-fall-2026.jpg",
+      altText: "Tree lined golf course fairway with bunkers at sunrise",
+    },
+    replace: [
+      ["Mully\u2019s outing boxes are positioned as", "Mully outing gifts are positioned as"],
+      [
+        " (They also market boxes as <strong>starting at $50</strong> on their product page\u2014useful if you\u2019re building budget tiers.)",
+        " Mully also offers outing gifts, which helps if you\u2019re building budget tiers.",
+      ],
+    ],
+  },
+};
+
+export function applyLegacyOverrides(handle: string, html: string): string {
+  let out = html;
+  for (const [from, to] of LEGACY_OVERRIDES[handle]?.replace ?? []) out = out.split(from).join(to);
+  return out;
+}
+
 export const LEGACY_HANDLES = Object.keys(LEGACY_POSTS);
 
 export const legacyHref = (handle: string) => `/blogs/news/${handle}`;
@@ -158,7 +192,8 @@ export async function getLegacyPost(handle: string): Promise<LegacyPost | null> 
   if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join("; "));
   const a = json.data?.blog?.articleByHandle;
   if (!a) return null;
-  const html = cleanLegacyHtml(a.contentHtml);
+  const html = applyLegacyOverrides(handle, cleanLegacyHtml(a.contentHtml));
+  const override = LEGACY_OVERRIDES[handle];
   const words = html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   return {
     handle,
@@ -166,7 +201,7 @@ export async function getLegacyPost(handle: string): Promise<LegacyPost | null> 
     html,
     excerpt: brandSwap(a.excerpt ?? ""),
     publishedAt: a.publishedAt,
-    image: a.image ? { url: a.image.url, altText: a.image.altText ? brandSwap(a.image.altText) : null } : null,
+    image: override?.image ?? (a.image ? { url: a.image.url, altText: a.image.altText ? brandSwap(a.image.altText) : null } : null),
     seoTitle: a.seo?.title ? brandSwap(a.seo.title) : null,
     seoDescription: a.seo?.description ? brandSwap(a.seo.description) : null,
     readMinutes: Math.max(1, Math.round(words / 230)),
