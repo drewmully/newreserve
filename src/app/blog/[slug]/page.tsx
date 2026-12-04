@@ -10,8 +10,9 @@ import { Mullybox2Panel } from "../Mullybox2Panel";
 import { InlineText } from "../InlineText";
 import { GiftSeasonLink } from "../GiftSeasonLink";
 import { canonical } from "@/lib/seo";
-import { BLOG_COMMERCE, endIntentFor, productHandlesFor, splitRows } from "@/lib/blogCommerce";
-import { EndPanel, EndShopLink, ProductRow, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
+import { BLOG_COMMERCE, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows } from "@/lib/blogCommerce";
+import { letterMoneyPage } from "@/lib/letterIssues";
+import { EndPanel, LetterEndCard, ProductRow, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
 import { BlogCommerceProvider } from "../commerce/BlogCommerceClient";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { faqPageJsonLd, faqsFor } from "@/lib/blogFaq";
@@ -31,25 +32,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params, searchParams }: Props) {
   const { slug } = await params;
   // ?gift_season=1 previews the seasonal gift link outside Nov 15 to Dec 24.
-  const forceGiftSeason = (await searchParams)?.gift_season === "1";
+  const query = await searchParams;
+  const forceGiftSeason = query?.gift_season === "1";
+  // ?gift_lead=1 previews the gift lead (see isGiftLead) on any day;
+  // ?gift_lead=0 previews each post's own money page while it runs.
+  const giftLead = query?.gift_lead === "1" || (query?.gift_lead !== "0" && isGiftLead());
   const found = await getPostBySlug(slug);
   if (!found) notFound();
   const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug] };
   const sections = applyAddenda(post.slug, post.sections);
-  // Blog commerce: product rows and intent-matched end block (server-rendered).
+  // Blog commerce: product rows and one primary next step to a money page (server-rendered).
   const commerce = BLOG_COMMERCE[post.slug];
-  const intent = endIntentFor(post.slug, post.category, commerce);
+  // The Mully Letter: newsletter issues get a send-date line, Article JSON-LD and a signup block.
+  const letter = isLetter(post);
+  const locked = Boolean(commerce?.locked);
+  const leading = giftLead && !locked;
+  const moneyPage = primaryMoneyPage(letter ? letterMoneyPage(post.slug) : endIntentFor(post.slug, post.category, commerce), { giftLead, locked });
+  const endCopy = endCopyFor(moneyPage, locked);
+  const endAfterRow = !letter && isShopPage(moneyPage);
   const [related, products] = await Promise.all([
     getRelatedPosts(slug),
     getBlogCommerceProducts(productHandlesFor(sections, commerce)),
   ]);
   const rows = splitRows(products);
-  // The Mully Letter: newsletter issues get a send-date line, Article JSON-LD and a signup block.
-  const letter = isLetter(post);
   const sent = letter ? sentLine(post.publishedAt) : null;
   const faqLd = faqPageJsonLd(faqsFor(sections));
   return <ShopPageShell>
-    <BlogCommerceProvider slug={post.slug} template="blog">
+    <BlogCommerceProvider slug={post.slug} template="blog" giftLead={leading}>
     <main className="shop-page-main">
       {letter && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(letterArticleJsonLd(post)) }} />}
       {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqLd) }} />}
@@ -90,13 +99,14 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
             {i === 1 && commerce?.reserveMid && <ReserveMid />}
           </Fragment>)}
           <div className="shop-article-highlights"><p><InlineText text={post.closing} /></p></div>
-          {letter && <LetterSignup placement="end" />}
-          <EndPanel intent={intent} />
-          {intent === "shop" && rows.bottom.length === 0 && <EndShopLink />}
+          {letter
+            ? <LetterEndCard copy={endCopy} />
+            : !endAfterRow && <EndPanel copy={endCopy} placement="end_before_row" />}
         </div>
         <ProductRow products={rows.bottom} block="product_row_bottom" size="full" />
-        {intent === "shop" && rows.bottom.length > 0 && <EndShopLink />}
-        <GiftSeasonLink force={forceGiftSeason} />
+        {endAfterRow && <EndPanel copy={endCopy} placement="end_after_row" />}
+        {/* The seasonal gift guide link is dropped when the primary step is already a gift page. */}
+        {(locked || !isGiftPage(moneyPage)) && <GiftSeasonLink force={forceGiftSeason} />}
       </article>
       {related.length > 0 && <section className="mt-16" aria-labelledby="more-stories">
         <h2 id="more-stories" className="font-serif text-3xl mb-8">More from the Journal</h2>
