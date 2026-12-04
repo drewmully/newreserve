@@ -33,7 +33,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   // ?gift_season=1 previews the seasonal gift link outside Nov 15 to Dec 24.
   const query = await searchParams;
   const forceGiftSeason = query?.gift_season === "1";
-  // ?gift_lead=1 previews the Dec 17 to Dec 24 gift lead on any day.
+  // ?gift_lead=1 previews the gift lead (see isGiftLead) on any day.
   const giftLead = query?.gift_lead === "1" || isGiftLead();
   const found = await getPostBySlug(slug);
   if (!found) notFound();
@@ -44,6 +44,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   // The Mully Letter: newsletter issues get a send-date line, Article JSON-LD and a signup block.
   const letter = isLetter(post);
   const locked = Boolean(commerce?.locked);
+  const leading = giftLead && !locked;
   const moneyPage = primaryMoneyPage(letter ? letterMoneyPage(post.slug) : endIntentFor(post.slug, post.category, commerce), { giftLead, locked });
   const endCopy = endCopyFor(moneyPage, locked);
   const endAfterRow = !letter && isShopPage(moneyPage);
@@ -54,7 +55,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   const rows = splitRows(products);
   const sent = letter ? sentLine(post.publishedAt) : null;
   return <ShopPageShell>
-    <BlogCommerceProvider slug={post.slug} template="blog">
+    <BlogCommerceProvider slug={post.slug} template="blog" giftLead={leading}>
     <main className="shop-page-main">
       {letter && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(letterArticleJsonLd(post)) }} />}
       <article className="shop-article">

@@ -72,9 +72,10 @@ export default async function LegacyPostPage({ params }: Props) {
   if (!post) redirect("/blog");
   const next = LEGACY_POSTS[handle];
   // Blog commerce: product row and one primary next step to a money page
-  // (server-rendered; the hourly revalidate picks up the Dec 17 gift lead).
+  // (server-rendered; the hourly revalidate picks up gift lead changes).
   const commerce = ARCHIVE_COMMERCE[handle];
-  const moneyPage = primaryMoneyPage(endIntentFor(handle, null, commerce), { giftLead: isGiftLead(), locked: commerce?.locked });
+  const giftLead = isGiftLead() && !commerce?.locked;
+  const moneyPage = primaryMoneyPage(endIntentFor(handle, null, commerce), { giftLead, locked: commerce?.locked });
   const [allPosts, products] = await Promise.all([
     getAllPublishedPosts(),
     getBlogCommerceProducts(commerce?.products ?? []),
@@ -92,7 +93,7 @@ export default async function LegacyPostPage({ params }: Props) {
   };
 
   return <ShopPageShell>
-    <BlogCommerceProvider slug={handle} template="archive">
+    <BlogCommerceProvider slug={handle} template="archive" giftLead={giftLead}>
     <main className="shop-page-main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="shop-article">

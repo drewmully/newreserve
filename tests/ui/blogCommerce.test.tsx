@@ -19,6 +19,7 @@ import {
   ROW_COPY,
   endCopyFor,
   endIntentFor,
+  GIFT_SEASON_LAST_MINUTE_READY,
   isGiftLead,
   isShopPage,
   primaryMoneyPage,
@@ -78,12 +79,17 @@ describe("blog commerce config", () => {
     expect(endCopyFor("reserve", true)).toBe(LOCKED_RESERVE_END_COPY);
   });
 
-  it("leads with Gift a Season from Dec 17 to Dec 24 Eastern", () => {
-    expect(isGiftLead(new Date("2026-12-17T05:00:00Z"))).toBe(true); // 00:00 ET Dec 17
-    expect(isGiftLead(new Date("2026-12-17T04:59:00Z"))).toBe(false); // 23:59 ET Dec 16
-    expect(isGiftLead(new Date("2026-12-25T04:59:00Z"))).toBe(true); // 23:59 ET Dec 24
-    expect(isGiftLead(new Date("2026-12-25T05:00:00Z"))).toBe(false);
-    expect(isGiftLead(new Date("2026-12-04T17:00:00Z"))).toBe(false);
+  it("leads with Gift a Season until the order-by cutoff, then only when last-minute is ready", () => {
+    const cutoff = "2026-12-14";
+    expect(GIFT_SEASON_LAST_MINUTE_READY).toBe(false);
+    expect(isGiftLead(new Date("2026-12-04T17:00:00Z"), cutoff)).toBe(true);
+    expect(isGiftLead(new Date("2026-12-15T04:59:00Z"), cutoff)).toBe(true); // 23:59 ET Dec 14
+    expect(isGiftLead(new Date("2026-12-15T05:00:00Z"), cutoff)).toBe(false); // 00:00 ET Dec 15
+    expect(isGiftLead(new Date("2026-12-20T17:00:00Z"), cutoff)).toBe(false);
+    expect(isGiftLead(new Date("2026-12-20T17:00:00Z"), cutoff, true)).toBe(true);
+    expect(isGiftLead(new Date("2026-12-26T17:00:00Z"), cutoff, true)).toBe(false); // seasonal window over
+    expect(isGiftLead(new Date("2026-11-10T17:00:00Z"), cutoff)).toBe(false); // before Nov 15
+    expect(isGiftLead(new Date("2026-12-04T17:00:00Z"), "")).toBe(false); // no cutoff configured
     expect(primaryMoneyPage("tops", { giftLead: true })).toBe("gift-season");
     expect(primaryMoneyPage("tops", { giftLead: false })).toBe("tops");
   });
@@ -114,17 +120,30 @@ describe("blog commerce config", () => {
     expect(all.toLowerCase()).not.toMatch(/\bbox(es)?\b|mullybox|in stock|sold out|ships? (in|by)|deliver/);
   });
 
-  it("Reserve copy says quarterly and Gift a Season keeps to the approved claims", () => {
+  it("Reserve copy says quarterly, without repeating the heading", () => {
     for (const key of ["reserve", "reserve-club", "reserve-trip"] as const) {
-      expect(END_COPY[key].body).toContain("one curated shipment each season");
-      expect(END_COPY[key].href).toBe("/subscription");
+      const c = END_COPY[key];
+      expect(`${c.heading} ${c.body}`.toLowerCase()).toContain("one curated shipment each season");
+      expect(c.href).toBe("/subscription");
+      // The quarterly line appears once, in the heading or the body.
+      expect(`${c.heading} ${c.body}`.toLowerCase().split("curated shipment each season").length).toBe(2);
     }
+  });
+
+  it("Gift a Season copy matches the landing page claims", () => {
     const gift = END_COPY["gift-season"];
     expect(gift.href).toBe("/lp/gift-season");
-    expect(gift.body).toMatch(/his usual sizes/);
+    expect(gift.body).toMatch(/Mully stylist/);
+    expect(gift.body).toMatch(/You pay once, it never renews/);
     expect(gift.body).toMatch(/update his sizes before each season/);
-    expect(gift.body).toMatch(/no reveal/);
-    expect(gift.body).toMatch(/pay once, up front/);
+    expect(gift.body.toLowerCase()).not.toMatch(/reveal|ship|arriv|christmas/);
+  });
+
+  it("sends restocking accessory and gear posts to the gift guide", () => {
+    expect(BLOG_COMMERCE["best-golf-belt-2026-braided-leather-stretch"].intent).toBe("gifts");
+    for (const h of ["what-is-a-cadet-glove-size", "choosing-the-perfect-golf-hat-tips-for-comfort-and-performance", "5-essential-golf-wearables-every-player-should-know-about"]) {
+      expect(ARCHIVE_COMMERCE[h].intent, h).toBe("gifts");
+    }
   });
 });
 
@@ -148,14 +167,14 @@ describe("blog commerce tracking", () => {
     act(() => screen.getByText("test card").click());
     expect(ph.capture).toHaveBeenCalledWith(
       "blog_cta_clicked",
-      { slug: "best-golf-polos-2026-quiet-golf-rhone", variant: "live", template: "blog", block: "product_row_top", target_path: "/shop/rhone-commuter-polo", product_handle: "rhone-commuter-polo" },
+      { slug: "best-golf-polos-2026-quiet-golf-rhone", variant: "live", template: "blog", block: "product_row_top", target_path: "/shop/rhone-commuter-polo", gift_lead: false, product_handle: "rhone-commuter-polo" },
       expect.anything(),
     );
   });
 
-  it("tracks the primary end block with its placement", () => {
+  it("tracks the primary end block with its placement and gift_lead", () => {
     render(
-      <BlogCommerceProvider slug="golf-quarter-zip-vs-hoodie" template="blog">
+      <BlogCommerceProvider slug="golf-quarter-zip-vs-hoodie" template="blog" giftLead>
         <BlogCommerceSlot block="end_block" placement="end_after_row" targetPath="/shop/quarter-zips"><Link href="/shop/quarter-zips">Shop quarter-zips</Link></BlogCommerceSlot>
       </BlogCommerceProvider>,
     );
@@ -164,7 +183,7 @@ describe("blog commerce tracking", () => {
     act(() => link.click());
     expect(ph.capture).toHaveBeenCalledWith(
       "blog_cta_clicked",
-      { slug: "golf-quarter-zip-vs-hoodie", variant: "live", template: "blog", block: "end_block", target_path: "/shop/quarter-zips", placement: "end_after_row" },
+      { slug: "golf-quarter-zip-vs-hoodie", variant: "live", template: "blog", block: "end_block", target_path: "/shop/quarter-zips", gift_lead: true, placement: "end_after_row" },
       expect.anything(),
     );
   });
@@ -176,5 +195,13 @@ describe("blog commerce tracking", () => {
     act(() => screen.getByText("test card").click());
     expect(screen.getByText("test card")).toBeVisible();
     expect(ph.capture).not.toHaveBeenCalled();
+  });
+});
+
+describe("money-page body cleanups", () => {
+  it("drops the onboarding pitch from the Greyson and polos posts", async () => {
+    const { BLOG_POST_OVERRIDES, BLOG_ADDENDA } = await import("@/lib/blogAddenda");
+    const text = JSON.stringify([BLOG_POST_OVERRIDES["greyson-vs-peter-millar-golf-comparison"], BLOG_POST_OVERRIDES["best-golf-polos-2026-quiet-golf-rhone"], BLOG_ADDENDA["greyson-vs-peter-millar-golf-comparison"]]);
+    expect(text).not.toMatch(/onboarding|members-only pricing|Membership starts free|Reserve pricing/);
   });
 });

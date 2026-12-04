@@ -18,6 +18,8 @@
  *   no hard-coded prices, no offers.
  */
 import type { BlogCategory, BlogSection } from "@/app/blog/posts";
+import { isGiftSeason } from "./giftSeason";
+import { GIFT_SEASON_ORDER_BY_RAW, giftSeasonCutoffEndsAt, isPastGiftSeasonCutoff } from "./gifts/giftSeasonConfig";
 
 /** Event `variant` value now that the blocks are the default. */
 export const BLOG_COMMERCE_VARIANT = "live";
@@ -88,9 +90,9 @@ export const BLOG_COMMERCE: Record<string, BlogCommerceEntry> = {
     intent: "reserve",
     products: ["rhone-commuter-polo", "rhone-commuter-flyweight-short-7", "rhone-rise-quarter-zip", "olydoe-merino-ponte-vest"],
   },
-  // Apparel how-to: belts live in Accessories.
+  // Belts sit in Accessories, which is mostly restocking: the gift guide for now.
   "best-golf-belt-2026-braided-leather-stretch": {
-    intent: "accessories",
+    intent: "gifts",
     products: ["duckhead-stretch-belt", "technically-golf-tiger-stripe-needlepoint-belt", "duckhead-classic-fit-gold-school-chino-khaki", "winston-golf-tour-towel"],
   },
   // Apparel how-to: shells and layers.
@@ -182,19 +184,19 @@ export const ARCHIVE_COMMERCE: Record<string, BlogCommerceEntry> = {
     intent: "reserve-trip",
     products: ["rhone-long-game-jacket", "rhone-rise-quarter-zip", "rhone-voyage-down-vest", "stitch-roller-duffle"],
   },
-  // Accessory how-to: gloves sit in Accessories.
+  // Gloves are not carried and Accessories is mostly restocking: the gift guide for now.
   "what-is-a-cadet-glove-size": {
-    intent: "accessories",
+    intent: "gifts",
     products: ["winston-golf-tour-towel", "jolly-golf-purist-organizer", "rhone-approach-tech-polo", "sloat-organic-cotton-six-panel-hat"],
   },
-  // Accessory how-to: hats live in Accessories.
+  // Hats sit in Accessories, which is mostly restocking: the gift guide for now.
   "choosing-the-perfect-golf-hat-tips-for-comfort-and-performance": {
-    intent: "accessories",
+    intent: "gifts",
     products: ["sloat-organic-cotton-six-panel-hat", "winston-golf-tour-towel", "jolly-golf-purist-organizer", "rhone-approach-tech-polo"],
   },
-  // Gear how-to: towels, carry and on-course kit.
+  // Gear is mostly restocking: the gift guide for now.
   "5-essential-golf-wearables-every-player-should-know-about": {
-    intent: "gear",
+    intent: "gifts",
     products: ["rhone-approach-tech-polo", "technically-golf-nio-half-zip", "jolly-golf-purist-organizer"],
   },
   // General golf read: Reserve is the default next step.
@@ -235,18 +237,30 @@ export function endIntentFor(slug: string, category: BlogCategory | null, entry?
 }
 
 /**
- * Gift lead window: from Dec 17 through Dec 24 on the America/New_York
- * calendar, every unlocked post and Letter issue leads with Gift a Season,
- * whatever its own money page is. Evaluated on the server at render time.
+ * Gift lead: while it runs, every unlocked post and Letter issue leads with
+ * Gift a Season instead of its own money page. It runs inside the seasonal
+ * window (isGiftSeason, Nov 15 to Dec 24 ET) and:
+ * - until the Gift a Season order-by cutoff (NEXT_PUBLIC_GIFT_SEASON_ORDER_BY,
+ *   end of day ET), the last day to order for it to arrive by Christmas;
+ * - after the cutoff only when GIFT_SEASON_LAST_MINUTE_READY is true.
+ * With no valid cutoff configured it never runs. Evaluated on the server at
+ * render time; /blog/<slug>?gift_lead=1 previews it.
  */
-export const GIFT_LEAD = { month: 12, fromDay: 17, toDay: 24, page: "gift-season" as MoneyPage };
+export const GIFT_LEAD_PAGE: MoneyPage = "gift-season";
 
-export function isGiftLead(now: Date = new Date()): boolean {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric" }).formatToParts(now);
-  const get = (type: string) => Number(parts.find((x) => x.type === type)?.value);
-  const month = get("month");
-  const day = get("day");
-  return month === GIFT_LEAD.month && day >= GIFT_LEAD.fromDay && day <= GIFT_LEAD.toDay;
+/**
+ * Flip to true once the last-minute gift path ships (email-the-gift and a
+ * gift date), so Gift a Season can keep leading after the order-by cutoff.
+ */
+export const GIFT_SEASON_LAST_MINUTE_READY: boolean = false;
+
+export function isGiftLead(
+  now: Date = new Date(),
+  cutoffRaw: string = GIFT_SEASON_ORDER_BY_RAW,
+  lastMinuteReady: boolean = GIFT_SEASON_LAST_MINUTE_READY,
+): boolean {
+  if (!isGiftSeason(now) || giftSeasonCutoffEndsAt(cutoffRaw) === null) return false;
+  return !isPastGiftSeasonCutoff(now.getTime(), cutoffRaw) || lastMinuteReady;
 }
 
 export function isGiftPage(page: MoneyPage): boolean {
@@ -259,7 +273,7 @@ export function isGiftPage(page: MoneyPage): boolean {
  */
 export function primaryMoneyPage(page: MoneyPage, opts: { giftLead: boolean; locked?: boolean }): MoneyPage {
   if (opts.locked) return page;
-  return opts.giftLead ? GIFT_LEAD.page : page;
+  return opts.giftLead ? GIFT_LEAD_PAGE : page;
 }
 
 /** Shop category targets render after the bottom product row; Reserve and gift panels sit before it. */
@@ -303,7 +317,10 @@ export const ROW_COPY = {
 export interface CtaCopy { eyebrow: string; heading: string; body: string; cta: string; href: string }
 
 // Reserve is quarterly: one curated shipment each season. Never "box" here.
-const RESERVE_BODY = "Mully Reserve is one curated shipment each season. Take a short style quiz on fit, sizing and the brands you already wear, and a stylist picks every piece. Your fit is confirmed before anything ships.";
+// Headings and bodies say different things: the general heading carries the
+// quarterly line; the club and trip bodies open with it instead.
+const RESERVE_HOW = "Take a short style quiz on fit, sizing and the brands you already wear. A stylist picks every piece, and your fit is confirmed before anything ships.";
+const RESERVE_QUARTERLY = "Mully Reserve is one curated shipment each season.";
 const RESERVE_CTA = "See how Mully Reserve works";
 const SHOP_EYEBROW = "Shop Mully";
 
@@ -312,24 +329,25 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
   reserve: {
     eyebrow: "Mully Reserve",
     heading: "One curated shipment each season, picked for your fit.",
-    body: RESERVE_BODY, cta: RESERVE_CTA, href: "/subscription",
+    body: RESERVE_HOW, cta: RESERVE_CTA, href: "/subscription",
   },
   "reserve-club": {
     eyebrow: "Mully Reserve",
     heading: "Dressed for your club, one season at a time.",
-    body: RESERVE_BODY, cta: RESERVE_CTA, href: "/subscription",
+    body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
   },
   "reserve-trip": {
     eyebrow: "Mully Reserve",
     heading: "Packed for the next trip, one season at a time.",
-    body: RESERVE_BODY, cta: RESERVE_CTA, href: "/subscription",
+    body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
   },
-  // Gift a Season claims: he gets his usual sizes, he can update them
-  // before each season, no reveal, one-time prepaid. No shipping timelines.
+  // Gift a Season claims, matching /lp/gift-season: stylist-picked in the
+  // sizes the giver picks, paid once, never renews, sizes can be updated
+  // before each season. No shipping timelines.
   "gift-season": {
     eyebrow: "Gift a Season",
     heading: "Give him a season of Mully Reserve.",
-    body: "You pick his usual sizes and pay once, up front. There is no reveal, and he can update his sizes before each season.",
+    body: "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and he can update his sizes before each season.",
     cta: "Give a season",
     href: "/lp/gift-season",
   },
