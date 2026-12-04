@@ -146,7 +146,7 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
               <a className="shop-hero__cta" href="#edit" aria-label="Shop the edit" data-hero-cta="control_shop">[ shop ]</a>
             </div>
           </div>
-          <ShopHeroHotspots imageRef={heroImage} hotspot={presentation.hero.hotspot} />
+          {presentation.hero.hotspot && <ShopHeroHotspots imageRef={heroImage} hotspot={presentation.hero.hotspot} />}
         </section>
   );
   return (
