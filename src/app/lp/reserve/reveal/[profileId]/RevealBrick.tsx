@@ -89,19 +89,19 @@ const TIER_IMAGES: Record<
   { thumb: string; full: string; alt: string }
 > = {
   discovery: {
-    thumb: "/lp/discover/Box-Preview-Discovery-5.jpg",
-    full: "/lp/discover/Box-Preview-Discovery-5.jpg",
-    alt: "A Discovery first shipment: two to four Mully pieces laid out on natural linen.",
+    thumb: "/real/tile-reserve-square.webp",
+    full: "/real/tile-reserve-square.webp",
+    alt: "Olydoe Pima long sleeve polo, the kind of piece a Discovery shipment brings.",
   },
   signature: {
-    thumb: "/lp/discover/Box-Preview-Signature-4.jpg",
-    full: "/lp/discover/Box-Preview-Signature-4.jpg",
-    alt: "A Signature Preview shipment: three to five Mully pieces laid out on natural linen.",
+    thumb: "/real/tile-apparel-square.webp",
+    full: "/real/tile-apparel-square.webp",
+    alt: "Duck Head quilted vest, the kind of piece a Signature shipment brings.",
   },
   reserve: {
-    thumb: "/lp/discover/Box-Preview-Reserve-6.jpg",
-    full: "/lp/discover/Box-Preview-Reserve-6.jpg",
-    alt: "A full Reserve Collection quarter: four to six Mully pieces laid out on natural linen.",
+    thumb: "/real/tile-gear-square.webp",
+    full: "/real/tile-gear-square.webp",
+    alt: "Jolly Golf Purist case, the kind of piece a Reserve quarter brings.",
   },
 };
 

@@ -46,17 +46,18 @@ import { QuizModal } from "../_shared/QuizModal";
  * the light sweep in the upper-left, and a right-biased focal point so
  * mobile crops keep the products in frame.
  */
-const HERO_IMAGE = "/lp/discover/Hero-8.jpg";
+const HERO_IMAGE = "/shop-redesign/lifestyle/course-dawn-desktop.webp";
+const HERO_IMAGE_MOBILE = "/shop-redesign/lifestyle/course-dawn-mobile.webp";
 
-const TIER_IMAGE_DISCOVERY = "/lp/discover/Discovery.jpg";
-const TIER_IMAGE_SIGNATURE = "/lp/discover/Signature-2.jpg";
-const TIER_IMAGE_RESERVE = "/lp/discover/Reserve-3.jpg";
+const TIER_IMAGE_DISCOVERY = "/real/season-summer.webp";
+const TIER_IMAGE_SIGNATURE = "/real/season-fall.webp";
+const TIER_IMAGE_RESERVE = "/real/season-winter.webp";
 
-const EDIT_IMAGE_DISCOVERY = "/lp/discover/Box-Preview-Discovery-5.jpg";
-const EDIT_IMAGE_SIGNATURE = "/lp/discover/Box-Preview-Signature-4.jpg";
-const EDIT_IMAGE_RESERVE = "/lp/discover/Box-Preview-Reserve-6.jpg";
+const EDIT_IMAGE_DISCOVERY = "/real/tile-reserve-square.webp";
+const EDIT_IMAGE_SIGNATURE = "/real/tile-apparel-square.webp";
+const EDIT_IMAGE_RESERVE = "/real/tile-gear-square.webp";
 
-const UNBOXING_IMAGE = "/lp/discover/Unboxing-7.jpg";
+const UNBOXING_IMAGE = "/real/season-grid.webp";
 
 /* ---------- Types + tiers --------------------------------------------- */
 
@@ -298,13 +299,13 @@ export default function DiscoverLPClient() {
               half, text zone free on top) and to the middle-right on
               desktop (products right, text zone left). */}
           <Image
-            src={HERO_IMAGE}
-            alt="A Rhone chino, striped polo, leather belt, and wallet arranged on a forest-green paper background under a single soft key light."
+            src={HERO_IMAGE_MOBILE}
+            alt="A tree-lined golf course fairway and bunkers at dawn"
             fill
             priority
             sizes="100vw"
             className="object-cover sm:hidden"
-            style={{ objectPosition: "70% 85%" }}
+            style={{ objectPosition: "50% 50%" }}
           />
           <Image
             src={HERO_IMAGE}
@@ -475,7 +476,7 @@ export default function DiscoverLPClient() {
             <div className="lg:col-span-3 relative aspect-[4/3] w-full bg-forest rounded-md overflow-hidden border border-forest/10">
               <Image
                 src={UNBOXING_IMAGE}
-                alt="The closed forest-green Mully Reserve box with tissue and an insert card, styled on a bone paper background."
+                alt="Three polos and a quarter zip, one for each season"
                 fill
                 sizes="(min-width: 1024px) 60vw, 100vw"
                 className="object-cover"
@@ -823,7 +824,7 @@ function TierCard({
           fits above the fold at 1440×900. */}
       <PlaceholderFrame
         src={tier.image}
-        alt={`${tier.title} first-box contents flat lay.`}
+        alt={`An example piece from a ${tier.title} shipment.`}
         note={tier.imageNote}
         aspect="aspect-[5/3]"
         bg="bg-forest"
@@ -901,7 +902,7 @@ function TierEditColumn({ tier }: { tier: TierConfig }) {
     <figure className="flex flex-col">
       <PlaceholderFrame
         src={editSrc}
-        alt={`${tier.title} flat lay showing the shape of the tier.`}
+        alt={`An example piece from a ${tier.title} shipment.`}
         note={tier.imageNote}
         aspect="aspect-square"
         bg="bg-forest"
