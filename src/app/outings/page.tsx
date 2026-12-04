@@ -13,7 +13,7 @@ import { StickyBar } from "@/components/outings/StickyBar";
 const IMG = {
   hero: "/shop-redesign/lifestyle/course-dawn-mobile.webp",
   boxContents:
-    "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/2fccfbdb-2404-4526-ace9-9a0f1313d3b3.png?v=1771257707",
+    "/real/season-winter.webp",
   grid: [
     { src: "/real/season-fall.webp", alt: "Maroon and white striped golf polo, folded" },
     { src: "/real/tile-apparel-square.webp", alt: "Rust quilted golf vest" },
@@ -202,7 +202,7 @@ export default function OutingsPage() {
               <div className="img-container aspect-square rounded-sm">
                 <Image
                   src={IMG.boxContents}
-                  alt="Open Mully box showing custom quarter-zip, YETI tumbler, leather headcover, and braided belt"
+                  alt="Olive merino quarter zip, folded"
                   width={600}
                   height={600}
                   className="w-full h-full object-cover"
