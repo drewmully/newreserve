@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (slug !== FEATURED_DROP.slug) return {};
   return {
     title: `${FEATURED_DROP.number} · ${FEATURED_DROP.brand} | Mully Reserve`,
+    // Past drop with hard-coded member pricing (2026-12-04 stale pages audit).
+    robots: { index: false, follow: false },
     description: FEATURED_DROP.subhead,
     openGraph: {
       title: `${FEATURED_DROP.number} · ${FEATURED_DROP.brand}`,

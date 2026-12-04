@@ -110,6 +110,14 @@ const TIER_IMAGES: Record<
 // churn harder and full-price Reserve is a harder ask cold.
 const DEFAULT_TIER: ReserveTier = "signature";
 
+// Renewal price fallback when the live Shopify read misses its timeout.
+// The live value is the RES-MEM variant price (the full-price Reserve tier).
+const RENEWAL_PRICE_FALLBACK = 250;
+
+function formatUsd(value: number): string {
+  return Number.isInteger(value) ? `$${value}` : `$${value.toFixed(2)}`;
+}
+
 // Small label on the visually-central tier.
 const RECOMMENDED_TIER: ReserveTier = "signature";
 
@@ -131,6 +139,7 @@ export function RevealBrick({
   // the CTA match the tier the visitor is about to check out with. On first
   // paint that is DEFAULT_TIER (Signature).
   const chipsSpec = TIER_SPECS[selectedTier];
+  const renewalPrice = formatUsd(liveTierValues?.reserve ?? RENEWAL_PRICE_FALLBACK);
 
   const [lightboxTier, setLightboxTier] = useState<ReserveTier | null>(null);
   const closeLightbox = useCallback(() => setLightboxTier(null), []);
@@ -164,7 +173,8 @@ export function RevealBrick({
             Pick your first quarter.
           </h1>
           <p className="mt-2 text-sm text-charcoal/70 sm:text-base">
-            All three renew at $250 / quarter after the first. Cancel anytime.
+            All three renew at {renewalPrice} / quarter after the first. Cancel
+            anytime after your first quarter.
           </p>
         </div>
 

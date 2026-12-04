@@ -17,6 +17,8 @@ export const metadata: Metadata = {
     images: ["/shop/hero-fall-2026.jpg"],
   },
   alternates: { canonical: "/simulatorclubs" },
+  // B2B page shared directly with clubs; keep it out of search.
+  robots: { index: false, follow: false },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

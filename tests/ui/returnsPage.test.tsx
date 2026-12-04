@@ -123,7 +123,7 @@ describe("/returns token flow", () => {
 
   it("lookup copy explains the unworn-with-tags rule and the subscription schedule", () => {
     render(<ReturnsPage />);
-    expect(screen.getByText(/unworn, unwashed items with tags attached, for both Pro Shop and subscription box orders/)).toBeInTheDocument();
+    expect(screen.getByText(/unworn, unwashed items with tags attached, for both Pro Shop and Reserve orders/)).toBeInTheDocument();
     expect(screen.getByText(/refunded if you start the return within 14 days of delivery, and receive store credit from day 15 to day 30/)).toBeInTheDocument();
   });
 

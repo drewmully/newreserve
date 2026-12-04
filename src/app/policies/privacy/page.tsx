@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
         <ul>
           <li>Process orders and manage your membership</li>
           <li>Personalize product recommendations using your fit profile</li>
-          <li>Curate and fulfill member boxes</li>
+          <li>Curate and fulfill Reserve shipments</li>
           <li>Send transactional emails (order confirmations, shipping updates)</li>
           <li>Send marketing communications (if you opt in)</li>
           <li>Improve our website, products, and services</li>

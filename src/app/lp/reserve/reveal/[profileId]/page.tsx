@@ -28,10 +28,10 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export const metadata: Metadata = {
-  title: "Your Reserve edit — Mully",
+  title: "Your Reserve edit | Mully",
   description:
-    "A quarterly golf apparel curation tailored to your style. $300+ retail, sourced from the brands, for $250 per quarter.",
-  robots: { index: false, follow: false }, // personalized — keep out of indexes
+    "Your Reserve edit, picked to your fit. Fit confirmed before anything ships.",
+  robots: { index: false, follow: false }, // personalized, keep out of indexes
 };
 
 interface PageProps {
