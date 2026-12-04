@@ -31,6 +31,7 @@
 .shop-article-copy p,.shop-article-copy li {font-size: 16px; line-height: 1.85; color: #514d44}
 .shop-article-copy p + p {margin-top: 18px}
 .shop-article-copy h2 {font-family: var(--font-serif); font-size: 28px; margin: 40px 0 16px}
+.shop-article-copy .shop-article-faq dd {font-size: 16px; line-height: 1.85; color: #514d44}
 .shop-article-highlights {border-block: 1px solid #ddd9d0; padding: 24px 0; margin: 32px 0}
 .shop-article-highlights ul {padding-left: 20px; list-style: disc}
 .shop-article-highlights li + li {margin-top: 10px}

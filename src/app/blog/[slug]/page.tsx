@@ -14,6 +14,7 @@ import { BLOG_COMMERCE, endIntentFor, productHandlesFor, splitRows } from "@/lib
 import { EndPanel, EndShopLink, ProductRow, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
 import { BlogCommerceProvider } from "../commerce/BlogCommerceClient";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
+import { faqPageJsonLd, faqsFor } from "@/lib/blogFaq";
 import { isLetter, LETTER_COLLECTION, letterArticleJsonLd, sentLine } from "@/lib/newsletterCollection";
 import { LetterSignup } from "../LetterSignup";
 
@@ -46,10 +47,12 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   // The Mully Letter: newsletter issues get a send-date line, Article JSON-LD and a signup block.
   const letter = isLetter(post);
   const sent = letter ? sentLine(post.publishedAt) : null;
+  const faqLd = faqPageJsonLd(faqsFor(sections));
   return <ShopPageShell>
     <BlogCommerceProvider slug={post.slug} template="blog">
     <main className="shop-page-main">
       {letter && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(letterArticleJsonLd(post)) }} />}
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqLd) }} />}
       <article className="shop-article">
         {letter
           ? <Link href={LETTER_COLLECTION.path} className="shop-text-link text-xs">← {LETTER_COLLECTION.name}</Link>
@@ -77,6 +80,12 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
               {section.paragraphs.map(p => <p key={p}><InlineText text={p} /></p>)}
               {section.quote && <blockquote className="shop-article-pullquote my-8 border-l-2 border-forest pl-5 font-serif text-2xl leading-snug text-forest md:text-[28px]">{section.quote}</blockquote>}
               {section.panel === "mullybox-2" && <Mullybox2Panel />}
+              {section.faq && section.faq.length > 0 && <dl className="shop-article-faq">
+                {section.faq.map(f => <div key={f.question} className="mt-6">
+                  <dt className="font-serif text-xl text-forest">{f.question}</dt>
+                  <dd className="mt-2"><InlineText text={f.answer} /></dd>
+                </div>)}
+              </dl>}
             </section>
             {i === 1 && commerce?.reserveMid && <ReserveMid />}
           </Fragment>)}

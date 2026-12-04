@@ -38,6 +38,11 @@ export interface BlogCommerceEntry {
 
 /** Journal posts (Supabase blog_posts), keyed by slug. */
 export const BLOG_COMMERCE: Record<string, BlogCommerceEntry> = {
+  // Gift a Season is the sell (gift end block); rows come from the inline links.
+  "last-minute-golf-gifts": {
+    intent: "gift",
+    products: ["olydoe-merino-ponte-vest", "olydoe-merino-ponte-quarter-zip", "technically-golf-nio-half-zip", "olydoe-pima-long-sleeve-polo"],
+  },
   // Subscription comparison: the sell is Reserve itself, so no product rows.
   "best-golf-subscription-boxes-2026-compared": { products: [], intent: "reserve", reserveMid: true },
   // Product handles come from the inline links in blogAddenda (s09).

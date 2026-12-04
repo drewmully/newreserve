@@ -22,6 +22,14 @@ export interface BlogSection {
   quote?: string;
   /** Coded panel shown after the paragraphs (own styling, copy lives in code). */
   panel?: "mullybox-2";
+  /** Q&As shown after the paragraphs and emitted as FAQPage JSON-LD. */
+  faq?: BlogFaq[];
+}
+
+export interface BlogFaq {
+  question: string;
+  /** Supports the same [label](/path) inline link syntax as paragraphs. */
+  answer: string;
 }
 
 export interface BlogPost {
