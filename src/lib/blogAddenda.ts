@@ -498,9 +498,12 @@ export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection
       const target = out.find((s) => s.heading === a.heading);
       if (target) target.paragraphs = [...a.paragraphs];
     } else {
+      // Copy the coded section so a later "append" never mutates BLOG_ADDENDA
+      // (it would grow the shared constant on every server render).
+      const section = { ...a.section, paragraphs: [...a.section.paragraphs] };
       const i = a.after === null ? -1 : out.findIndex((s) => s.heading === a.after);
-      if (i === -1) out = [...out, a.section];
-      else out = [...out.slice(0, i + 1), a.section, ...out.slice(i + 1)];
+      if (i === -1) out = [...out, section];
+      else out = [...out.slice(0, i + 1), section, ...out.slice(i + 1)];
     }
   }
   return out;

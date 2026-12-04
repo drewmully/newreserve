@@ -95,3 +95,19 @@ describe("no hard-coded prices (Dec 2026)", () => {
     expect(paras[paras.length - 1]).toContain("[golf vests for men](/shop/vests)");
   });
 });
+
+describe("applyAddenda purity", () => {
+  it("does not grow inserted sections across renders", () => {
+    const slug = "greyson-vs-peter-millar-golf-comparison";
+    const before = JSON.stringify(BLOG_ADDENDA[slug]);
+    const render = () => applyAddenda(slug, [{ heading: "Specific Models Worth Knowing", paragraphs: ["stored"] }]);
+    const first = render();
+    const second = render();
+    const third = render();
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
+    expect(JSON.stringify(BLOG_ADDENDA[slug])).toBe(before);
+    const brands = first.find((s) => s.heading === "Brands like Peter Millar")!;
+    expect(brands.paragraphs.filter((p) => p.startsWith("Shopping for a Peter Millar fan?"))).toHaveLength(1);
+  });
+});
