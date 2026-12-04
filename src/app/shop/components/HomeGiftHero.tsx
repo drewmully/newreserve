@@ -56,7 +56,7 @@ export function HomeGiftHero({ page, fallback, giftFrom, giftSavings, guidePhoto
           <div className="hbf__cards">
             <a className="hbf__card hbf__card--gs" href="/lp/gift-season" data-hero-cta="hg_gift_season">
               <div className="hbf__band">
-                <img className="hbf__art" src="/home-bf/gift-season.webp" alt="Mully Reserve pieces from Greyson, Rhone and Field Day with Mully packaging" width={960} height={600} loading="eager" />
+                <img className="hbf__art" src="/real/gift-season-card.webp" alt="Golf polos and a quarter zip from Quiet Golf and Olydoe, the kind of pieces each season brings" width={960} height={600} loading="eager" />
                 <span className="hbf__tag">{giftFrom ? `From ${giftFrom}` : "Paid once, never renews"}</span>
               </div>
               <div className="hbf__body">

@@ -60,9 +60,10 @@ describe("Gift a Season pricing copy", () => {
     expect(hero).not.toMatch(/\$300|reserve-founders-hero|fall-fairway|fall-firepit/);
     expect(hero).toMatch(/\/lp\/gift-season\/flatlay\//);
     expect(hero).toMatch(/Pieces from past Reserves\. Every Reserve is styled to them\./);
-    // Unboxing-7 is the gift moment band below the fold, never in the hero.
-    expect(hero).not.toMatch(/Unboxing-7/);
-    expect(lp).toMatch(/\/lp\/discover\/Unboxing-7\.jpg/);
+    // The gift moment band uses real product photography, never AI or unverified renders.
+    expect(hero).not.toMatch(/Unboxing-7|season-grid/);
+    expect(lp).toMatch(/\/real\/season-grid\.webp/);
+    expect(lp).not.toMatch(/lp\/discover\//);
     expect(lp).toMatch(/data-testid="gift-moment"/);
     expect(lp).not.toMatch(/In a typical Reserve|gift-season-examples/);
     expect(lp).toMatch(/Step 1 of 3 · Choose the Reserve/);

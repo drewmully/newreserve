@@ -44,7 +44,7 @@ export function HomeCmHero({ page, fallback, backgroundDesktop, backgroundMobile
           <p className="hcm__fine">Paid once, never renews. Applied automatically, no code.</p>
         </div>
         <a className="hcm__media" href={CM_GIFT_HERO.href} onClick={track("cm_gift_image")} tabIndex={-1} aria-hidden="true">
-          <img src="/home-bf/gift-season.webp" alt="" width={960} height={600} loading="eager" />
+          <img src="/real/gift-season-card.webp" alt="" width={960} height={600} loading="eager" />
           <span className="hcm__tag">{CM_GIFT_HERO.tag}</span>
         </a>
       </div>

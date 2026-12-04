@@ -42,14 +42,13 @@ const BODIES: Record<string, string> = {
 const DEFAULT_SRC = "email";
 
 const CAROUSEL_IMAGES = [
-  "/lp/discover/Hero-8.jpg",
-  "/lp/discover/Discovery.jpg",
-  "/lp/discover/Signature-2.jpg",
-  "/lp/discover/Reserve-3.jpg",
-  "/lp/discover/Box-Preview-Discovery-5.jpg",
-  "/lp/discover/Box-Preview-Signature-4.jpg",
-  "/lp/discover/Box-Preview-Reserve-6.jpg",
-  "/lp/discover/Unboxing-7.jpg",
+  "/real/season-fall.webp",
+  "/real/tile-reserve-square.webp",
+  "/real/season-winter.webp",
+  "/real/tile-apparel-square.webp",
+  "/real/season-summer.webp",
+  "/real/tile-gear-square.webp",
+  "/real/season-spring.webp",
 ];
 
 export const metadata = {

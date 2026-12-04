@@ -60,7 +60,7 @@ import { ShopFooter } from "@/app/shop/components/ShopFooter";
 const LP_SOURCE = "lp_gift_season";
 
 /** Real Reserve unboxing photo (approved by Drew for the gift moment). */
-const GIFT_MOMENT_IMAGE = "/lp/discover/Unboxing-7.jpg";
+const GIFT_MOMENT_IMAGE = "/real/season-grid.webp";
 
 /** Every multi-season length ships one Reserve every 3 months; 1 season is a single Reserve. */
 const QUARTERLY_LINE = "Multi-season gifts ship quarterly, one Reserve every 3 months.";
@@ -819,7 +819,7 @@ export default function GiftSeasonLPClient({
         </section>
 
 
-        {/* Gift moment: real Reserve unboxing photo, below the fold so the
+        {/* Gift moment: real product photography (season squares, public/real/SOURCES.md), below the fold so the
             hero keeps one focal point. Background matches the photo's
             backdrop so the square image blends into the band. */}
         <section
@@ -831,7 +831,7 @@ export default function GiftSeasonLPClient({
             <div className="relative aspect-square w-full max-w-[560px] mx-auto lg:mx-0 lg:justify-self-end">
               <Image
                 src={GIFT_MOMENT_IMAGE}
-                alt="An opened Mully Reserve with a leather belt and folded apparel inside"
+                alt="Three polos and a quarter zip, one for each season, from Quiet Golf, Olydoe and more"
                 fill
                 sizes="(min-width: 1024px) 560px, 100vw"
                 className="object-cover"

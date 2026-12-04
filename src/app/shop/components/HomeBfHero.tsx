@@ -55,7 +55,7 @@ export function HomeBfHero({ giftSavings, backgroundDesktop, backgroundMobile }:
           <div className="hbf__cards">
             <a className="hbf__card hbf__card--mb" href="/mullybox" data-hero-cta="bf_mullybox">
               <div className="hbf__band">
-                <img className="hbf__art" src="/home-bf/mullybox-art.webp" alt="" width={960} height={600} />
+                <img className="hbf__art" src="/real/tile-gear.webp" alt="" width={960} height={600} />
                 <span className="hbf__tag">The mystery is back.</span>
                 <div className="hbf__fan">
                   {PRIZES.map(p => <img key={p.src} src={p.src} alt={p.alt} width={400} height={400} loading="eager" />)}
@@ -70,7 +70,7 @@ export function HomeBfHero({ giftSavings, backgroundDesktop, backgroundMobile }:
             </a>
             <a className="hbf__card hbf__card--gs" href="/lp/gift-season" data-hero-cta="bf_gift_season">
               <div className="hbf__band">
-                <img className="hbf__art" src="/home-bf/gift-season.webp" alt="Mully Reserve pieces from Greyson, Rhone and Field Day with Mully packaging" width={960} height={600} />
+                <img className="hbf__art" src="/real/gift-season-card.webp" alt="Golf polos and a quarter zip from Quiet Golf and Olydoe, the kind of pieces each season brings" width={960} height={600} />
                 <span className="hbf__tag">{giftSavings ? `Save up to ${giftSavings}` : "Paid once, never renews"}</span>
               </div>
               <div className="hbf__body">
