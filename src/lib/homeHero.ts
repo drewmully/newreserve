@@ -61,7 +61,7 @@ export function holidayGiftHeroLive(now: Date = new Date()): boolean {
   return HOLIDAY_GIFT_HERO_ACTIVE && !isPastGiftOrderBy(now);
 }
 /** Gift guide packshots for the hero card, in order (live photos from Shop All). */
-export const HOLIDAY_GIFT_HERO_PICKS = ["olydoe-merino-ponte-vest", "rhone-rise-quarter-zip", "sloat-organic-cotton-six-panel-hat", "rhone-voyage-down-vest", "duckhead-stretch-belt", "winston-golf-tour-towel"] as const;
+export const HOLIDAY_GIFT_HERO_PICKS = ["olydoe-merino-ponte-vest", "rhone-rise-quarter-zip", "duckhead-stretch-belt", "winston-golf-tour-towel", "rhone-voyage-down-vest"] as const;
 export const HOME_BF_LETTER_HREF = "/blog/why-were-skipping-black-friday-november-2026";
 /**
  * Paused 2026-11-26: everyone gets the photo hero (no swap after load).
