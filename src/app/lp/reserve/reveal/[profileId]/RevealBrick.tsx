@@ -5,9 +5,9 @@
  *
  * The reveal step is the last conversion moment. Three tiers:
  *
- *   Discovery ($50 first, then $250/quarter, 2 to 4 pieces, ~$60 retail)
- *   Signature ($125 first, then $250/quarter, 3 to 5 pieces, ~$160 retail)
- *   Reserve   ($250 first, then $250/quarter, 4 to 6 pieces, ~$310 retail)
+ *   Discovery ($50 first, then $250/quarter, 2 to 4 pieces)
+ *   Signature ($125 first, then $250/quarter, 4 to 6 pieces)
+ *   Reserve   ($250 first, then $250/quarter, 4 to 6 pieces)
  *
  * Each card renders a small square thumbnail of that tier's real Box-Preview
  * photograph (assets shared with the retired /lp/discover surface). Tapping
@@ -16,7 +16,7 @@
  *
  * The trust-chip row below the CTA reflects the currently selected tier. On
  * initial load, before the visitor has actively tapped a tier card, the chips
- * default to Reserve's numbers (4 to 6 pieces / $310 in retail) so the
+ * default to Reserve's numbers (4 to 6 pieces) so the
  * aspirational spec is the baseline. A card tap syncs the chips to that tier
  * for the remainder of the session.
  *
@@ -72,13 +72,12 @@ const TIER_BLURB: Record<ReserveTier, string> = {
   reserve: "The full quarterly edit from day one.",
 };
 
-// Piece counts + retail per tier. Retail = +25% of first-quarter price,
-// rounded to the nearest $10. Discovery: $50 -> $60. Signature: $125 -> $160.
-// Reserve: $250 -> $310.
-const TIER_SPECS: Record<ReserveTier, { pieces: string; retail: string }> = {
-  discovery: { pieces: "2 to 4 pieces", retail: "$60+ in retail" },
-  signature: { pieces: "3 to 5 pieces", retail: "$160+ in retail" },
-  reserve: { pieces: "4 to 6 pieces", retail: "$310+ in retail" },
+// Piece counts per tier.
+// Retail-value claims removed (CMO, 12/4) until backed by real pack data.
+const TIER_SPECS: Record<ReserveTier, { pieces: string }> = {
+  discovery: { pieces: "2 to 4 pieces" },
+  signature: { pieces: "4 to 6 pieces" },
+  reserve: { pieces: "4 to 6 pieces" },
 };
 
 // Preview photography per tier. These are the same production photos we shot
@@ -208,10 +207,10 @@ export function RevealBrick({
         </div>
 
         {/* Trust points. First two chips reflect the current tier (piece
-            count + retail value); the last two are static across tiers. */}
+            count + style line); the last two are static across tiers. */}
         <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3">
           <Chip icon={<IconBox />} text={chipsSpec.pieces} />
-          <Chip icon={<IconGift />} text={chipsSpec.retail} />
+          <Chip icon={<IconGift />} text="Tuned to your style and size" />
           <Chip icon={<IconTruck />} text="Free size exchanges" />
           <Chip icon={<IconStar />} text="Fit confirmed first" />
         </ul>
@@ -423,7 +422,7 @@ function ImageLightbox({
           priority
         />
         <p className="mt-3 text-center text-xs uppercase tracking-[0.22em] text-bone/80">
-          {meta.label} · {TIER_SPECS[tier].pieces} · {TIER_SPECS[tier].retail}
+          {meta.label} · {TIER_SPECS[tier].pieces}
         </p>
       </div>
     </div>

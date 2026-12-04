@@ -134,7 +134,7 @@ export function CuratedShipmentBand({ accent }: Props) {
             {/* Price + CTA */}
             <div className="flex flex-col gap-4">
               <div className="text-[11px] font-mono uppercase tracking-[0.28em] text-charcoal/50">
-                Access from $250 a season. A single quarter at retail.
+                Mully Reserve. Four times a year, cancel anytime after your first quarter.
               </div>
               <Link
                 href="/lp/subscription"
