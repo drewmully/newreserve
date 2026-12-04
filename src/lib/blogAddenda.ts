@@ -57,6 +57,15 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.
   // Every brand below is carried in the Mully Shop; copy is drawn from each PDP.
   "greyson-vs-peter-millar-golf-comparison": [
+    // 2026-12: no hard-coded prices.
+    {
+      kind: "replace",
+      heading: "Specific Models Worth Knowing",
+      paragraphs: [
+        "The Greyson Yulin polo is the brand's bread and butter: a clean, performance-jersey polo in solid colors with a subtle wolf-head logo on the chest. It fits athletic, with a slightly longer hem designed to stay tucked. The collar is structured and holds its shape, which matters if you are the type who actually cares whether your collar looks good on hole 14. The fabric is legitimately performance-grade. It does not cling, does not stink, and survives aggressive washing. The tradeoff is that the fit runs generous through the torso, so if you are slight through the chest, it may look boxy at smaller sizes.",
+        "The Peter Millar Hales Performance polo is a different kind of shirt. It is made from a smooth performance jersey that looks closer to a dress shirt than a golf polo, which is exactly the point. The Summer Comfort line sits in classic fit, easy for a range of body types, while the Crown Crafted collection runs tailored for a trimmer, more modern silhouette. If you play at a club where tucked shirts are expected in the dining room, Peter Millar transitions without any mental gymnastics. The Hales, in particular, reads as almost business-casual from twenty feet away.",
+      ],
+    },
     {
       kind: "section",
       after: "On-Course Performance",
@@ -194,6 +203,36 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
   ],
   // 2026-11-11: category page links (collection SEO).
   "golf-capsule-wardrobe-12-essential-pieces": [
+    // 2026-12: no hard-coded prices.
+    {
+      kind: "replace",
+      heading: "The Three Polos",
+      paragraphs: [
+        "Polo 1: Greyson Apache or Yulin in a solid color. This is your performance polo for serious rounds and hot weather. The polyester-spandex construction wicks well, stretches well, and does not fade after a summer of washing. Buy it in white, navy, or charcoal. Stay away from the louder graphic prints unless you are certain about them. The solids hold up in any context.",
+        "Polo 2: Peter Millar Summer Comfort polo. The Summer Comfort line in smooth jersey is the most versatile golf polo made. It reads premium without reading golf-specific, which means it goes from the course to dinner without requiring a costume change. Classic fit, excellent drape, holds its collar. Buy it in a neutral: white, pale blue, or navy.",
+        "Polo 3: Holderness & Bourne Maxwell. The Maxwell is a polyester-blend polo with a tailored fit designed for the athletic build. If the first two polos are for performance and versatility, the Maxwell is for the golfer who wants to look genuinely sharp on the course. It has a trimmer cut through the torso and chest than either Greyson or Peter Millar's standard lines. Buy it in a color you would not buy the other two in: a dusty sage, a deep burgundy, a warm camel.",
+      ],
+    },
+    // 2026-12: no hard-coded prices.
+    {
+      kind: "replace",
+      heading: "Two Shorts and Two Pants",
+      paragraphs: [
+        "Shorts 1: Rhone Commuter Short. Rhone's Flex-Knit fabric gives four-way stretch with a look that is cleaner than most athletic shorts on a golf course. They do not look technical. They look tailored, which matters at clubs where shorts standards are enforced. Inseam hits at 9 inches, long enough for any club's policy.",
+        "Shorts 2: Greyson Montauk Short. If the Rhone is the utilitarian choice, the Montauk is the style choice. Slightly more tailored through the thigh, made from the same performance fabric as Greyson's polo line. The two look like they were designed to go together because they were. Buy a color that works with all three of your polos.",
+        "Pants 1: Rhone Commuter Pant in slim. This is the year-round golf pant. The Flex-Knit construction is wrinkle-resistant, four-way stretch, and lightweight. It does not look like athletic wear on a golf course. It looks like well-fitting trousers. The 9-inch rise works tucked or untucked. Buy it in navy or charcoal.",
+        "Pants 2: Peter Millar Crown Sport Stretch 5-Pocket. The 5-pocket silhouette in a stretch fabric is the casual round pant: for public courses, practice days, and any time you want something that transitions naturally to the rest of your day. Peter Millar's stretch twill has excellent drape and holds its shape wash after wash.",
+      ],
+    },
+    // 2026-12: no hard-coded prices.
+    {
+      kind: "replace",
+      heading: "The Outer Layer: Quarter-Zip and Vest",
+      paragraphs: [
+        "Quarter-zip: Peter Millar Hyperlight Fleece Quarter-Zip. The best quarter-zip for golf is one that does not restrict your backswing. The Hyperlight Fleece is made from an ultra-thin fleece that provides real warmth without adding bulk at the shoulder. It sits close to the body and looks clean over any of the three polos above. Buy it in navy or black.",
+        "Vest: Greyson Wolf Quarter-Zip Vest. A good vest solves the shoulder restriction problem entirely. Greyson's vest construction gives warmth through the core without any restriction through the arms or shoulders, so you can make a full swing comfortably. The quarter-zip version looks more polished than a full-zip on the course. Buy it in a neutral that layers over all three polos.",
+      ],
+    },
     {
       kind: "append",
       heading: "The Outer Layer: Quarter-Zip and Vest",
@@ -204,9 +243,9 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "replace",
       heading: "The Finishing Pieces: Belt, Hat, and Rain Jacket",
       paragraphs: [
-        "Belt: Cuater or Vessel woven golf belt. A woven belt stretches with your swing in a way that a leather belt does not. More important: it looks premium without the stiffness of a dress belt. Buy it in tan, navy, or black. A reversible option doubles its utility. Price: $45 to $65.",
-        "Hat: Quiet Golf Sunday Snapback or Ahead Classic Tour Hat. The hat is the most visible piece of gear you own on the course. Quiet Golf's Sunday model is clean, well-constructed, and signals taste without announcing it loudly. The Ahead Classic Tour Hat is the best choice for a club where the logo-minimal look is expected: structured, cotton, classic fit. Price: $35 to $55.",
-        "Rain Jacket: Galvin Green Gore-Tex Paclite or FootJoy HydroLite. One jacket that actually keeps you dry. Most golfers under-invest here and spend wet rounds wishing they had not. Galvin Green's Paclite Gore-Tex is the benchmark: fully waterproof, packable, and quiet enough that it does not amplify every arm movement. FootJoy's HydroLite is slightly more affordable and performs excellently in rain up to two hours. Either of these will outlast five cheaper alternatives. Price: $200 to $350.",
+        "Belt: Cuater or Vessel woven golf belt. A woven belt stretches with your swing in a way that a leather belt does not. More important: it looks premium without the stiffness of a dress belt. Buy it in tan, navy, or black. A reversible option doubles its utility.",
+        "Hat: Quiet Golf Sunday Snapback or Ahead Classic Tour Hat. The hat is the most visible piece of gear you own on the course. Quiet Golf's Sunday model is clean, well-constructed, and signals taste without announcing it loudly. The Ahead Classic Tour Hat is the best choice for a club where the logo-minimal look is expected: structured, cotton, classic fit.",
+        "Rain Jacket: Galvin Green Gore-Tex Paclite or FootJoy HydroLite. One jacket that actually keeps you dry. Most golfers under-invest here and spend wet rounds wishing they had not. Galvin Green's Paclite Gore-Tex is the benchmark: fully waterproof, packable, and quiet enough that it does not amplify every arm movement. FootJoy's HydroLite is slightly more affordable and performs excellently in rain up to two hours. Either of these will outlast five cheaper alternatives.",
       ],
     },
   ],
@@ -226,6 +265,15 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
   ],
   // s06: internal link from the dress code post to the restored hat guide.
   "what-to-wear-private-golf-club-dress-code": [
+    // 2026-12: no hard-coded prices.
+    {
+      kind: "replace",
+      heading: "The Practice Facility",
+      paragraphs: [
+        "Practice facilities at private clubs enforce the same dress code as the course, with slightly more latitude. The range and short game area are not casual zones. Wearing a t-shirt to the range at a private club because you are just going to hit a bucket is the kind of mistake that marks you as someone unfamiliar with the culture.",
+        "The practical implication: always arrive dressed as if you are playing, even if you are only practicing. A Greyson Yulin polo with Rhone Commuter Shorts is appropriate at any practice facility in the country. A clean quarter-zip layered over a polo for early morning range sessions works at every club. The Greyson Saisconset Quarter-Zip is a good choice here. It is performance-oriented, stretches well through the shoulders for a warm-up swing, and looks intentional rather than thrown on.",
+      ],
+    },
     {
       kind: "append",
       heading: "On the Golf Course",
@@ -298,6 +346,8 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
   // 2026-12 money pages: the end panel is the one next step, so the
   // closings drop the mymully.com/onboarding pitch.
   "greyson-vs-peter-millar-golf-comparison": {
+    // 2026-12: no hard-coded prices.
+    intro: "The question comes up constantly: Greyson or Peter Millar? Both brands sit at the premium end of golf apparel. Both have devoted followings. But they are not doing the same thing, and wearing the wrong one to the wrong occasion is the kind of detail that separates a well-dressed golfer from someone who just spent money on clothes.",
     closing: "Two brands, two philosophies, one honest answer: the better choice depends on where you are going after you finish the round.",
   },
   "best-golf-polos-2026-quiet-golf-rhone": {
@@ -448,9 +498,12 @@ export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection
       const target = out.find((s) => s.heading === a.heading);
       if (target) target.paragraphs = [...a.paragraphs];
     } else {
+      // Copy the coded section so a later "append" never mutates BLOG_ADDENDA
+      // (it would grow the shared constant on every server render).
+      const section = { ...a.section, paragraphs: [...a.section.paragraphs] };
       const i = a.after === null ? -1 : out.findIndex((s) => s.heading === a.after);
-      if (i === -1) out = [...out, a.section];
-      else out = [...out.slice(0, i + 1), a.section, ...out.slice(i + 1)];
+      if (i === -1) out = [...out, section];
+      else out = [...out.slice(0, i + 1), section, ...out.slice(i + 1)];
     }
   }
   return out;
