@@ -11,6 +11,7 @@
  * Copy rules: no em dashes, "Reserve" never "box".
  */
 
+import { giftFaq } from "@/lib/gifts/giftSeasonFaq";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { trackEvent } from "@/lib/tracking";
@@ -87,32 +88,6 @@ export const GIFT_STEPS = [
       : "Hand-picked by a Mully stylist. They can update sizes or address before each one.",
   },
 ];
-
-export function giftFaq(timingLine: string) {
-  return [
-    {
-      q: "What if I don't know their size?",
-      a: "Pick their usual size. Before each season we email a link to update sizes, and Easy Returns covers the rest.",
-    },
-    {
-      q: "Who enters the shipping address?",
-      a: "You do, at checkout. Choose Ship to them and enter their address, or Ship to me to hand it over yourself. If it ships to you, we email them after they open it to collect their address for the next seasons.",
-    },
-    {
-      q: "When does it ship?",
-      a: `${timingLine} The next seasons ship every 3 months after that.`,
-    },
-    {
-      q: "What if they're already a member?",
-      // Pending ops confirmation of how gift + membership stacking works.
-      a: "We coordinate it with their membership so pieces don't repeat. Reply to your order confirmation with any questions.",
-    },
-    {
-      q: "Does it really never renew?",
-      a: "Yes. It's one payment with no subscription attached. Before their last Reserve we invite them to continue as a member, and they're only charged if they choose to join.",
-    },
-  ];
-}
 
 /** Struck-through original plus the sale price, or just the price. */
 function SalePrice({

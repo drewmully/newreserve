@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WaitlistForm } from "./WaitlistForm";
+import { serializeJsonLd } from "@/lib/safeJsonLd";
+import { MULLYBOX_PAGE_JSON_LD } from "@/lib/brandJsonLd";
 
 /**
  * Mullybox 2.0 coming-soon fallback.
@@ -26,6 +28,8 @@ export const metadata: Metadata = {
 export default function MullyboxComingSoon() {
   return (
     <main className="relative min-h-[100svh] overflow-hidden bg-[#0c0a1c] text-[#f5f1e8]">
+      {/* WebPage + Product schema: one-time mystery format, no subscription, no price. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(MULLYBOX_PAGE_JSON_LD) }} />
       <picture>
         <source media="(min-width: 768px)" srcSet="/mullybox-soon/course-wide.webp" />
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -19,36 +19,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: HOME_TITLE, description: shopMetadata.description ?? undefined },
 };
 
-// Organization and WebSite structured data (SEO recovery s08, brand signals).
-// sameAs lists only the profiles already linked from the site's member home
-// footer. Never use "Mully Golf" here; that is a different brand.
-const ORGANIZATION_ID = "https://www.mymully.com/#organization";
-const WEBSITE_ID = "https://www.mymully.com/#website";
-
-const ORGANIZATION_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": ORGANIZATION_ID,
-  name: "Mully",
-  alternateName: ["MyMully", "Mullybox", "Mully Reserve"],
-  url: SITE_URL,
-  logo: `${SITE_URL}/checkout-branding/header-logo.png`,
-  sameAs: [
-    "https://instagram.com/MullyReserve",
-    "https://x.com/MyMully",
-    "https://facebook.com/Mullybox",
-  ],
-};
-
-const WEBSITE_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": WEBSITE_ID,
-  name: "Mully",
-  alternateName: ["MyMully", "Mullybox", "mymully.com"],
-  url: "https://www.mymully.com/",
-  publisher: { "@id": ORGANIZATION_ID },
-};
+// Organization and WebSite structured data now render sitewide from the
+// root layout (src/lib/brandJsonLd.ts).
 
 export default async function Home() {
   const member = SHOPIFY_MEMBERSHIP_PLANS.member;
@@ -59,9 +31,5 @@ export default async function Home() {
   const reservePrice = formatHeroPrice(quarterly);
   // Only show a savings number when it comes from live Shopify prices.
   const giftSavings = giftPrices ? maxGiftSeasonSavings(giftPrices) : null;
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD).replace(/</g, "\\u003c") }} />
-    <ShopLayout>{await renderShopPage({ homeHero: { reservePrice, giftSavings, bfHero: homeBfHeroLive() } })}</ShopLayout>
-  </>;
+  return <ShopLayout>{await renderShopPage({ homeHero: { reservePrice, giftSavings, bfHero: homeBfHeroLive() } })}</ShopLayout>;
 }
