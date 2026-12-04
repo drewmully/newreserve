@@ -294,7 +294,7 @@ export default function OutingsPage() {
           <div className="img-container aspect-[16/9]">
             <Image
               src={IMG.lifestyle1}
-              alt="Three golf polos and a quarter-zip laid flat"
+              alt="Two golf polos and a quarter-zip laid flat"
               width={800}
               height={450}
               className="w-full h-full object-cover"
