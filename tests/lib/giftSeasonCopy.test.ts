@@ -52,7 +52,10 @@ describe("Gift a Season pricing copy", () => {
       expect(src.slice(Math.max(0, at - 200), at + m[0].length)).toMatch(/GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES|freeShipping \?/);
     }
     expect(src.match(/<details/g)?.length).toBe(1);
-    expect(src.match(/\bq: "/g)?.length).toBeGreaterThanOrEqual(4);
+    // FAQ items live in src/lib/gifts/giftSeasonFaq.ts (shared with the FAQPage JSON-LD).
+    const faq = readFileSync(path.resolve(__dirname, "../..", "src/lib/gifts/giftSeasonFaq.ts"), "utf8");
+    expect(src).toMatch(/giftFaq\(giftSeasonTimingLine\(\{ now \}\)\)/);
+    expect(faq.match(/\bq: "/g)?.length).toBeGreaterThanOrEqual(4);
   });
   it("hero: real images only, both options, trust row, From price from variants", () => {
     const hero = readFileSync(path.resolve(__dirname, "../..", "src/app/lp/gift-season/GiftSeasonHero.tsx"), "utf8");
