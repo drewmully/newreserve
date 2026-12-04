@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BLOG_ADDENDA, BLOG_POST_OVERRIDES } from "@/lib/blogAddenda";
+import { applyAddenda, BLOG_ADDENDA, BLOG_POST_OVERRIDES } from "@/lib/blogAddenda";
 
 function overrideText(slug: string): string {
   const o = BLOG_POST_OVERRIDES[slug] ?? {};
@@ -24,5 +24,50 @@ describe("blog post overrides", () => {
     expect(text).not.toMatch(/Reserve pricing/i);
     expect(text).not.toMatch(/\bbox\b/i);
     expect(text).not.toMatch(/[\u2013\u2014]/);
+  });
+});
+
+const MONEY_CLAIM_SLUGS = [
+  "best-golf-pants-2026-rhone-commuter",
+  "best-golf-belt-2026-braided-leather-stretch",
+  "best-golf-rain-gear-for-spring-2026",
+  "best-golf-rain-jacket-forresters-rainshedder-guide",
+  "best-golf-shorts-2026",
+  "best-golf-windbreaker-forresters-windblocker-2026",
+  "golf-capsule-wardrobe-12-essential-pieces",
+  "golf-quarter-zip-vs-hoodie",
+  "golf-trip-carry-on-essentials-2026",
+  "major-week-layering-system-golf-2026",
+  "mully-pro-shop-may-2026-refresh",
+  "pinehurst-golf-trip-packing-list-spring-2026",
+  "private-golf-club-membership-cost-2026",
+  "the-reserve-edit-golf-trip-packing-list-2026",
+  "what-to-wear-golf-tournament-spectator-men",
+  "what-to-wear-private-golf-club-dress-code",
+];
+
+const CLAIM = /onboarding|\$\d{3}\+|sav\w* \$\d|\d+ or more annually|reserve[- ]pricing|members-only pric|starts? free|[\u2013\u2014]/i;
+
+describe("money-claim cleanup (Dec 2026)", () => {
+  it.each(MONEY_CLAIM_SLUGS)("%s closing links Mully Reserve to /subscription with no savings or pricing claim", (slug) => {
+    const closing = BLOG_POST_OVERRIDES[slug]?.closing ?? "";
+    expect(closing).toContain("[Mully Reserve](/subscription)");
+    expect(closing).not.toMatch(CLAIM);
+    expect(closing).not.toMatch(/\bbox\b/i);
+  });
+
+  it.each(MONEY_CLAIM_SLUGS)("%s addenda carry no savings or pricing claim", (slug) => {
+    expect(addendaText(slug)).not.toMatch(CLAIM);
+  });
+
+  it("replace addenda swap the claim paragraphs and keep the rest", () => {
+    const heading = "The pieces we passed on";
+    const out = applyAddenda("mully-pro-shop-may-2026-refresh", [
+      { heading, paragraphs: ["old one", "old two"] },
+      { heading: "Other", paragraphs: ["kept"] },
+    ]);
+    expect(out[0].paragraphs).toHaveLength(2);
+    expect(out[0].paragraphs.join(" ")).toContain("did not work for the shop");
+    expect(out[1].paragraphs).toEqual(["kept"]);
   });
 });
