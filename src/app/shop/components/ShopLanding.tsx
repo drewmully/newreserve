@@ -158,7 +158,7 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
           if (cmHero) return <HomeCmHero page={homeHero ? "home" : "shop"} fallback={normalHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           if (giftHero) {
             const bySlug = new Map(products.map(p => [p.slug, p]));
-            const guidePhotos = HOLIDAY_GIFT_HERO_PICKS.map(h => bySlug.get(h)).filter((p): p is ShopifyProduct => !!p && p.images.length > 0).slice(0, 3).map(p => ({ src: shopProductPhoto(p), alt: p.name }));
+            const guidePhotos = HOLIDAY_GIFT_HERO_PICKS.map(h => bySlug.get(h)).filter((p): p is ShopifyProduct => !!p && p.images.length > 0 && !isRestockOnly(p.variants)).slice(0, 3).map(p => ({ src: shopProductPhoto(p), alt: p.name }));
             return <HomeGiftHero page={homeHero ? "home" : "shop"} fallback={normalHero} giftFrom={giftHero.giftFrom} giftSavings={giftHero.giftSavings} guidePhotos={guidePhotos} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           }
           return normalHero;
