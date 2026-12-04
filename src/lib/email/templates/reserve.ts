@@ -65,7 +65,7 @@ A few things worth knowing:
 
 Reserve is quarterly. One ship, one charge, no surprises. We sell out every quarter, which is why I'm walking people through one at a time.
 
-Take a look. I'm around if you have questions — just reply to this email.
+Take a look. I'm around if you have questions. Just reply to this email.
 
 Drew
 
@@ -80,7 +80,7 @@ export const reserve_2: EmailTemplate = (firstName, ctx) => ({
 Two questions I get a lot, so I'll just answer them up front.
 
 1. "Do I have any say in what I get?"
-Yes. After you join, we confirm sizing and walk through your preferences. The edit is curated FOR you — not pushed at you. If something isn't right, we swap it. No drama.
+Yes. After you join, we confirm sizing and walk through your preferences. The edit is curated FOR you, not pushed at you. If something isn't right, we swap it. No drama.
 
 2. "What if I want to skip a quarter?"
 You can. Pause, skip, change frequency: all of it lives in your account. We don't trap anyone. Members stay because the gear is good, not because the unsubscribe button is hidden.
@@ -129,7 +129,7 @@ I built Reserve for the guy who's tired of doing this himself.
 
 If that's you, the edit I pulled is still here: ${revealUrl(ctx)}
 
-After this one, this email goes quiet — you'll only hear from me if something changes.
+After this one, this email goes quiet. You'll only hear from me if something changes.
 
 Drew`,
 });
@@ -150,7 +150,7 @@ export const reserve_abandon: EmailTemplate = (firstName) => ({
   subject: firstName ? `${firstName}, want me to finish your edit?` : "Want me to finish your edit?",
   text: `${hi(firstName)}
 
-You got partway through the style quiz earlier but didn't finish. No pressure — I just need a couple more answers to actually put your Reserve edit together.
+You got partway through the style quiz earlier but didn't finish. No pressure. I just need a couple more answers to actually put your Reserve edit together.
 
 Picks up where you left off, takes about 30 seconds:
 ${RESERVE_URL_FALLBACK}

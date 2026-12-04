@@ -35,19 +35,19 @@ export const abandon_1: EmailTemplate = (firstName) => ({
     : "Your Reserve is held for you",
   text: `${hi(firstName)}
 
-Saw you started checkout on your Reserve. I'm holding the spot — quarters sell out, and yours is reserved while you finish.
+Saw you started checkout on your Reserve. I'm holding the spot. Quarters sell out, and yours is reserved while you finish.
 
 A quick recap of what's on it:
 
 - Four to six pieces tuned to your style and size, apparel and accessories.
-- Free size exchanges if a piece misses. Cancel anytime after the first quarter — no calls, no forms.
+- Free size exchanges if a piece misses. Cancel anytime after the first quarter. No calls, no forms.
 - Sizing locked in after checkout with a 60-second form. Nothing ships until I've got your fit right.
 
 Finish here: ${RESERVE_URL}
 
 Drew
 
-P.S. If something held you up — sizing, timing, a question — just reply. I read every one.`,
+P.S. If something held you up, like sizing, timing or a question, just reply. I read every one.`,
 });
 
 // Email 2 — ~24h: answer the friction
@@ -63,7 +63,7 @@ After checkout you fill a 60-second sizing form. Nothing ships until I've got yo
 2. "What if I want to skip a quarter?"
 You can. Pause, skip, change frequency: all of it lives in your account. We don't trap anyone. Members stay because the gear is good, not because the unsubscribe is hidden.
 
-The first quarter is the proof. If Reserve isn't for you after it lands, cancel before Q2 — nothing sticky.
+The first quarter is the proof. If Reserve isn't for you after it lands, cancel before Q2. Nothing sticky.
 
 Pick up where you left off: ${RESERVE_URL}
 
