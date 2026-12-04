@@ -164,7 +164,7 @@ export interface SeasonalHero {
   mobile: string;
   alt: string;
   /** Torso anchor (0..1 of natural image) for the "Shop the look" hotspot. */
-  hotspot: { desktop: { x: number; y: number }; mobile: { x: number; y: number } };
+  hotspot: { desktop: { x: number; y: number }; mobile: { x: number; y: number } } | null;
 }
 
 export interface ShopSeasonPresentation {
@@ -179,14 +179,29 @@ export interface ShopSeasonPresentation {
   outfitHeading: string;
 }
 
-const FALL_HERO: SeasonalHero = {
+/**
+ * Real Mully course photograph (public/shop/hero-fall-2026.jpg), cropped only.
+ * Real imagery only (CMO rule, Dec 4, 2026): the AI-styled fall and winter
+ * scenes below are retired from every phase. No garment in frame, so no
+ * "Shop the look" hotspot.
+ */
+const COURSE_HERO: SeasonalHero = {
+  desktop: "/shop-redesign/lifestyle/course-dawn-desktop.webp",
+  mobile: "/shop-redesign/lifestyle/course-dawn-mobile.webp",
+  alt: "A tree-lined golf course fairway and bunkers at dawn",
+  hotspot: null,
+};
+
+/** Retired AI-styled scene, kept for history only. Do not use. */
+export const RETIRED_FALL_HERO: SeasonalHero = {
   desktop: "/shop-redesign/lifestyle/fall-fairway-vest-desktop.webp",
   mobile: "/shop-redesign/lifestyle/fall-fairway-vest-mobile.webp",
   alt: "AI-styled editorial scene of a distant golfer wearing a brown quilted vest over a striped polo with tailored khakis on a foggy autumn fairway",
   hotspot: { desktop: { x: 0.695, y: 0.625 }, mobile: { x: 0.659, y: 0.625 } },
 };
 
-const WINTER_HERO: SeasonalHero = {
+/** Retired AI-styled scene, kept for history only. Do not use. */
+export const RETIRED_WINTER_HERO: SeasonalHero = {
   desktop: "/shop-redesign/lifestyle/winter-frost-vest-desktop.webp",
   mobile: "/shop-redesign/lifestyle/winter-frost-vest-mobile.webp",
   alt: "AI-styled editorial scene of a distant golfer wearing a black quilted down vest over a white long-sleeve polo and stone trousers on a frosted, foggy winter fairway",
@@ -198,11 +213,11 @@ const FALL_STRIP = "linear-gradient(90deg,#ede6d6 0%,#ede6d6 16%,#b08558 30%,#b0
 const WINTER_STRIP = "linear-gradient(90deg,#e9ecec 0%,#e9ecec 16%,#8fa3ad 30%,#8fa3ad 35%,#1f3a2e 49%,#1f3a2e 59%,#6e1f2a 74%,#4a3528 92%,#4a3528 100%)";
 
 const PRESENTATION: Record<"fall" | "holiday" | "winter" | "spring" | "summer", ShopSeasonPresentation> = {
-  fall: { editName: "fall", hero: FALL_HERO, barColor: "#5B613F", colorwayStrip: FALL_STRIP, outfitHeading: "Your fall outfit, for less." },
-  holiday: { editName: "holiday", hero: WINTER_HERO, barColor: "#1F3A2E", colorwayStrip: WINTER_STRIP, outfitHeading: "Built for the frost delay." },
-  winter: { editName: "winter", hero: WINTER_HERO, barColor: "#1F3A2E", colorwayStrip: WINTER_STRIP, outfitHeading: "Built for the frost delay." },
-  spring: { editName: "spring", hero: FALL_HERO, barColor: "#5B613F", colorwayStrip: FALL_STRIP, outfitHeading: "Your spring outfit, for less." },
-  summer: { editName: "summer", hero: FALL_HERO, barColor: "#5B613F", colorwayStrip: FALL_STRIP, outfitHeading: "Your summer outfit, for less." },
+  fall: { editName: "fall", hero: COURSE_HERO, barColor: "#5B613F", colorwayStrip: FALL_STRIP, outfitHeading: "Your fall outfit, for less." },
+  holiday: { editName: "holiday", hero: COURSE_HERO, barColor: "#1F3A2E", colorwayStrip: WINTER_STRIP, outfitHeading: "Built for the frost delay." },
+  winter: { editName: "winter", hero: COURSE_HERO, barColor: "#1F3A2E", colorwayStrip: WINTER_STRIP, outfitHeading: "Built for the frost delay." },
+  spring: { editName: "spring", hero: COURSE_HERO, barColor: "#5B613F", colorwayStrip: FALL_STRIP, outfitHeading: "Your spring outfit, for less." },
+  summer: { editName: "summer", hero: COURSE_HERO, barColor: "#5B613F", colorwayStrip: FALL_STRIP, outfitHeading: "Your summer outfit, for less." },
 };
 
 export type ShopPhase = keyof typeof PRESENTATION;

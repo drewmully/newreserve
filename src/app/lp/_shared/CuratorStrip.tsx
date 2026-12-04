@@ -19,15 +19,11 @@
  *      (quiz launcher) lives in a separate section below this one — this
  *      strip is intentionally CTA-free so it reads as warmth, not pitch.
  *
- * AVATARS: Stored at /public/founders/{drew,jack}.webp. Built so swapping
- *          in real photographer headshots later is trivial — change the
- *          `src` prop on Avatar. Current images are AI-generated CARTOON/
- *          illustrated placeholders (clearly stylized, not photoreal) so
- *          there's no risk of a reader mistaking them for actual photos
- *          of the founders before real portraits are commissioned.
+ * AVATARS: removed Dec 4, 2026. The /public/founders images are AI
+ *          illustrations, and the site uses real imagery only. Add real
+ *          headshots back when Drew sends them.
  */
 
-import Image from "next/image";
 import { CuratorVideoModal } from "./CuratorVideoModal";
 
 const VIDEO_ID = "3rFZMFQWuDU";
@@ -49,8 +45,7 @@ export function CuratorStrip() {
         <div className="grid grid-cols-1 gap-10 sm:gap-12 md:grid-cols-2">
           <FounderCard
             name="Drew"
-            avatarSrc="/founders/drew.webp"
-            avatarAlt="Illustrated portrait of Drew, Reserve co-curator, placeholder cartoon avatar."
+            role="CEO"
             bio={
               <>
                 A venture investor who spent his career spotting what&rsquo;s
@@ -63,8 +58,7 @@ export function CuratorStrip() {
           />
           <FounderCard
             name="Jack"
-            avatarSrc="/founders/jack.webp"
-            avatarAlt="Illustrated portrait of Jack, Reserve co-curator and operations lead, placeholder cartoon avatar."
+            role="COO"
             bio={
               <>
                 Ran large-scale digital operations, so every Reserve ships
@@ -93,32 +87,21 @@ export function CuratorStrip() {
 
 function FounderCard({
   name,
-  avatarSrc,
-  avatarAlt,
+  role,
   bio,
 }: {
   name: string;
-  avatarSrc: string;
-  avatarAlt: string;
+  role: string;
   bio: React.ReactNode;
 }) {
+  // Names and roles only until real headshots arrive (real imagery rule, Dec 4, 2026).
   return (
-    <div className="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left sm:gap-6">
-      <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-full border border-forest/15 shadow-sm sm:h-28 sm:w-28">
-        <Image
-          src={avatarSrc}
-          alt={avatarAlt}
-          fill
-          sizes="(min-width: 640px) 112px, 96px"
-          className="object-cover"
-        />
-      </div>
-      <div className="mt-4 sm:mt-1">
-        <div className="font-serif text-2xl text-forest">{name}</div>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-charcoal/80 sm:text-base">
-          {bio}
-        </p>
-      </div>
+    <div className="border-t border-forest/15 pt-6 text-center sm:text-left">
+      <div className="font-serif text-2xl text-forest">{name}</div>
+      <div className="mt-1 text-[11px] uppercase tracking-[0.2em] text-charcoal/55">{role}</div>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-charcoal/80 sm:mx-0 sm:text-base">
+        {bio}
+      </p>
     </div>
   );
 }
