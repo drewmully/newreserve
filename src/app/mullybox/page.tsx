@@ -56,7 +56,7 @@ export default function MullyboxComingSoon() {
               No subscription. Open your box live on your phone and see what you got, right there. Every open has a shot at the really high end stuff, like Breitling, Omega and Vessel.
             </p>
             <div className="mt-5 border-l-2 border-[#ecc767] pl-4 text-sm leading-relaxed text-[#f5f1e8]/80">
-              <p className="font-semibold text-[#ecc767]">Coming soon. Estimated launch Saturday, Dec. 5 at 9am ET.</p>
+              <p className="font-semibold text-[#ecc767]">Coming soon. Estimated launch Monday, Dec. 7 at 9am ET.</p>
               <p className="mt-1">Final partner approvals could move it, and this page will always have the latest.</p>
             </div>
             <WaitlistForm />
