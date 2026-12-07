@@ -42,6 +42,9 @@ export interface BlogFaqItem {
 export interface BlogPostOverride {
   /** Visible dek under the title and the meta description. */
   excerpt?: string;
+  /** Hero image (also og:image and Article JSON-LD image) and its alt text. */
+  image?: string;
+  imageAlt?: string;
   intro?: string;
   highlights?: string[];
   closing?: string;
@@ -362,7 +365,13 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
   "best-golf-subscription-boxes-2026-compared": {
     // 2026-12-04 GEO refresh: quotable direct answer, comparison table, FAQ.
     excerpt: "Mully Reserve, ShortPar4, Inside the Leather, Random Golf Club and Stitch Golf compared on model, cadence, brands and who each one is best for.",
-    intro: "The best golf subscription box depends on what you want delivered. Mully Reserve is best for golfers who want stylist-picked apparel from 20+ premium brands, fitted to them, in one curated shipment each season. ShortPar4 is best for golfers who want a new apparel delivery every month. Inside the Leather is best for a tiered mix of apparel, accessories and on-course gear. Random Golf Club is best for golfers who want community and golf trips more than gear. Stitch Golf is best for Stitch fans who want past-season polos in one order, since it sells no subscription. Here is what each of these five actually delivers.",
+    // s20 CRO review: the intro is one line so the answer box below is the
+    // short answer (no repeated opener) and its CTA sits higher on phones.
+    intro: "We compared five golf subscription services on model, cadence, brands and who each one is best for.",
+    // s20 CRO review: real photo instead of the AI render of boxes. Same
+    // season-grid.webp photo, padded to the 3:2 hero frame.
+    image: "/real/season-grid-3x2.webp",
+    imageAlt: "Three golf polos and a quarter-zip from Quiet Golf, Olydoe and more",
     highlights: [
       "Model, cadence, brands and best fit for all five, side by side in one table",
       "Which services are true subscriptions, and which are one-time bags or communities",
@@ -376,7 +385,7 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     answer: {
       heading: "The short answer",
       paragraphs: [
-        "The best golf subscription box depends on what you want delivered. Our pick is Mully Reserve, our own quarterly styling service: a Mully stylist picks apparel and accessories for your fit from 20+ premium brands, and nothing ships until your fit is confirmed. If a size misses, exchanges are free. If you want a new delivery every month, ShortPar4 is the better fit, and if you want community and golf trips more than gear, look at Random Golf Club.",
+        "Our pick is Mully Reserve, our own quarterly styling service: a Mully stylist picks apparel and accessories for your fit from 20+ premium brands, and nothing ships until your fit is confirmed. If a size misses, exchanges are free. If you want a new delivery every month, ShortPar4 is the better fit, and if you want community and golf trips more than gear, look at Random Golf Club.",
       ],
     },
     comparison: {

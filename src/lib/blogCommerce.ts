@@ -463,7 +463,7 @@ export const RESERVE_MID_COPY: CtaCopy = {
  * and blog_cta_clicked: answer_box, mid_post (the Reserve card above) and
  * sticky_mobile.
  */
-export const RESERVE_ANSWER_CTA = { cta: "See how Reserve works", href: "/subscription" };
+export const RESERVE_ANSWER_CTA = { cta: "Take the style quiz", href: "/subscription" };
 
 export const RESERVE_STICKY_COPY = {
   eyebrow: "Mully Reserve",
