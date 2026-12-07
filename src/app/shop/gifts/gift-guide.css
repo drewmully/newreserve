@@ -62,6 +62,8 @@
 
 /* Sizing + FAQ */
 .gift-guide .gg-sizing {margin-top: 64px; padding: 20px 0; border-block: 1px solid #ddd9d0; font-size: 14px; line-height: 1.6; color: #514d44}
+.gift-guide .gg-term {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; margin-top: 64px; align-items: baseline}
+.gift-guide .gg-term p {font-size: 16px; line-height: 1.7; color: #514d44; max-width: 62ch; margin: 0}
 .gift-guide .gg-faq {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; margin-top: 64px}
 .gift-guide .gg-faq details {border-bottom: 1px solid #ddd9d0}
 .gift-guide .gg-faq details:first-child {border-top: 1px solid #ddd9d0}
@@ -79,6 +81,7 @@
   .gift-guide .gg-season__image {min-height: 240px}
   .gift-guide .gg-outfit {grid-template-columns: 1fr; gap: 18px}
   .gift-guide .gg-faq {grid-template-columns: 1fr; gap: 16px}
+  .gift-guide .gg-term {grid-template-columns: 1fr; gap: 12px; margin-top: 48px}
 }
 @media (max-width: 640px) {
   .gift-guide .gg-grid, .gift-guide .gg-grid--three {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px}

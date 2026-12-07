@@ -15,6 +15,7 @@ import {
   GiftOutfits,
   GiftSeasonCard,
   GiftSeasonTile,
+  GiftStockingStuffers,
   GiftReminders,
   GiftTierNav,
   GiftTierSection,
@@ -97,6 +98,8 @@ export default async function GiftTierPage({ params }: Props) {
             ) : undefined
           }
         />
+
+        {tier.slug === "under-100" && <GiftStockingStuffers />}
 
         {showOutfits && <GiftOutfits outfits={outfits} placement="tier-outfits" />}
         {tier.slug !== "150-to-250" && <GiftSeasonCard placement={`tier-${tier.slug}`} tier={tier.slug} compact />}

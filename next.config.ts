@@ -62,6 +62,9 @@ const nextConfig: NextConfig = {
       // Early slugs shared with other teams.
       { source: "/shop/gifts/luxury", destination: "/shop/gifts/150-to-250", permanent: true },
       { source: "/shop/gifts/100-to-200", destination: "/shop/gifts/150-to-250", permanent: true },
+      // Stocking stuffers live in Under $100 until a dedicated page has the stock (PR #367 on hold).
+      // Without this the short URL falls through to the product route and bounces to /shop.
+      { source: "/shop/stocking-stuffers", destination: "/shop/gifts/under-100", permanent: true },
       // The recurring gift page duplicated (and contradicted) prepaid Gift a
       // Season. 301 since 2026-12-04 (stale pages audit); page code kept.
       { source: "/lp/gift", destination: "/lp/gift-season", statusCode: 301 },

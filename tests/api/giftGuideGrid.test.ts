@@ -38,10 +38,11 @@ describe("heroRail", () => {
 });
 
 describe("excluded handles", () => {
-  it("never lists the CM26 sock in a tier or outfit", async () => {
+  it("never lists an excluded handle in a tier or outfit (the CM26 sock is released)", async () => {
     const { GIFT_EXCLUDED_HANDLES, GIFT_OUTFITS } = await import("@/lib/giftGuide");
     const listed = [...GIFT_GUIDE_TIERS.flatMap((t) => t.picks), ...GIFT_OUTFITS.flatMap((o) => o.looks.flatMap((l) => [l.anchor, ...l.with]))];
-    expect(GIFT_EXCLUDED_HANDLES.has("rhone-c-o-r-crew-sock")).toBe(true);
+    expect(GIFT_EXCLUDED_HANDLES.has("rhone-c-o-r-crew-sock")).toBe(false);
+    expect(GIFT_GUIDE_TIERS.find((t) => t.slug === "under-100")!.picks).toContain("rhone-c-o-r-crew-sock");
     expect(listed.filter((h) => GIFT_EXCLUDED_HANDLES.has(h))).toEqual([]);
   });
 
@@ -63,9 +64,9 @@ describe("excluded handles", () => {
 });
 
 describe("under $100 backfill", () => {
-  it("renders all seven picks plus the fill tile when four are in stock", () => {
+  it("lists eight curated picks; seven render plus the fill tile when four are in stock", () => {
     const under = GIFT_GUIDE_TIERS.find((t) => t.slug === "under-100")!;
-    expect(under.picks).toHaveLength(7);
+    expect(under.picks).toHaveLength(8);
     expect(under.picks).toContain("rhone-approach-tech-polo");
     const fit = fitToRows([...many(4, true, "a"), ...many(3, false, "r")]);
     expect(fit.picks).toHaveLength(7);
