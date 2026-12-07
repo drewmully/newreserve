@@ -169,6 +169,10 @@ export interface ShopifyProductVariant {
   availableForSale: boolean;
   /** Shopify allows checkout but has no physical stock for this option. */
   currentlyNotInStock?: boolean;
+  /** Merchant SKU from Shopify (null when the variant has none). */
+  sku?: string | null;
+  /** Barcode (UPC/EAN/ISBN) from Shopify, unvalidated. */
+  barcode?: string | null;
   image?: string;
   imageAltText?: string | null;
   selectedOptions: ShopifySelectedOption[];
@@ -240,6 +244,8 @@ interface RawVariant {
   compareAtPrice: { amount: string; currencyCode: string } | null;
   availableForSale: boolean;
   currentlyNotInStock?: boolean;
+  sku?: string | null;
+  barcode?: string | null;
   image: { url: string; altText?: string | null } | null;
   selectedOptions: Array<{ name: string; value: string }>;
 }
@@ -343,6 +349,8 @@ function mapVariant(raw: RawVariant): ShopifyProductVariant {
     reservePrice,
     availableForSale: raw.availableForSale,
     currentlyNotInStock: raw.currentlyNotInStock ?? false,
+    sku: raw.sku || null,
+    barcode: raw.barcode || null,
     image: raw.image?.url,
     imageAltText: raw.image?.altText ?? null,
     selectedOptions: raw.selectedOptions,
@@ -445,6 +453,8 @@ const PRODUCT_FIELDS = `
       compareAtPrice { amount currencyCode }
       availableForSale
       currentlyNotInStock
+      sku
+      barcode
       image {
         url
         altText
