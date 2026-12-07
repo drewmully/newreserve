@@ -16,7 +16,6 @@
 .wear-guide__rules th, .wear-guide__rules td {text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid #ddd9d0; color: #292720}
 .wear-guide__rules thead th {font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #625e55; font-weight: 500}
 .wear-guide__rules tbody th {font-weight: 600}
-.wear-guide__strength {text-transform: capitalize}
 .wear-guide__quote {margin-top: 20px; padding-left: 16px; border-left: 2px solid #6E8B74; max-width: 68ch}
 .wear-guide__quote p {font-size: 15px; line-height: 1.7; color: #292720}
 .wear-guide__quote footer {margin-top: 8px; font-size: 12px; color: #625e55}
@@ -47,7 +46,8 @@
   .wear-guide__answer > p:first-child {font-size: 16px}
   /* CTA stays left-aligned and content-width so the bottom-right chat launcher never covers it. */
   .wear-guide__cta {margin-top: 16px}
-  .wear-guide__band, .wear-guide__section, .wear-guide__faq {grid-template-columns: 1fr; gap: 12px}
+  .wear-guide__band {grid-template-columns: 1fr; gap: 28px}
+  .wear-guide__section, .wear-guide__faq {grid-template-columns: 1fr; gap: 12px}
   .wear-guide__hub-list {grid-template-columns: 1fr}
   /* Rules table stacks into cards on small screens. */
   .wear-guide__rules table {min-width: 0}

@@ -154,7 +154,7 @@ export async function WearGuidePage({ guide }: { guide: WearGuide }) {
                         <tr key={r.area}>
                           <th scope="row" data-label="Area">{r.area}</th>
                           <td data-label="Rule">{r.rule}</td>
-                          <td data-label="Club's wording" className="wear-guide__strength">{r.strength}</td>
+                          <td data-label="Club's wording" >{r.strength.charAt(0).toUpperCase() + r.strength.slice(1)}</td>
                           <td data-label="Source"><SourceLink source={src} /></td>
                         </tr>
                       );
