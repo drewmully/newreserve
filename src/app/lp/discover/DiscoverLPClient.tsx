@@ -300,7 +300,7 @@ export default function DiscoverLPClient() {
               desktop (products right, text zone left). */}
           <Image
             src={HERO_IMAGE_MOBILE}
-            alt="Two golfers on a tree-lined course in summer, one mid swing"
+            alt="A golfer chipping onto a green beside a pond, flag in the foreground"
             fill
             priority
             sizes="100vw"

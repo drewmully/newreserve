@@ -14,7 +14,7 @@ export const metadata: Metadata = {
       "A pro shop in a box for indoor golf simulator clubs. Hardware, fresh inventory each quarter, and three revenue streams. Powered by Mully.",
     siteName: "Mully Reserve",
     type: "website",
-    images: ["/shop-redesign/lifestyle/loch-swing-1600.jpg"],
+    images: ["/shop-redesign/lifestyle/loch-green-1600.jpg"],
   },
   alternates: { canonical: "/simulatorclubs" },
   // B2B page shared directly with clubs; keep it out of search.
@@ -303,8 +303,8 @@ export default function SimulatorClubsPage() {
       {/* ─── HERO ─── */}
       <section className="relative isolate overflow-hidden bg-obsidian text-bone">
         <Image
-          src="/shop-redesign/lifestyle/loch-swing-1600.jpg"
-          alt="Two golfers on a tree-lined course in summer, one mid swing"
+          src="/shop-redesign/lifestyle/loch-green-1600.jpg"
+          alt="A golfer chipping onto a green beside a pond, flag in the foreground"
           fill
           priority
           sizes="100vw"

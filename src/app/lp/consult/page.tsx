@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     title: "Mully | Personalized golf apparel, curated by hand",
     description:
       "Take the 60-second style quiz and fit confirmed before anything ships. $250 / quarter, cancel anytime after your first quarter.",
-    images: ["/shop-redesign/lifestyle/loch-swing-1600.jpg"],
+    images: ["/shop-redesign/lifestyle/loch-green-1600.jpg"],
   },
 };
 

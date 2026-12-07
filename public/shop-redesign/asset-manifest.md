@@ -2,7 +2,7 @@
 
 ## Reserve clarity and signup refinement
 
-- Signup visual: `/shop-redesign/lifestyle/loch-swing-1600.jpg` (Mully_Loch-31_2.jpg, 2022 Loch shoot). The former `/shop/hero-fall-2026.jpg` was retired on 2026-12-07 because its source is undocumented.
+- Signup visual: `/shop-redesign/lifestyle/loch-green-1600.jpg` (Mully_Loch-19.jpg, 2022 Loch shoot). The former `/shop/hero-fall-2026.jpg` was retired on 2026-12-07 because its source is undocumented.
 - Membership service artwork: `reserve-membership.png`, 1200×1200, composed from that course photograph and the site's loaded Playfair Display/Inter fonts with the existing typographic Mully wordmark. Not an illustration of promised shipment contents.
 - Product color selectors use the current Shopify variant image, requested at 120px from the Shopify CDN. No guessed brand color hexes or invented fabric patterns.
 - Reference: user-supplied Bad Birdie popup screenshot plus observation of https://badbirdiegolf.com/. Borrowed preference-first interaction, not its identity, imagery, or mystery-discount claim.
