@@ -23,6 +23,8 @@ import type { ShopColorCard } from "@/lib/shopColorCards";
 import { ORGANIZATION_ID } from "@/lib/brandJsonLd";
 import { SITE_URL } from "@/lib/seo";
 import { isCardInStock, isProductInStock } from "@/lib/shopCategoryPages";
+import { DRESS_CODE_GUIDES } from "@/lib/wearGuideCourses";
+import { WEATHER_GUIDES } from "@/lib/wearGuideWeather";
 
 export type GuideKind = "dress-code" | "weather";
 
@@ -37,7 +39,8 @@ export interface SourceRef {
   checkedOn: string;
 }
 
-export type RuleStrength = "asked" | "welcome" | "not welcome" | "recommended, not required" | "no firm code";
+/** The club's own verb for the rule ("required", "recommended", "not permitted", "discouraged"...). Never stronger than the source. */
+export type RuleStrength = string;
 
 export interface RuleRow {
   area: string;
@@ -55,6 +58,12 @@ export interface OutfitSlot {
   productTypes: string[];
   /** Cards from this slot (1 or 2). */
   max: number;
+  /**
+   * Optional: only these product handles, in this order. Used when the copy
+   * makes a product claim (e.g. "water-repellent") that only some products in
+   * the type carry, per their own Shopify description.
+   */
+  handles?: string[];
 }
 
 export interface GuideFaq {
@@ -82,16 +91,16 @@ export interface WearGuide {
   h1: string;
   /** Short label for breadcrumbs and hub cards. */
   label: string;
-  /** Direct answer: 2 or 3 sentences, 50 words or fewer. */
+  /** Direct answer: 2 to 4 sentences, 75 words or fewer. */
   answer: string;
   course?: { name: string; state: string; officialUrl: string };
   rules?: RuleRow[];
   /** Under the rules table (dress code) or as the band card (weather). */
   sections: GuideSection[];
   sources: SourceRef[];
-  band?: { tempF: number; firstTee: string; shed: string };
+  /** Weather pages: the band card ("On the first tee", "When to shed a layer"). */
+  band?: { label: string; items: { heading: string; text: string }[] };
   outfit: { heading: string; intro: string; slots: OutfitSlot[] };
-  stylistCta: { heading: string; body: string };
   faqs: GuideFaq[];
   related: { label: string; href: string }[];
   /** Latest checkedOn (or copy edit) date, ISO. Drives dateModified and the sitemap. */
@@ -101,195 +110,15 @@ export interface WearGuide {
 export const STYLIST_CTA = { label: "Get a stylist-picked Reserve", href: "/subscription" } as const;
 export const OUTFIT_MIN = 3;
 export const OUTFIT_MAX = 4;
+/** CRO rule: the same stylist panel copy on every guide. */
+export const STYLIST_PANEL = {
+  heading: "Want a stylist to pick your pieces?",
+  body: "Take the style quiz and a Mully stylist picks your pieces. Mully Reserve is one curated shipment each season.",
+} as const;
+/** Dress code pages need at least this many sourced rules to publish. */
+export const MIN_SOURCED_RULES = 3;
 
-const PEBBLE_FAQ_URL = "https://www.pebblebeach.com/plan-my-trip/frequently-asked-questions/";
-
-export const WEAR_GUIDES: WearGuide[] = [
-  {
-    kind: "dress-code",
-    slug: "pebble-beach",
-    path: "/guides/dress-code/pebble-beach",
-    title: "Pebble Beach Dress Code: Golf Rules, Checked | Mully",
-    description:
-      "The Pebble Beach golf dress code, quoted from the resort's own FAQ: golf shirt, no denim, cargo or sweats, soft spikes recommended. Covers Spyglass Hill.",
-    h1: "Pebble Beach Dress Code",
-    label: "Pebble Beach",
-    answer:
-      "Pebble Beach asks golfers to wear a golf shirt and equivalent outerwear at every golf facility except The Hay. Shorts and pants are both welcome, as long as they are not denim, cargo or sweats. Soft spikes are recommended, not required.",
-    course: { name: "Pebble Beach Golf Links", state: "CA", officialUrl: PEBBLE_FAQ_URL },
-    sources: [
-      {
-        id: "pb-dress",
-        url: PEBBLE_FAQ_URL,
-        label: "Pebble Beach Resorts FAQ",
-        quote:
-          "At all golf facilities except The Hay, which has no firm dress code, guests are asked to wear a golf shirt and equivalent outerwear. Both shorts and pants are welcome, so long as they are not denim, cargo, or sweats.",
-        checkedOn: "2026-12-07",
-      },
-      {
-        id: "pb-spikes",
-        url: PEBBLE_FAQ_URL,
-        label: "Pebble Beach Resorts FAQ",
-        quote: "Soft spikes are recommended, but not required.",
-        checkedOn: "2026-12-07",
-      },
-      {
-        id: "pb-weather",
-        url: PEBBLE_FAQ_URL,
-        label: "Pebble Beach Resorts FAQ",
-        quote:
-          "The average high temperatures at Pebble Beach range from 58-70 degrees Fahrenheit year-round, but can vary throughout the day. Mornings can be foggy; afternoons are often warmer. It is best to dress in layers and carry a water-resistant wind shirt or jacket.",
-        checkedOn: "2026-12-07",
-      },
-    ],
-    rules: [
-      { area: "Shirts", rule: "A golf shirt", strength: "asked", sourceId: "pb-dress" },
-      { area: "Outerwear", rule: "Equivalent outerwear", strength: "asked", sourceId: "pb-dress" },
-      { area: "Shorts and pants", rule: "Both shorts and pants", strength: "welcome", sourceId: "pb-dress" },
-      { area: "Denim, cargo, sweats", rule: "Shorts or pants in denim, cargo or sweats", strength: "not welcome", sourceId: "pb-dress" },
-      { area: "Shoes", rule: "Soft spikes", strength: "recommended, not required", sourceId: "pb-spikes" },
-      { area: "The Hay", rule: "The resort's short course has no firm dress code", strength: "no firm code", sourceId: "pb-dress" },
-    ],
-    sections: [
-      {
-        heading: "Spyglass Hill",
-        paragraphs: [
-          "Spyglass Hill Golf Course is one of the Pebble Beach Resorts courses, and the resort's FAQ applies one dress code to all of its golf facilities except The Hay. So the Spyglass rules are the Pebble Beach rules: a golf shirt, equivalent outerwear, and shorts or pants that are not denim, cargo or sweats.",
-          "Spyglass sits in the pines and Pebble runs along the water, so plan for one more layer on the morning tee than the forecast suggests.",
-        ],
-      },
-      {
-        heading: "Dressing for the weather",
-        paragraphs: [
-          "The resort's own advice is to dress in layers. A polo, a quarter-zip and a vest cover a foggy 8 a.m. start, and the vest comes off once the fog burns off and the afternoon warms up.",
-        ],
-        quoteSourceId: "pb-weather",
-      },
-    ],
-    outfit: {
-      heading: "A Pebble Beach outfit, in stock now",
-      intro: "Every piece passes the resort's golf dress code. Cards show only pieces in stock today.",
-      slots: [
-        { slot: "base", label: "Golf shirt", collection: "shop-tops", productTypes: ["Polo", "Long Sleeve Polo"], max: 1 },
-        { slot: "mid", label: "Layer for the fog", collection: "shop-outerwear", productTypes: ["Quarter Zip", "Half Zip"], max: 1 },
-        { slot: "bottoms", label: "Pants (no denim, cargo or sweats)", collection: "shop-bottoms", productTypes: ["Pants"], max: 1 },
-        { slot: "outer", label: "Vest or jacket", collection: "shop-outerwear", productTypes: ["Vest", "Jacket"], max: 1 },
-      ],
-    },
-    stylistCta: {
-      heading: "Want a stylist to build your Pebble Beach kit?",
-      body: "Take the style quiz and a Mully stylist picks your pieces. Mully Reserve is one curated shipment each season.",
-    },
-    faqs: [
-      {
-        q: "Can you wear jeans at Pebble Beach?",
-        a: "Not on the golf course. The Pebble Beach Resorts FAQ says shorts and pants are welcome so long as they are not denim, cargo or sweats. The Hay is the one golf facility with no firm dress code.",
-      },
-      {
-        q: "Can you wear shorts at Pebble Beach?",
-        a: "Yes. The resort's FAQ says both shorts and pants are welcome, as long as they are not denim, cargo or sweats.",
-      },
-      {
-        q: "Do you need golf shoes at Pebble Beach?",
-        a: "The FAQ only covers spikes: soft spikes are recommended, but not required.",
-      },
-      {
-        q: "Is the dress code the same at Spyglass Hill?",
-        a: "Yes. The FAQ's golf dress code covers all of the resort's golf facilities except The Hay, and Spyglass Hill is one of the resort's courses.",
-      },
-      {
-        q: "What should I wear for a morning round at Pebble Beach?",
-        a: "Layers. The resort says mornings can be foggy and afternoons are often warmer. Our 50 degree golf guide covers what to wear and when to shed it.",
-        link: { text: "50 degree golf guide", href: "/guides/what-to-wear/golf-in-50-degrees" },
-      },
-    ],
-    related: [
-      { label: "What to wear golfing in 50 degrees", href: "/guides/what-to-wear/golf-in-50-degrees" },
-      { label: "Private club? Read the unspoken rules", href: "/blog/what-to-wear-private-golf-club-dress-code" },
-      { label: "All golf dress code guides", href: "/guides/dress-code" },
-      { label: "Golf quarter-zips", href: "/shop/quarter-zips" },
-    ],
-    updatedOn: "2026-12-07",
-  },
-  {
-    kind: "weather",
-    slug: "golf-in-50-degrees",
-    path: "/guides/what-to-wear/golf-in-50-degrees",
-    title: "What to Wear Golfing in 50 Degree Weather | Mully",
-    description:
-      "What to wear golfing in 50 degrees: a long-sleeve polo, a quarter-zip or sweater, a vest you shed by the turn, and pants. The layer logic, plus pieces in stock.",
-    h1: "What to Wear Golfing in 50 Degrees",
-    label: "50 degrees",
-    answer:
-      "At 50 degrees, wear a long-sleeve polo, a quarter-zip or golf sweater over it, and pants. Add a vest for the first few holes and put it in the bag once the sun is up, usually around the turn.",
-    sources: [],
-    band: {
-      tempF: 50,
-      firstTee:
-        "50 degrees on the first tee feels colder than it sounds, especially with dew on the grass and the sun still low. Your hands and core feel it first, and a stiff first swing is the usual cost.",
-      shed:
-        "By the 6th hole you're warm from walking. By the turn the vest goes in the bag. If it stays gray and breezy, keep the vest on and unzip the quarter-zip instead.",
-    },
-    sections: [
-      {
-        heading: "The layer logic",
-        paragraphs: [
-          "Base: a long-sleeve polo, or a short-sleeve polo with a thin base layer from your own drawer underneath. The collar keeps you inside nearly every dress code.",
-          "Mid: a merino or stretch quarter-zip, or a golf sweater. This is the layer that does the work, so pick one you can swing in without it riding up.",
-          "Outer: a vest. It keeps your core warm and leaves your arms free to turn, and it's the easiest layer to stash.",
-          "Bottoms: chinos or five-pocket performance pants. Shorts are for 60 and up.",
-          "Hands: a pair of winter golf gloves or cart mitts between shots helps on a cold morning. Take them off to putt.",
-        ],
-      },
-      {
-        heading: "The full system",
-        paragraphs: [
-          "Base, mid and outer is the same system golfers use at every temperature, just with different weights. Our [layering system guide](/blog/major-week-layering-system-golf-2026) walks through it, and [quarter zip vs hoodie](/blog/golf-quarter-zip-vs-hoodie) covers which mid layer works where.",
-        ],
-      },
-    ],
-    outfit: {
-      heading: "A 50 degree outfit, in stock now",
-      intro: "One piece per layer. Cards show only pieces in stock today.",
-      slots: [
-        { slot: "base", label: "Base: long-sleeve polo", collection: "shop-tops", productTypes: ["Long Sleeve Polo", "Polo"], max: 1 },
-        { slot: "mid", label: "Mid: quarter-zip or sweater", collection: "shop-outerwear", productTypes: ["Quarter Zip", "Half Zip", "Sweater"], max: 1 },
-        { slot: "outer", label: "Outer: vest", collection: "shop-outerwear", productTypes: ["Vest"], max: 1 },
-        { slot: "bottoms", label: "Bottoms: pants", collection: "shop-bottoms", productTypes: ["Pants"], max: 1 },
-      ],
-    },
-    stylistCta: {
-      heading: "Want a stylist to build your cold-morning kit?",
-      body: "Take the style quiz and a Mully stylist picks your layers. Mully Reserve is one curated shipment each season.",
-    },
-    faqs: [
-      {
-        q: "Is 50 degrees too cold to golf?",
-        a: "No. 50 degrees is very playable with three layers. The ball flies a little shorter in cold air, so many golfers take one more club.",
-      },
-      {
-        q: "Should I wear a jacket golfing in 50 degrees?",
-        a: "Usually a vest is better. It keeps your core warm without sleeves on your swing. Save a jacket for wind or rain.",
-      },
-      {
-        q: "Can I wear shorts golfing in 50 degrees?",
-        a: "You can, but most golfers wear pants until it's closer to 60. Chinos or five-pocket performance pants keep you warm without bulk.",
-      },
-      {
-        q: "What should I wear golfing in spring?",
-        a: "Spring swings from the 40s to the 70s in one week. Our spring golf guide covers each temperature.",
-        link: { text: "spring golf guide", href: "/blog/what-to-wear-golfing-in-spring" },
-      },
-    ],
-    related: [
-      { label: "Pebble Beach dress code", href: "/guides/dress-code/pebble-beach" },
-      { label: "What to wear golfing in spring", href: "/blog/what-to-wear-golfing-in-spring" },
-      { label: "All what to wear guides", href: "/guides/what-to-wear" },
-      { label: "Golf vests", href: "/shop/vests" },
-    ],
-    updatedOn: "2026-12-07",
-  },
-];
+export const WEAR_GUIDES: WearGuide[] = [...DRESS_CODE_GUIDES, ...WEATHER_GUIDES];
 
 export const WEAR_GUIDE_HUBS = {
   "dress-code": {
@@ -369,9 +198,12 @@ export function selectOutfit<C extends CardLike>(
   for (const slot of slots) {
     const cards = cardsByCollection[slot.collection] ?? [];
     // The slot's type order first (e.g. long-sleeve polo before polo), collection order within each type.
-    const ranked = slot.productTypes.flatMap((t) =>
+    const ofType = slot.productTypes.flatMap((t) =>
       cards.filter((c) => (c.collection || "").trim().toLowerCase() === t.toLowerCase()),
     );
+    const ranked = slot.handles
+      ? slot.handles.flatMap((h) => ofType.filter((c) => c.slug === h))
+      : ofType;
     let n = 0;
     for (const card of ranked) {
       if (n >= slot.max || picks.length >= OUTFIT_MAX) break;
@@ -509,12 +341,12 @@ export function plainGuideText(text: string): string {
 export function guideCopy(guide: WearGuide): string {
   return [
     guide.title, guide.description, guide.h1, guide.answer,
-    ...(guide.rules ?? []).map((r) => `${r.area} ${r.rule}`),
+    ...(guide.rules ?? []).map((r) => `${r.area} ${r.rule} ${r.strength}`),
     ...guide.sections.flatMap((s) => [s.heading, ...s.paragraphs.map(plainGuideText)]),
-    guide.band?.firstTee ?? "", guide.band?.shed ?? "",
+    ...(guide.band?.items ?? []).flatMap((i) => [i.heading, i.text]),
     guide.outfit.heading, guide.outfit.intro, ...guide.outfit.slots.map((s) => s.label),
-    guide.stylistCta.heading, guide.stylistCta.body,
     ...guide.faqs.flatMap((f) => [f.q, f.a]),
     ...guide.related.map((r) => r.label),
+    STYLIST_PANEL.heading, STYLIST_PANEL.body,
   ].join(" ");
 }

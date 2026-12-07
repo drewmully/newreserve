@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  MIN_SOURCED_RULES,
   OUTFIT_MAX,
   STYLIST_CTA,
+  STYLIST_PANEL,
   WEAR_GUIDES,
   WEAR_GUIDE_HUBS,
   WEAR_GUIDE_HUB_PATHS,
@@ -26,19 +28,27 @@ describe("wear guides copy rules", () => {
   for (const g of WEAR_GUIDES) {
     it(`${g.slug}: follows the Mully copy rules`, () => {
       expect(guideCopy(g)).not.toMatch(BANNED);
-      expect(g.stylistCta.body).toContain("one curated shipment each season");
       expect(g.title.length).toBeLessThanOrEqual(60);
       expect(g.description.length).toBeLessThanOrEqual(160);
       const sentences = g.answer.split(/(?<=\.)\s+/).length;
       expect(sentences).toBeGreaterThanOrEqual(2);
-      expect(sentences).toBeLessThanOrEqual(3);
-      expect(g.answer.split(/\s+/).length).toBeLessThanOrEqual(50);
+      expect(sentences).toBeLessThanOrEqual(4);
+      expect(g.answer.split(/\s+/).length).toBeLessThanOrEqual(75);
       expect(g.faqs.length).toBeGreaterThanOrEqual(3);
       expect(g.faqs.length).toBeLessThanOrEqual(5);
       for (const f of g.faqs) if (f.link) expect(f.a).toContain(f.link.text);
       expect(g.path).toBe(`${g.kind === "dress-code" ? "/guides/dress-code" : "/guides/what-to-wear"}/${g.slug}`);
       expect(g.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
+
+    if (g.kind === "dress-code") {
+      it(`${g.slug}: publishes only with at least ${MIN_SOURCED_RULES} sourced rules`, () => {
+        const sourced = (g.rules ?? []).filter((r) => sourceById(g, r.sourceId));
+        expect(sourced.length).toBeGreaterThanOrEqual(MIN_SOURCED_RULES);
+        expect(g.course?.officialUrl).toMatch(/^https:\/\//);
+        for (const s of g.sources) expect(s.checkedOn).toBe("2026-12-07");
+      });
+    }
 
     it(`${g.slug}: every rules row cites a club source with a quote and a date`, () => {
       for (const r of g.rules ?? []) {
@@ -70,9 +80,30 @@ describe("wear guides copy rules", () => {
     expect(formatCheckedOn("2026-12-07")).toBe("Dec 7, 2026");
   });
 
+  it("uses one stylist panel on every page, inside the copy rules", () => {
+    expect(STYLIST_PANEL.body).toContain("one curated shipment each season");
+    expect(`${STYLIST_PANEL.heading} ${STYLIST_PANEL.body}`).not.toMatch(BANNED);
+    for (const g of WEAR_GUIDES) expect(guideCopy(g)).toContain(STYLIST_PANEL.body);
+    for (const g of WEAR_GUIDES) expect("stylistCta" in g).toBe(false);
+  });
+
+  it("rain and wind pages say water-repellent, never stronger", () => {
+    const rain = WEAR_GUIDES.find((g) => g.slug === "golf-in-the-rain")!;
+    const wind = WEAR_GUIDES.find((g) => g.slug === "golf-in-the-wind")!;
+    expect(guideCopy(rain)).toMatch(/water-repellent/);
+    for (const g of [rain, wind]) expect(guideCopy(g)).not.toMatch(/waterproof|windproof|rainproof/i);
+    // Only products whose own copy supports the claim fill the rain slots.
+    expect(rain.outfit.slots.find((s) => s.slot === "outer")!.handles).toEqual(["rhone-voyage-down-vest"]);
+  });
+
   it("has one CTA label and the right paths", () => {
     expect(STYLIST_CTA).toEqual({ label: "Get a stylist-picked Reserve", href: "/subscription" });
-    expect(WEAR_GUIDE_PATHS).toEqual(["/guides/dress-code/pebble-beach", "/guides/what-to-wear/golf-in-50-degrees"]);
+    expect(WEAR_GUIDE_PATHS.length).toBe(16);
+    expect(new Set(WEAR_GUIDE_PATHS).size).toBe(16);
+    expect(WEAR_GUIDES.filter((g) => g.kind === "dress-code").length).toBe(10);
+    expect(WEAR_GUIDES.filter((g) => g.kind === "weather").length).toBe(6);
+    expect(WEAR_GUIDE_PATHS).toContain("/guides/dress-code/pebble-beach");
+    expect(WEAR_GUIDE_PATHS).toContain("/guides/what-to-wear/golf-in-50-degrees");
     expect(WEAR_GUIDE_HUB_PATHS).toEqual(["/guides/dress-code", "/guides/what-to-wear"]);
     for (const h of Object.values(WEAR_GUIDE_HUBS)) {
       expect(`${h.title} ${h.description} ${h.intro}`).not.toMatch(BANNED);
@@ -119,11 +150,30 @@ describe("outfit selection", () => {
     });
     expect(picks).toEqual([]);
   });
+
+  it("ranks by handle order when a slot lists handles", () => {
+    const withHandles: OutfitSlot[] = [
+      { ...slots[0], productTypes: ["Polo"], handles: ["b", "missing"] },
+      ...slots.slice(1),
+    ];
+    const picks = selectOutfit(withHandles, {
+      "shop-tops": [card("a", "Polo", true), card("b", "Polo", true)],
+      "shop-outerwear": [card("qz", "Quarter Zip", true), card("vest", "Vest", true)],
+      "shop-bottoms": [card("pants", "Pants", true)],
+    });
+    expect(picks.map((p) => p.card.slug)).toEqual(["b", "qz", "vest", "pants"]);
+    const none = selectOutfit([{ ...slots[0], handles: ["sold"] }, ...slots.slice(1)], {
+      "shop-tops": [card("sold", "Polo", false), card("a", "Polo", true)],
+      "shop-outerwear": [card("qz", "Quarter Zip", true), card("vest", "Vest", true)],
+      "shop-bottoms": [card("pants", "Pants", true)],
+    });
+    expect(none.map((p) => p.card.slug)).toEqual(["qz", "vest", "pants"]);
+  });
 });
 
 describe("wear guide structured data", () => {
-  const pb = WEAR_GUIDES[0];
-  const w50 = WEAR_GUIDES[1];
+  const pb = WEAR_GUIDES.find((g) => g.slug === "pebble-beach")!;
+  const w50 = WEAR_GUIDES.find((g) => g.slug === "golf-in-50-degrees")!;
   it("builds Article, Breadcrumb and FAQ from the config", () => {
     const art = guideArticleJsonLd(pb);
     expect(art["@type"]).toBe("Article");
@@ -145,7 +195,8 @@ describe("wear guide structured data", () => {
     expect(JSON.stringify(list)).not.toMatch(/price/i);
   });
   it("hub CollectionPage lists its guides", () => {
-    expect(hubJsonLd("dress-code").mainEntity.itemListElement.map((i) => i.url)).toEqual(["https://www.mymully.com/guides/dress-code/pebble-beach"]);
+    expect(hubJsonLd("dress-code").mainEntity.itemListElement.map((i) => i.url)).toHaveLength(10);
+    expect(hubJsonLd("weather").mainEntity.itemListElement).toHaveLength(6);
   });
 });
 
