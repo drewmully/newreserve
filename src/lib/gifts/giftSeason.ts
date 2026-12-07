@@ -83,7 +83,7 @@ export const GIFT_RESERVE_TIERS = [
     id: "signature",
     name: "Reserve Signature",
     line: "Our fullest Reserve. More pieces, top-shelf brands.",
-    badges: ["Best gift", "Free shipping"],
+    badges: ["Best gift"],
     prices: { 1: 299, 2: 550, 4: 1000 },
     skuPrefix: "RES-GIFT-",
     variantIds: {

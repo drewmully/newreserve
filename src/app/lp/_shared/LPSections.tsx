@@ -374,7 +374,7 @@ export function ProductDetails({ giftMode = false }: { giftMode?: boolean }) {
               Shipping and cadence
             </h3>
             <p className="text-sm text-charcoal/80 leading-relaxed">
-              Free shipping in the continental US. Shipments arrive quarterly
+              Shipments arrive quarterly
               on your billing date. Cancel anytime from your account after the
               first quarter. There's no annual lock-in.
             </p>

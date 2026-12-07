@@ -47,7 +47,7 @@ describe("Reserve tiers", () => {
     expect(DEFAULT_GIFT_TIER).toBe("signature");
     expect(GIFT_RESERVE_TIERS[0].line).toBe("A stylist-picked Reserve, in their sizes.");
     expect(GIFT_RESERVE_TIERS[1].line).toBe("Our fullest Reserve. More pieces, top-shelf brands.");
-    expect(GIFT_RESERVE_TIERS[1].badges).toEqual(["Best gift", "Free shipping"]);
+    expect(GIFT_RESERVE_TIERS[1].badges).toEqual(["Best gift"]);
     for (const t of GIFT_RESERVE_TIERS) expect(`${t.name} ${t.line} ${t.badges.join(" ")}`).not.toMatch(/\u2014|\bbox\b/i);
   });
   it("Classic prices, SKUs and variant ids", () => {

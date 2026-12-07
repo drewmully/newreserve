@@ -421,7 +421,7 @@ export default function GiftLPClient() {
               {loading ? "Opening checkout…" : "Send the gift · $250/qtr"}
             </button>
             <div className="mt-3 text-[11px] text-bone/55">
-              Sizing confirmed by recipient · Free shipping · Exchange free
+              Sizing confirmed by recipient · Exchange free
             </div>
           </div>
         </section>

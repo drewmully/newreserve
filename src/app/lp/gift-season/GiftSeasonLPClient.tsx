@@ -224,8 +224,11 @@ export default function GiftSeasonLPClient({
   );
   const checkoutReady = option.variantId !== "";
   const total = shown(option.price);
-  // Free at FREE_SHIPPING_THRESHOLD or more; Signature always qualifies.
-  const freeShipping = tier === "signature" || total >= FREE_SHIPPING_THRESHOLD;
+  // Shipping is charged on gift orders today (verified on Shopify orders
+  // 12/7). The free-shipping line only shows once the confirmed flag is on.
+  const freeShipping =
+    GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES &&
+    (tier === "signature" || total >= FREE_SHIPPING_THRESHOLD);
   const optionSave = seasonSavings(shown(option.price), option.seasons, singlePrice);
 
   function handleFirstFocus(e: React.FocusEvent<HTMLElement>) {
