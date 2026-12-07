@@ -168,7 +168,7 @@ export const WEAR_GUIDES: WearGuide[] = [
     ],
     outfit: {
       heading: "A Pebble Beach outfit, in stock now",
-      intro: "Every piece passes the resort's golf dress code. Cards show only what ships from stock today.",
+      intro: "Every piece passes the resort's golf dress code. Cards show only pieces in stock today.",
       slots: [
         { slot: "base", label: "Golf shirt", collection: "shop-tops", productTypes: ["Polo", "Long Sleeve Polo"], max: 1 },
         { slot: "mid", label: "Layer for the fog", collection: "shop-outerwear", productTypes: ["Quarter Zip", "Half Zip"], max: 1 },
@@ -250,7 +250,7 @@ export const WEAR_GUIDES: WearGuide[] = [
     ],
     outfit: {
       heading: "A 50 degree outfit, in stock now",
-      intro: "One piece per layer. Cards show only what ships from stock today.",
+      intro: "One piece per layer. Cards show only pieces in stock today.",
       slots: [
         { slot: "base", label: "Base: long-sleeve polo", collection: "shop-tops", productTypes: ["Long Sleeve Polo", "Polo"], max: 1 },
         { slot: "mid", label: "Mid: quarter-zip or sweater", collection: "shop-outerwear", productTypes: ["Quarter Zip", "Half Zip", "Sweater"], max: 1 },

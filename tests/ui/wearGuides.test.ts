@@ -20,7 +20,7 @@ import {
   type OutfitSlot,
 } from "../../src/lib/wearGuides";
 
-const BANNED = /[\u2014\u2013]|--|mullybox|\bbox(es)?\b|waterproof|typically|free shipping|ships? (in|by|on)|cancel|\$\s?\d/i;
+const BANNED = /[\u2014\u2013]|--|mullybox|\bbox(es)?\b|waterproof|typically|free shipping|ships? (in|by|on)|cancel|\bships\b|\$\s?\d/i;
 
 describe("wear guides copy rules", () => {
   for (const g of WEAR_GUIDES) {
