@@ -197,6 +197,17 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "When a quarter zip is the right answer",
       paragraphs: ["Every quarter-zip and half-zip we carry, with in-stock sizes first, is on one page: [golf quarter-zips for men](/shop/quarter-zips)."],
     },
+    // 2026-12: seed the wear guides.
+    {
+      kind: "append",
+      heading: "When a quarter zip is the right answer",
+      paragraphs: ["How much layer you need depends on the morning: see what to wear golfing in [50 degrees](/guides/what-to-wear/golf-in-50-degrees) and [55 degrees](/guides/what-to-wear/golf-in-55-degrees)."],
+    },
+    {
+      kind: "append",
+      heading: "When a golf hoodie is the better pick",
+      paragraphs: ["Check the club first. [Pasatiempo](/guides/dress-code/pasatiempo) permits golf brand hoodies, and our [golf dress code guides](/guides/dress-code) quote each club's own rules."],
+    },
     // 2026-12: drops unverified savings and Reserve pricing claims.
     {
       kind: "replace",
@@ -263,12 +274,36 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "Layer 2: the mid layer that actually swings",
       paragraphs: ["For the mid layer, start with [golf quarter-zips](/shop/quarter-zips). For core warmth without sleeves, add one of our [golf vests](/shop/vests)."],
     },
+    // 2026-12: seed the weather wear guides.
+    {
+      kind: "append",
+      heading: "Layer 2: the mid layer that actually swings",
+      paragraphs: ["The same system by temperature: what to wear golfing in [40 degrees](/guides/what-to-wear/golf-in-40-degrees), [50 degrees](/guides/what-to-wear/golf-in-50-degrees) and [55 degrees](/guides/what-to-wear/golf-in-55-degrees)."],
+    },
+    {
+      kind: "append",
+      heading: "Layer 3: wind and rain insurance that lives in your bag",
+      paragraphs: ["For a full round in bad weather, see what to wear golfing [in the rain](/guides/what-to-wear/golf-in-the-rain) and [in the wind](/guides/what-to-wear/golf-in-the-wind)."],
+    },
   ],
   "best-golf-belt-2026-braided-leather-stretch": [
     {
       kind: "append",
       heading: "How to choose the right belt: sizing, buckle, and materials",
       paragraphs: ["A braided stretch belt is also one of the easier [golf gifts under $100](/shop/gifts/under-100), since the weave forgives a guess on his size."],
+    },
+  ],
+  // 2026-12: seed the weather wear guides from the spring post.
+  "what-to-wear-golfing-in-spring": [
+    {
+      kind: "append",
+      heading: "Spring golf outfits by temperature",
+      paragraphs: ["Each temperature has its own guide, with in-stock pieces: what to wear golfing in [45 degrees](/guides/what-to-wear/golf-in-45-degrees), [50 degrees](/guides/what-to-wear/golf-in-50-degrees) and [55 degrees](/guides/what-to-wear/golf-in-55-degrees)."],
+    },
+    {
+      kind: "append",
+      heading: "Wind, rain and the clubhouse",
+      paragraphs: ["More on each: what to wear golfing [in the rain](/guides/what-to-wear/golf-in-the-rain) and [in the wind](/guides/what-to-wear/golf-in-the-wind), plus our [golf dress code guides](/guides/dress-code) for the clubhouse."],
     },
   ],
   // s06: internal link from the dress code post to the restored hat guide.
@@ -287,6 +322,14 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "On the Golf Course",
       paragraphs: [
         "Hats get their own guide: [Choosing the Perfect Golf Hat](/blogs/news/choosing-the-perfect-golf-hat-tips-for-comfort-and-performance).",
+      ],
+    },
+    // 2026-12: seed the wear guides (dress code hub and two resort codes).
+    {
+      kind: "append",
+      heading: "On the Golf Course",
+      paragraphs: [
+        "Resort courses post their rules. We quote them word for word, with the date we checked, in our [golf dress code guides](/guides/dress-code), including [Pebble Beach](/guides/dress-code/pebble-beach) and [Pinehurst](/guides/dress-code/pinehurst).",
       ],
     },
     // 2026-12: drops unverified savings and Reserve pricing claims.

@@ -88,6 +88,7 @@ export const SHOP_CATEGORY_PAGES: Record<"vests" | "quarter-zips", ShopCategoryP
       { label: "Golf quarter-zips", href: "/shop/quarter-zips" },
       { label: "All outerwear", href: "/shop/collection/shop-outerwear" },
       { label: "The 12-piece golf capsule wardrobe", href: "/blog/golf-capsule-wardrobe-12-essential-pieces" },
+      { label: "What to wear golfing in 50 degrees", href: "/guides/what-to-wear/golf-in-50-degrees" },
     ],
   },
   "quarter-zips": {
@@ -127,6 +128,7 @@ export const SHOP_CATEGORY_PAGES: Record<"vests" | "quarter-zips", ShopCategoryP
       { label: "Golf vests", href: "/shop/vests" },
       { label: "Quarter zip vs hoodie", href: "/blog/golf-quarter-zip-vs-hoodie" },
       { label: "All outerwear", href: "/shop/collection/shop-outerwear" },
+      { label: "What to wear golfing in 55 degrees", href: "/guides/what-to-wear/golf-in-55-degrees" },
     ],
   },
 };

@@ -350,6 +350,15 @@ export function GiftOutfits({ outfits, placement }: { outfits: GiftOutfitData[];
   );
 }
 
+/** Hub only: sits below the Christmas cutoff email capture (CRO). */
+export function GiftTripGuideLink({ placement }: { placement: string }) {
+  return (
+    <p className="gg-dek gg-outfits__guide">
+      Golf trip on the calendar? Our <Link href="/guides/dress-code/pebble-beach" className="gg-ulink" data-gg-placement={placement}>Pebble Beach dress code</Link> guide quotes the resort&rsquo;s own rules.
+    </p>
+  );
+}
+
 /**
  * Under $100 only: gives "golf stocking stuffers" a home (the short
  * /shop/stocking-stuffers URL 308s here). Plain copy: no prices, no stock.
