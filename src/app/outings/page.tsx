@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/outings/ContactForm";
 import { StickyBar } from "@/components/outings/StickyBar";
 
 /* ── Real imagery only (CMO directive, 12/4/2026) ──
-   Course photo: Mully_Loch-31_2.jpg (2022 Mully Loch shoot, Shopify Files) and its crops.
+   Course photo: Mully_Loch-19.jpg (2022 Mully Loch shoot, Shopify Files) and its crops.
    Product flats: public/real/ (Carl's approved set, see public/real/SOURCES.md).
    Packaging and founder slots have no real photo yet, so they render as
    type-only cards below instead of an image. */
@@ -21,7 +21,7 @@ const IMG = {
     { src: "/real/tile-gear-square.webp", alt: "Navy zip golf accessory pouch" },
   ],
   lifestyle1: "/real/gift-season-card.webp",
-  lifestyle2: "/shop-redesign/lifestyle/loch-swing-1600.jpg",
+  lifestyle2: "/shop-redesign/lifestyle/loch-green-1600.jpg",
 };
 
 export default function OutingsPage() {
@@ -85,7 +85,7 @@ export default function OutingsPage() {
               <div className="img-container aspect-[4/5] lg:aspect-[3/4] rounded-sm">
                 <Image
                   src={IMG.hero}
-                  alt="Two golfers on a tree-lined course in summer, one mid swing"
+                  alt="A golfer chipping onto a green beside a pond, flag in the foreground"
                   width={600}
                   height={800}
                   priority

@@ -216,7 +216,7 @@ export function ShopSignupPopup({ onTrigger }: { onTrigger?: () => void } = {}) 
         </form>}
       </div>
       <figure className="shop-signup__visual">
-        <img src="/shop-redesign/lifestyle/loch-swing-1600.jpg" alt="Golfers on a tree-lined course on a summer afternoon" loading="lazy" />
+        <img src="/shop-redesign/lifestyle/loch-green-1600.jpg" alt="Golfers on a tree-lined course on a summer afternoon" loading="lazy" />
         <figcaption>On the course.<br />Beyond the round.<span>The Mully edit</span></figcaption>
       </figure>
     </div>
