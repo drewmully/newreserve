@@ -223,7 +223,7 @@ export function RevealBrick({
             type="button"
             onClick={() => setLightboxTier(selectedTier)}
             aria-label={`View a larger preview of the ${TIER_META[selectedTier].label} shipment`}
-            className="group relative mt-3 block aspect-[10/7] w-full max-w-[34rem] overflow-hidden rounded-lg border border-forest/15 bg-white"
+            className="group relative mt-3 block aspect-[4/3] w-full max-w-[34rem] overflow-hidden rounded-lg border border-forest/15 bg-white"
           >
             <Image
               key={editImage.full}
@@ -231,7 +231,7 @@ export function RevealBrick({
               alt={editImage.alt}
               fill
               sizes="(min-width: 1024px) 34rem, 0px"
-              className="object-contain transition duration-500 group-hover:scale-[1.02]"
+              className="object-cover object-top transition duration-500 group-hover:scale-[1.02]"
             />
           </button>
           <p className="mt-3 text-xs uppercase tracking-[0.22em] text-charcoal/60">
