@@ -11,7 +11,7 @@ import { StickyBar } from "@/components/outings/StickyBar";
    Packaging and founder slots have no real photo yet, so they render as
    type-only cards below instead of an image. */
 const IMG = {
-  hero: "/shop-redesign/lifestyle/loch-swing-mobile.webp",
+  hero: "/shop-redesign/lifestyle/loch-green-mobile.webp",
   boxContents:
     "/real/season-winter.webp",
   grid: [

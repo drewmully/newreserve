@@ -46,8 +46,8 @@ import { QuizModal } from "../_shared/QuizModal";
  * the light sweep in the upper-left, and a right-biased focal point so
  * mobile crops keep the products in frame.
  */
-const HERO_IMAGE = "/shop-redesign/lifestyle/loch-swing-desktop.webp";
-const HERO_IMAGE_MOBILE = "/shop-redesign/lifestyle/loch-swing-mobile.webp";
+const HERO_IMAGE = "/shop-redesign/lifestyle/loch-green-desktop.webp";
+const HERO_IMAGE_MOBILE = "/shop-redesign/lifestyle/loch-green-mobile.webp";
 
 const TIER_IMAGE_DISCOVERY = "/real/season-summer.webp";
 const TIER_IMAGE_SIGNATURE = "/real/season-fall.webp";
