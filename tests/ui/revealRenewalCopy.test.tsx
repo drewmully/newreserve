@@ -36,9 +36,9 @@ describe("reveal tier picker renewal line", () => {
       <RevealBrick {...baseProps} liveTierValues={{ discovery: 50, signature: 125, reserve: 260 }} />,
     );
     expect(
-      screen.getByText(/All three renew at \$260 \/ quarter after the first\. Cancel anytime after your first quarter\./),
+      screen.getByText(/All three renew at \$260 \/ quarter after the first\./),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Cancel anytime\.$/)).toBeNull();
+    expect(screen.queryByText(/Cancel anytime/)).toBeNull();
   });
 
   it("falls back to $250 when the live price is unavailable", () => {

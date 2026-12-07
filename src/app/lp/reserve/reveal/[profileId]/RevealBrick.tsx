@@ -172,8 +172,7 @@ export function RevealBrick({
             Pick your first quarter.
           </h1>
           <p className="mt-2 text-sm text-charcoal/70 sm:text-base">
-            All three renew at {renewalPrice} / quarter after the first. Cancel
-            anytime after your first quarter.
+            All three renew at {renewalPrice} / quarter after the first.
           </p>
         </div>
 
@@ -202,7 +201,7 @@ export function RevealBrick({
             liveTierValues={liveTierValues}
           />
           <p className="mt-2 text-center text-xs text-charcoal/60">
-            Cancel anytime after the first quarter.
+            Free size exchanges · Four times a year
           </p>
         </div>
 
