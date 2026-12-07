@@ -12,7 +12,7 @@
  */
 
 import type { GiftShipMode } from "@/lib/gifts/giftSeason";
-import { GIFT_SEASON_SHIP_WINDOW } from "@/lib/gifts/giftSeasonConfig";
+import { GIFT_SEASON_SHIP_WINDOW, GIFT_SEASON_SHIP_WINDOW_CONFIRMED } from "@/lib/gifts/giftSeasonConfig";
 
 const SIGN_OFF = "Drew, Founder, Mully";
 
@@ -72,14 +72,16 @@ export function buildGifterConfirmationText(a: GifterConfirmationArgs): string {
   const name = a.purchaserFirstName?.trim() || "there";
   const recipient = a.recipientFirstName?.trim() || "They";
   const multi = a.seasonsTotal > 1;
+  // Ship window only when ops has confirmed it (same flag as the site, CMO 12/7).
+  const shipIn = GIFT_SEASON_SHIP_WINDOW_CONFIRMED ? ` in ${GIFT_SEASON_SHIP_WINDOW}` : "";
   const shipTo =
     a.shipMode === "to_purchaser"
       ? a.shipToLine
-        ? `Season 1 ships to you in ${GIFT_SEASON_SHIP_WINDOW}, so you can give it to them:`
-        : `Season 1 ships to you in ${GIFT_SEASON_SHIP_WINDOW}, so you can give it to them.`
+        ? `Season 1 ships to you${shipIn}, so you can give it to them:`
+        : `Season 1 ships to you${shipIn}, so you can give it to them.`
       : a.shipToLine
-        ? `Season 1 ships in ${GIFT_SEASON_SHIP_WINDOW} to:`
-        : `Season 1 ships in ${GIFT_SEASON_SHIP_WINDOW} to the address you entered at checkout.`;
+        ? `Season 1 ships${shipIn} to:`
+        : `Season 1 ships${shipIn} to the address you entered at checkout.`;
   const out = [
     `Hi ${name},`,
     "",
@@ -89,6 +91,7 @@ export function buildGifterConfirmationText(a: GifterConfirmationArgs): string {
     "",
     shipTo,
     ...(a.shipToLine ? [a.shipToLine] : []),
+    ...(GIFT_SEASON_SHIP_WINDOW_CONFIRMED ? [] : ["", "We'll email you when Season 1 ships."]),
   ];
   if (multi) {
     out.push("", "Then one Reserve every 3 months:", ...seasonScheduleLines(a.seasonsTotal, a.purchasedAt));
