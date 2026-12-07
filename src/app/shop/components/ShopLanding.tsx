@@ -22,6 +22,7 @@ import { HomeBfHero } from "./HomeBfHero";
 import { HomeCmHero } from "./HomeCmHero";
 import { HomeGiftHero } from "./HomeGiftHero";
 import { HOLIDAY_GIFT_HERO_PICKS } from "@/lib/homeHero";
+import { isPastGiftOrderBy } from "@/lib/giftGuideDates";
 import "./shop-redesign.css";
 import "./shop-redesign-native.css";
 import "./shop-outfit.css";
@@ -83,9 +84,14 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
   const quickTrigger = useRef<HTMLElement | null>(null);
   const edit = useMemo(() => selectShopEdit(editProducts, SHOP_EDIT_LIMIT), [editProducts]);
   // Giftable gear for the holiday window; anything sold out drops out.
-  const gear = ["technically-golf-tiger-stripe-needlepoint-belt", "sloat-organic-cotton-six-panel-hat", "jolly-golf-purist-organizer", "leon-weekender-duffel", "winston-golf-tour-towel"]
+  // Until the Christmas order-by passes, restocking pieces stay out of this
+  // gift rail so gift shoppers never read a ship date here (PDP and grids keep the ETA).
+  const giftWindow = !isPastGiftOrderBy();
+  // In the gift window, in-stock gift hero picks fill the row so it never shows half empty.
+  const gearSlugs = ["technically-golf-tiger-stripe-needlepoint-belt", "sloat-organic-cotton-six-panel-hat", "jolly-golf-purist-organizer", "leon-weekender-duffel", "winston-golf-tour-towel"];
+  const gear = [...new Set([...gearSlugs, ...(giftWindow ? HOLIDAY_GIFT_HERO_PICKS : [])])]
     .map(slug => products.find(p => p.slug === slug))
-    .filter((p): p is ShopifyProduct => !!p && p.variants.some(v => v.availableForSale))
+    .filter((p): p is ShopifyProduct => !!p && p.variants.some(v => v.availableForSale) && !(giftWindow && isRestockOnly(p.variants)))
     .slice(0, 4);
   const editTitle = `The ${presentation.editName.charAt(0).toUpperCase() + presentation.editName.slice(1)} Edit`;
   useEffect(() => {
@@ -176,8 +182,8 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
         {gear.length > 0 && <section className="sec shop-gear" id="seasonal-story">
           <div className="wrap">
             <div className="sechead">
-              <h2 className="h2">Gear worth bringing</h2>
-              <a className="ulink" href="/shop/collection/shop-gear">Shop gear</a>
+              <h2 className="h2">{giftWindow ? "Gifts in stock now" : "Gear worth bringing"}</h2>
+              {giftWindow ? <a className="ulink" href="/shop/gifts">The gift guide</a> : <a className="ulink" href="/shop/collection/shop-gear">Shop gear</a>}
             </div>
             <div className="grid shop-edit-grid">
               {gear.map(p => <ProductCard key={p.slug} product={p} onQuick={openQuick} />)}
