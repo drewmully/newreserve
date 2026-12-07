@@ -11,8 +11,7 @@
  *    Rhone quarter zip, Greyson hat, Will Leather belt), cut out and arranged
  *    on a bone ground with one shared shadow. Nothing is generated.
  * B: the real Mully course photograph already used on /shop
- *    (public/shop/hero-fall-2026.jpg, documented as a real photo in
- *    public/shop-redesign/asset-manifest.md). No generated imagery.
+ *    (Mully_Loch-31_2.jpg, 2022 Mully Loch shoot, Shopify Files). No generated imagery.
  *
  * Copy rules: no em dashes, "Reserve" never "box".
  */
@@ -67,8 +66,8 @@ export function HeroMedia({ variant, priority = false }: { variant: GiftHeroVari
       <div className="absolute inset-0 bg-[#5c6658]" data-testid="gift-hero-media-b">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/shop/hero-fall-2026.jpg"
-          alt="Early morning on a tree-lined fairway"
+          src="/shop-redesign/lifestyle/loch-swing-1600.jpg"
+          alt="Two golfers on a tree-lined course in summer, one mid swing"
           className="h-full w-full object-cover object-[50%_60%]"
           fetchPriority={priority ? "high" : "auto"}
           loading={priority ? "eager" : "lazy"}

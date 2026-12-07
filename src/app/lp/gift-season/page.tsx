@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     title: "Golf Gift Subscription: Gift a Season of Mully Reserve",
     description:
       "Hand-picked golf apparel and accessories each season. Paid once, never renews.",
-    images: ["/shop/hero-fall-2026.jpg"],
+    images: ["/shop-redesign/lifestyle/loch-swing-1600.jpg"],
   },
 };
 

@@ -46,8 +46,8 @@ import { QuizModal } from "../_shared/QuizModal";
  * the light sweep in the upper-left, and a right-biased focal point so
  * mobile crops keep the products in frame.
  */
-const HERO_IMAGE = "/shop-redesign/lifestyle/course-dawn-desktop.webp";
-const HERO_IMAGE_MOBILE = "/shop-redesign/lifestyle/course-dawn-mobile.webp";
+const HERO_IMAGE = "/shop-redesign/lifestyle/loch-green-desktop.webp";
+const HERO_IMAGE_MOBILE = "/shop-redesign/lifestyle/loch-green-mobile.webp";
 
 const TIER_IMAGE_DISCOVERY = "/real/season-summer.webp";
 const TIER_IMAGE_SIGNATURE = "/real/season-fall.webp";
@@ -300,7 +300,7 @@ export default function DiscoverLPClient() {
               desktop (products right, text zone left). */}
           <Image
             src={HERO_IMAGE_MOBILE}
-            alt="A tree-lined golf course fairway and bunkers at dawn"
+            alt="Two golfers on a tree-lined course in summer, one mid swing"
             fill
             priority
             sizes="100vw"
