@@ -202,7 +202,7 @@ export function RevealBrick({
             liveTierValues={liveTierValues}
           />
           <p className="mt-2 text-center text-xs text-charcoal/60">
-            Cancel anytime after the first quarter. Free shipping.
+            Cancel anytime after the first quarter.
           </p>
         </div>
 

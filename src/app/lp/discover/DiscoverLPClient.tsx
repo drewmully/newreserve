@@ -179,7 +179,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "How does shipping work?",
-    a: "Free shipping on every quarterly shipment inside the US.",
+    a: "Shipping is calculated at checkout for each quarterly shipment.",
   },
 ];
 
