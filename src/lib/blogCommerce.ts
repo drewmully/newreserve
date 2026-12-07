@@ -467,7 +467,7 @@ export const RESERVE_ANSWER_CTA = { cta: "See how Reserve works", href: "/subscr
 
 export const RESERVE_STICKY_COPY = {
   eyebrow: "Mully Reserve",
-  body: "Stylist-picked each quarter. Fit confirmed first.",
+  body: "Stylist-picked, fit to you, each quarter.",
   cta: "Take the style quiz",
   href: "/subscription",
 };
