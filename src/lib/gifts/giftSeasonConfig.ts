@@ -74,6 +74,13 @@ export const GIFT_SEASON_SHIP_WINDOW: string =
 export const GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES: boolean =
   clean(process.env.NEXT_PUBLIC_GIFT_SEASON_FREE_SHIP_EXCHANGES) === "true";
 
+/**
+ * The ship-window claim only shows once ops confirms it
+ * (NEXT_PUBLIC_GIFT_SEASON_SHIP_WINDOW_CONFIRMED=true). Off by default (CMO, 12/7).
+ */
+export const GIFT_SEASON_SHIP_WINDOW_CONFIRMED: boolean =
+  clean(process.env.NEXT_PUBLIC_GIFT_SEASON_SHIP_WINDOW_CONFIRMED) === "true";
+
 /** "Ships in 1-2 business days." from the env ship window. */
 export function giftSeasonShipsLine(window: string = GIFT_SEASON_SHIP_WINDOW): string {
   return `Ships in ${window}.`;
@@ -91,9 +98,10 @@ export function giftSeasonTimingLine(
   const raw = opts.raw ?? GIFT_SEASON_ORDER_BY_RAW;
   const window = opts.window ?? GIFT_SEASON_SHIP_WINDOW;
   const now = opts.now ?? Date.now();
-  const ships = giftSeasonShipsLine(window);
+  const showShips = opts.window !== undefined || GIFT_SEASON_SHIP_WINDOW_CONFIRMED;
+  const ships = showShips ? giftSeasonShipsLine(window) : "";
   if (isPastGiftSeasonCutoff(now, raw)) return ships;
-  return `Order by ${formatGiftSeasonCutoff(raw)} for it to arrive by Christmas. ${ships}`;
+  return `Order by ${formatGiftSeasonCutoff(raw)} for it to arrive by Christmas. ${ships}`.trim();
 }
 
 /** Which launch values are still placeholders (for admin/report use). */

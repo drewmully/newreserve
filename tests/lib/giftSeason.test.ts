@@ -297,6 +297,13 @@ describe("launch config", () => {
       "Ships in 1-2 business days."
     );
   });
+  it("ship window stays hidden until confirmed (no explicit window)", () => {
+    const at = Date.UTC(2026, 11, 10, 17, 0);
+    expect(giftSeasonTimingLine({ now: at, raw: "2026-12-15" })).toBe(
+      "Order by December 15 for it to arrive by Christmas."
+    );
+    expect(giftSeasonTimingLine({ now: Date.UTC(2026, 11, 20), raw: "2026-12-15" })).toBe("");
+  });
   it("cutoff parsing", () => {
     expect(formatGiftSeasonCutoff("2026-12-15")).toBe("December 15");
     expect(parseGiftSeasonCutoff("2026-02-30")).toBeNull();

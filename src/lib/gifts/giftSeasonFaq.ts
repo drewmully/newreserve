@@ -26,7 +26,7 @@ export function giftFaq(timingLine: string): GiftFaqItem[] {
     },
     {
       q: "When does it ship?",
-      a: `${timingLine} The next seasons ship every 3 months after that.`,
+      a: `${timingLine || "Season 1 ships once your order is placed."} The next seasons ship every 3 months after that.`,
       timing: true,
     },
     {

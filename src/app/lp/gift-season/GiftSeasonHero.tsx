@@ -17,7 +17,7 @@
  * Copy rules: no em dashes, "Reserve" never "box".
  */
 
-import { GIFT_SEASON_SHIP_WINDOW } from "@/lib/gifts/giftSeasonConfig";
+import { GIFT_SEASON_SHIP_WINDOW, GIFT_SEASON_SHIP_WINDOW_CONFIRMED } from "@/lib/gifts/giftSeasonConfig";
 
 export type GiftHeroVariant = "a" | "b";
 
@@ -26,7 +26,7 @@ export const HERO_HEADLINE = "The gift that shows up every season.";
 export const HERO_LINE = "A prepaid golf apparel gift for 1, 2 or 4 seasons. Stylist-picked, in their sizes.";
 export const HERO_TRUST = [
   "Paid once. Never renews.",
-  `Ships in ${GIFT_SEASON_SHIP_WINDOW}`,
+  ...(GIFT_SEASON_SHIP_WINDOW_CONFIRMED ? [`Ships in ${GIFT_SEASON_SHIP_WINDOW}`] : []),
   "Secure Shopify checkout.",
 ];
 
