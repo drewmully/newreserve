@@ -180,15 +180,15 @@ export interface ShopSeasonPresentation {
 }
 
 /**
- * Real Mully course photograph (public/shop/hero-fall-2026.jpg), cropped only.
- * Real imagery only (CMO rule, Dec 4, 2026): the AI-styled fall and winter
- * scenes below are retired from every phase. No garment in frame, so no
- * "Shop the look" hotspot.
+ * Real Mully photo shoot (Mully_Loch-31_2.jpg, 2022 Loch shoot, Shopify Files),
+ * cropped only. Real imagery only (CMO rule, Dec 4, 2026). The earlier course
+ * photo (public/shop/hero-fall-2026.jpg) has no documented source, so it is
+ * retired from the storefront hero (CMO, Dec 7, 2026).
  */
 const COURSE_HERO: SeasonalHero = {
-  desktop: "/shop-redesign/lifestyle/course-dawn-desktop.webp",
-  mobile: "/shop-redesign/lifestyle/course-dawn-mobile.webp",
-  alt: "A tree-lined golf course fairway and bunkers at dawn",
+  desktop: "/shop-redesign/lifestyle/loch-swing-desktop.webp",
+  mobile: "/shop-redesign/lifestyle/loch-swing-mobile.webp",
+  alt: "Two golfers on a tree-lined course in summer, one mid swing beside a pond",
   hotspot: null,
 };
 
