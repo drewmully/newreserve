@@ -350,6 +350,19 @@ export function GiftOutfits({ outfits, placement }: { outfits: GiftOutfitData[];
   );
 }
 
+/**
+ * Under $100 only: gives "golf stocking stuffers" a home (the short
+ * /shop/stocking-stuffers URL 308s here). Plain copy: no prices, no stock.
+ */
+export function GiftStockingStuffers() {
+  return (
+    <section className="gg-term" id="stocking-stuffers" aria-labelledby="gg-stocking-stuffers">
+      <h2 id="gg-stocking-stuffers" className="gg-h2">Golf stocking stuffers</h2>
+      <p>Start with the smaller pieces in this edit: gear he will use every round, with no size to guess.</p>
+    </section>
+  );
+}
+
 export function GiftFaqs({ headingId = "gg-faq" }: { headingId?: string }) {
   return (
     <section className="gg-faq" aria-labelledby={headingId}>
