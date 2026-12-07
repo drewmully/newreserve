@@ -15,7 +15,7 @@ Here's what's unlocked for you starting now:
 
 * 15% off everything in the Pro Shop (auto-applied when you're signed in) — browse it here: https://mymully.com/dashboard?tab=shop
 
-* Free 2-day shipping on every order, no minimums
+* Free US shipping on every order, no minimums
 
 * Access to our Drops, limited-edition collabs with premium brands (first one goes live May 15th)
 

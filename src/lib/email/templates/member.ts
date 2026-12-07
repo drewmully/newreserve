@@ -16,7 +16,7 @@ You just joined the top tier at Mully. Thank you. Seriously.
 
 Here's everything that's now yours:
 
-* Everything in Access (15% off, free 2-day shipping, Drops, Club network, Benefits)
+* Everything in Access (15% off, free US shipping, Drops, Club network, Benefits)
 
 * Quarterly Curated Box, premium gear handpicked for your profile, shipped to your door
 
