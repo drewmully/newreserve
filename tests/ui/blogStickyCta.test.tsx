@@ -97,3 +97,22 @@ describe("s20 comparison post CTAs", () => {
   });
 });
 
+
+describe("s20 comparison post image on listings", () => {
+  it("uses the real season-grid photo for this slug wherever a row is listed", async () => {
+    const { postImage } = await import("@/lib/blogAddenda");
+    const row = { image: "https://xnfjdbpjuaezxjgargto.supabase.co/storage/v1/object/public/blog-images/blog-subscription-boxes.png", alt: "Five boxes" };
+    expect(postImage(SLUG, row.image, row.alt)).toEqual({
+      image: "/real/season-grid-3x2.webp",
+      imageAlt: "Three golf polos and a quarter-zip from Quiet Golf, Olydoe and more",
+    });
+    expect(BLOG_POST_OVERRIDES[SLUG]?.imageAlt).not.toMatch(/\bbox(es)?\b/i);
+  });
+
+  it("leaves other posts on their row image", async () => {
+    const { postImage } = await import("@/lib/blogAddenda");
+    for (const slug of ["greyson-vs-peter-millar-golf-comparison", "best-golf-polos-2026-quiet-golf-rhone", "some-other-post"]) {
+      expect(postImage(slug, "https://example.com/row.png", "Row alt")).toEqual({ image: "https://example.com/row.png", imageAlt: "Row alt" });
+    }
+  });
+});

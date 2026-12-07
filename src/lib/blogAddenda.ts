@@ -532,3 +532,14 @@ export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection
   }
   return out;
 }
+
+/**
+ * Hero image for any surface built from a blog_posts row (post page, /blog
+ * index and featured card, related cards, /shop journal strip, archive
+ * related posts). A coded `image` override wins over the row so listings
+ * match the post; posts without one keep their row image (s20).
+ */
+export function postImage(slug: string, image: string, imageAlt: string): { image: string; imageAlt: string } {
+  const o = BLOG_POST_OVERRIDES[slug];
+  return o?.image ? { image: o.image, imageAlt: o.imageAlt ?? imageAlt } : { image, imageAlt };
+}

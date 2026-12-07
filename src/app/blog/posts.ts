@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { LETTER_ISSUE_SLUGS } from "@/lib/letterIssues";
+import { postImage } from "@/lib/blogAddenda";
 
 export type BlogCategory =
   | "Gear"
@@ -84,8 +85,8 @@ function mapRowToPost(row: Record<string, unknown>): BlogPost {
     category: (LETTER_ISSUE_SLUGS.includes(row.slug as string) ? "The Mully Letter" : row.category) as BlogCategory,
     date: LETTER_ISSUE_SLUGS.includes(row.slug as string) ? letterDate(row) : (row.date as string),
     readTime: row.read_time as string,
-    image: row.image as string,
-    imageAlt: row.image_alt as string,
+    // Coded image overrides (blogAddenda) apply to listings too, not just the post page.
+    ...postImage(row.slug as string, row.image as string, row.image_alt as string),
     featured: row.featured as boolean | undefined,
     intro: row.intro as string,
     highlights: row.highlights as string[],
