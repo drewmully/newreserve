@@ -24,7 +24,7 @@ import { GIFT_SEASON_ORDER_BY_RAW, giftSeasonCutoffEndsAt, isPastGiftSeasonCutof
 /** Event `variant` value now that the blocks are the default. */
 export const BLOG_COMMERCE_VARIANT = "live";
 export type BlogCommerceTemplate = "blog" | "archive";
-export type BlogCommerceBlock = "product_row_top" | "product_row_bottom" | "end_block" | "reserve_mid" | "letter_signup";
+export type BlogCommerceBlock = "product_row_top" | "product_row_bottom" | "end_block" | "reserve_mid" | "reserve_answer" | "reserve_sticky" | "letter_signup";
 
 /**
  * The money page a post's one primary next step points to (Drew, 2026-12:
@@ -53,6 +53,12 @@ export interface BlogCommerceEntry {
   locked?: boolean;
   /** Mully Reserve block after the 2nd section (blog template only). */
   reserveMid?: boolean;
+  /**
+   * Reserve CTA in the post's answer box (needs an `answer` override in
+   * blogAddenda) and a dismissible sticky Reserve bar on phones that shows
+   * once the reader has scrolled past it (s20, blog template only).
+   */
+  reserveAnswer?: boolean;
 }
 
 /** Journal posts (Supabase blog_posts), keyed by slug. */
@@ -69,7 +75,8 @@ export const BLOG_COMMERCE: Record<string, BlogCommerceEntry> = {
   },
   // Subscription comparison: the sell is Reserve itself, so no product rows.
   // Locked: the CRO is changing this post's CTAs in the Reserve quiz funnel PR.
-  "best-golf-subscription-boxes-2026-compared": { products: [], intent: "reserve", reserveMid: true, locked: true },
+  // s20 (2026-12): answer box CTA, mid-post card and sticky mobile bar, all to /subscription.
+  "best-golf-subscription-boxes-2026-compared": { products: [], intent: "reserve", reserveMid: true, reserveAnswer: true, locked: true },
   // Product handles come from the inline links in blogAddenda (s09).
   // Brand comparison: Reserve picks across brands for you.
   "greyson-vs-peter-millar-golf-comparison": {
@@ -447,6 +454,20 @@ export const RESERVE_MID_COPY: CtaCopy = {
   eyebrow: "Mully Reserve",
   heading: "Picked by a stylist. Fit to you.",
   body: "Reserve starts with a short style quiz on fit and the brands you already wear. Your fit is confirmed before anything ships.",
-  cta: "See plans and pricing",
+  cta: "Take the style quiz",
+  href: "/subscription",
+};
+
+/**
+ * s20 placements, each tracked with its own `placement` on blog_cta_viewed
+ * and blog_cta_clicked: answer_box, mid_post (the Reserve card above) and
+ * sticky_mobile.
+ */
+export const RESERVE_ANSWER_CTA = { cta: "See how Reserve works", href: "/subscription" };
+
+export const RESERVE_STICKY_COPY = {
+  eyebrow: "Mully Reserve",
+  body: "Stylist-picked each quarter. Fit confirmed first.",
+  cta: "Take the style quiz",
   href: "/subscription",
 };

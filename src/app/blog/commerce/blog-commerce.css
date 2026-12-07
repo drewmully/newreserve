@@ -75,3 +75,37 @@
 .bc-letter-end__secondary {margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(41, 39, 32, .14)}
 .bc-letter-end__secondary p, .shop-article-copy .bc-letter-end__secondary p {margin: 0; font-size: 14px; line-height: 1.6; color: #4d4b46}
 .bc-letter-end__secondary a.shop-text-link {white-space: nowrap}
+
+/* s20: quotable answer box after the intro */
+.bc-answer {background: #efe9de; border-left: 3px solid #4a3528; padding: 26px 28px 28px; margin: 32px 0}
+.bc-answer__title,
+.shop-article-copy .bc-answer__title {font-family: var(--font-serif); font-size: 24px; line-height: 1.2; font-weight: 500; color: #292720; margin: 0 0 12px}
+.bc-answer__body,
+.shop-article-copy .bc-answer__body {font-size: 16px; line-height: 1.65; color: #34322c; margin: 0 0 20px}
+.shop-article-copy .bc-answer a.bc-panel__cta {color: #fff; text-decoration: none}
+@media (max-width: 600px) {
+  .bc-answer {padding: 22px 20px 24px}
+  .bc-answer__title, .shop-article-copy .bc-answer__title {font-size: 22px}
+  .bc-answer .bc-panel__cta {width: 100%; justify-content: center}
+}
+
+/* s20: sticky Reserve bar, phones only. Fixed, so it never shifts layout.
+   Floats above the bottom row used by the Take a Shot launcher (bottom
+   left, 52px tall incl. offset) and the support chat bubble (bottom right,
+   about 64px), and sits under the header (z 40), cart and dialogs. */
+.bc-sticky {display: none}
+@media (max-width: 767.98px) {
+  .bc-sticky {display: flex; align-items: center; gap: 10px; position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 39;
+    background: #1d1d1b; color: #fff; padding: 10px 6px 10px 16px; box-shadow: 0 10px 30px rgba(20, 14, 8, .22);
+    opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s}
+  .bc-sticky[data-visible="true"] {opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .2s ease, transform .2s ease}
+  .bc-sticky__text {flex: 1 1 auto; min-width: 0; margin: 0; font-size: 12px; line-height: 1.35; color: rgba(255, 255, 255, .78)}
+  .bc-sticky__text strong {display: block; font-size: 13px; font-weight: 600; color: #fff; letter-spacing: .01em}
+  .bc-sticky__cta {flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; background: #efe9de; color: #1d1d1b; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap}
+  .bc-sticky__cta:focus-visible, .bc-sticky__x:focus-visible {outline: 2px solid #efe9de; outline-offset: 2px}
+  .bc-sticky__x {flex: 0 0 auto; width: 36px; height: 40px; border: 0; background: none; color: rgba(255, 255, 255, .8); font-size: 20px; line-height: 1; cursor: pointer}
+}
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  .bc-sticky, .bc-sticky[data-visible="true"] {transition: none; transform: none}
+}

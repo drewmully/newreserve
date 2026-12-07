@@ -8,6 +8,7 @@ import Link from "next/link";
 import { getProductByHandle, type ShopifyProduct } from "@/lib/shopify";
 import { ShopProductCard } from "../../shop/components/ShopProductCard";
 import {
+  RESERVE_ANSWER_CTA,
   RESERVE_MID_COPY,
   ROW_COPY,
   type BlogCommerceBlock,
@@ -77,9 +78,28 @@ function CtaPanel({ copy, tone }: { copy: CtaCopy; tone: "mid" | "end" }) {
   );
 }
 
+/**
+ * Quotable answer box after the intro (s20): a labelled section with plain
+ * sentences and one Reserve button. `id` is the anchor the sticky mobile bar
+ * waits to scroll past.
+ */
+export const ANSWER_BOX_ID = "short-answer";
+
+export function ReserveAnswerBox({ heading, paragraphs }: { heading: string; paragraphs: string[] }) {
+  return (
+    <BlogCommerceSlot block="reserve_answer" placement="answer_box" targetPath={RESERVE_ANSWER_CTA.href}>
+      <section id={ANSWER_BOX_ID} className="bc-answer" aria-labelledby={`${ANSWER_BOX_ID}-title`}>
+        <h2 id={`${ANSWER_BOX_ID}-title`} className="bc-answer__title">{heading}</h2>
+        {paragraphs.map(p => <p key={p} className="bc-answer__body">{p}</p>)}
+        <Link className="bc-panel__cta" href={RESERVE_ANSWER_CTA.href}>{RESERVE_ANSWER_CTA.cta} →</Link>
+      </section>
+    </BlogCommerceSlot>
+  );
+}
+
 export function ReserveMid() {
   return (
-    <BlogCommerceSlot block="reserve_mid" placement="mid" targetPath={RESERVE_MID_COPY.href}>
+    <BlogCommerceSlot block="reserve_mid" placement="mid_post" targetPath={RESERVE_MID_COPY.href}>
       <CtaPanel copy={RESERVE_MID_COPY} tone="mid" />
     </BlogCommerceSlot>
   );

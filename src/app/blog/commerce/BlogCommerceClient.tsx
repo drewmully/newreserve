@@ -56,6 +56,23 @@ function shopHandle(path: string): string | undefined {
   return m && !SHOP_PAGES.has(m[1]) ? m[1] : undefined;
 }
 
+/**
+ * Same event shape as BlogCommerceSlot, for blocks that cannot use the
+ * slot's IntersectionObserver (the fixed sticky mobile bar reports its own
+ * "viewed" when it first slides in).
+ */
+export function useBlogCtaTracking(block: BlogCommerceBlock, placement: string, targetPath: string) {
+  const ctx = useContext(Ctx);
+  const base = {
+    slug: ctx?.slug ?? "", variant: BLOG_COMMERCE_VARIANT, template: ctx?.template ?? "blog", block,
+    target_path: targetPath, gift_lead: ctx?.giftLead ?? false, placement,
+  };
+  return {
+    viewed: () => capture("blog_cta_viewed", base),
+    clicked: () => capture("blog_cta_clicked", base),
+  };
+}
+
 /** Wraps one commerce block and tracks its views and clicks. */
 export function BlogCommerceSlot({
   block,

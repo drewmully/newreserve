@@ -51,6 +51,12 @@ export interface BlogPostOverride {
   comparison?: BlogComparison;
   /** Rendered after the last section, before the closing. */
   faq?: { heading: string; items: BlogFaqItem[] };
+  /**
+   * Short, quotable direct answer rendered right after the intro, before the
+   * highlights and comparison table. Plain sentences (no links) so answer
+   * engines can lift it whole.
+   */
+  answer?: { heading: string; paragraphs: string[] };
 }
 
 export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
@@ -364,6 +370,15 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     ],
     closing: "The subscription box you choose should reflect what you actually value: community, brand quality, variety, or price. If stylist-picked, multi-brand curation matters to you, Mully Reserve is the answer. Take the style quiz at mymully.com/subscription.",
     dateModified: "2026-12-04",
+    // s20 (2026-12): quotable answer box. Mully facts only (quarterly,
+    // stylist-picked, 20+ brands, fit confirmed first, free size exchanges);
+    // no prices, no cancel terms. Reserve is never called a box.
+    answer: {
+      heading: "The short answer",
+      paragraphs: [
+        "The best golf subscription box depends on what you want delivered. Our pick is Mully Reserve, our own quarterly styling service: a Mully stylist picks apparel and accessories for your fit from 20+ premium brands, and nothing ships until your fit is confirmed. If a size misses, exchanges are free. If you want a new delivery every month, ShortPar4 is the better fit, and if you want community and golf trips more than gear, look at Random Golf Club.",
+      ],
+    },
     comparison: {
       caption: "The 5 golf subscription services at a glance",
       rows: [
