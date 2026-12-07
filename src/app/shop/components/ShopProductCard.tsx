@@ -32,10 +32,16 @@ type CardProduct = ShopifyProduct & {
 export function ShopProductCard({
   product,
   accent,
+  hideShipDate = false,
 }: {
   product: CardProduct;
   /** Optional accent hex used for the member-price highlight, per seasonal theme. */
   accent?: string;
+  /**
+   * Show "Restocking" without the estimated ship date. The gift guide sets
+   * this: the restock isn't confirmed, so it shows its own Christmas note instead.
+   */
+  hideShipDate?: boolean;
 }) {
   const { hasShopDiscount: isMember, memberPrice } = useMembership();
   const displayPrice = isMember ? memberPrice(product.price) : product.price;
@@ -122,7 +128,7 @@ export function ShopProductCard({
             <span className="shop-product-card__more">+{moreColors} more {moreColors === 1 ? "color" : "colors"}</span>
           )}
         </div>
-        {isRestockOnly(colorVariants) && <p className="mt-1 text-xs text-charcoal/60">Restocking · Ships <EstShipDate weeks={product.preOrderEtaWeeks} /></p>}
+        {isRestockOnly(colorVariants) && <p className="mt-1 text-xs text-charcoal/60">{hideShipDate ? "Restocking" : <>Restocking · Ships <EstShipDate weeks={product.preOrderEtaWeeks} /></>}</p>}
       </Link>
     </div>
   );

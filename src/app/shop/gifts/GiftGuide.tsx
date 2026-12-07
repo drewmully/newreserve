@@ -256,7 +256,7 @@ function PickCard({ pick, tier, position, placement }: { pick: GiftPick; tier: s
       data-gg-position={position}
       data-gg-placement={placement}
     >
-      <ShopProductCard product={product} />
+      <ShopProductCard product={product} hideShipDate />
       {pick.reason && <p className="gg-pick__reason">{pick.reason}</p>}
       {pick.inStock && pick.sizesInStock.length > 0 && (
         <p className="gg-pick__meta">In stock: {pick.sizesInStock.join(", ")}</p>
