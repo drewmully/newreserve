@@ -217,7 +217,7 @@ export function RevealBrick({
         {/* Desktop left column: the selected tier's real product photo, larger. */}
         <aside className="hidden lg:sticky lg:top-8 lg:block" data-testid="reveal-edit-visual">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-ember/90">
-            Your edit
+            A piece from a past Reserve
           </p>
           <button
             type="button"
@@ -231,7 +231,7 @@ export function RevealBrick({
               alt={editImage.alt}
               fill
               sizes="(min-width: 1024px) 34rem, 0px"
-              className="object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+              className="object-contain transition duration-500 group-hover:scale-[1.02]"
             />
           </button>
           <p className="mt-3 text-xs uppercase tracking-[0.22em] text-charcoal/60">
