@@ -14,6 +14,7 @@ import {
   GiftHeroStrip,
   GiftOrderByNote,
   GiftOutfits,
+  GiftTripGuideLink,
   GiftReminders,
   GiftSeasonCard,
   GiftSeasonTile,
@@ -102,6 +103,7 @@ export default async function GiftGuideHubPage() {
             {i === 0 && <GiftOrderByNote />}
             {i === 0 && <GiftOutfits outfits={outfits} placement="hub-outfits" />}
             {i === 0 && <GiftReminders tier="hub" placement="hub-after-hero-tier" />}
+            {i === 0 && <GiftTripGuideLink placement="hub-after-reminders" />}
           </div>
         ))}
 

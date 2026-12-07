@@ -346,10 +346,16 @@ export function GiftOutfits({ outfits, placement }: { outfits: GiftOutfitData[];
           </ol>
         </div>
       ))}
-      <p className="gg-dek gg-outfits__guide">
-        Golf trip on the calendar? Our <Link href="/guides/dress-code/pebble-beach" className="gg-ulink" data-gg-placement={placement}>Pebble Beach dress code</Link> guide quotes the resort&rsquo;s own rules.
-      </p>
     </section>
+  );
+}
+
+/** Hub only: sits below the Christmas cutoff email capture (CRO). */
+export function GiftTripGuideLink({ placement }: { placement: string }) {
+  return (
+    <p className="gg-dek gg-outfits__guide">
+      Golf trip on the calendar? Our <Link href="/guides/dress-code/pebble-beach" className="gg-ulink" data-gg-placement={placement}>Pebble Beach dress code</Link> guide quotes the resort&rsquo;s own rules.
+    </p>
   );
 }
 
