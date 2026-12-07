@@ -13,7 +13,8 @@
  *                    /policies/shipping). Christmas 2026 is a Friday.
  *   restockWeeks     Restocking pieces ship in about this many weeks
  *                    (matches EstShipDate's fallback). Their cutoff is
- *                    standardOrderBy minus this lead time (Monday, Nov 30).
+ *                    standardOrderBy minus this lead time. Copy drops
+ *                    that date once it has passed (giftRestockLine).
  */
 export const GIFT_SHIP_BY = {
   standardOrderBy: "2026-12-14",
@@ -71,6 +72,20 @@ export function giftRestockCutoffShortDay(weeks: number = GIFT_RESTOCK_WEEKS): s
 /** "Order in-stock pieces by Mon, Dec 14 for Christmas delivery" (no period). */
 export function giftOrderByCopy(): string {
   return `Order in-stock pieces by ${giftOrderByShort()} for Christmas delivery`;
+}
+
+export function isPastGiftRestockCutoff(now: Date = new Date(), weeks: number = GIFT_RESTOCK_WEEKS): boolean {
+  return now.getTime() > giftRestockCutoff(weeks);
+}
+
+/**
+ * The Restocking sentence for the cutoff panel and the shipping FAQ. Names
+ * the restock cutoff only while it is still ahead; once it has passed, no date.
+ */
+export function giftRestockLine(now: Date = new Date(), weeks: number = GIFT_RESTOCK_WEEKS): string {
+  return isPastGiftRestockCutoff(now, weeks)
+    ? `Pieces marked Restocking ship in about ${weeks} weeks and may not arrive by Christmas.`
+    : `Pieces marked Restocking ship in about ${weeks} weeks. ${giftRestockCopy(weeks)}`;
 }
 
 /** "Order Restocking pieces by Mon, Nov 30 for the best chance by Christmas." */

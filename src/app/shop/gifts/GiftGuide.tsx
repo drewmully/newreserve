@@ -18,9 +18,9 @@ import {
   giftOrderByCopy,
   giftOrderByShort,
   giftRestockCutoffShortDay,
-  giftRestockCopy,
+  giftRestockLine,
   isPastGiftOrderBy,
-  GIFT_RESTOCK_WEEKS,
+  isPastGiftRestockCutoff,
   GIFT_SEASON_HREF,
   GIFT_SEASON_LIVE,
   GIFT_OUTFIT_CHINO,
@@ -64,7 +64,7 @@ export function GiftOrderByNote() {
       <p>
         {past
           ? `In-stock pieces still ship in 5 to 7 business days.`
-          : `Applies to in-stock pieces with standard shipping. Pieces marked Restocking ship in about ${GIFT_RESTOCK_WEEKS} weeks. ${giftRestockCopy()}`}
+          : `Applies to in-stock pieces with standard shipping. ${giftRestockLine()}`}
       </p>
     </aside>
   );
@@ -107,7 +107,7 @@ export function GiftReassurance() {
 
 export function GiftReminders({ tier, placement }: { tier: string; placement: string }) {
   if (isPastGiftOrderBy()) return null;
-  return <GiftReminderSignup tier={tier} placement={placement} orderBy={giftOrderByShort()} restockBy={giftRestockCutoffShortDay()} />;
+  return <GiftReminderSignup tier={tier} placement={placement} orderBy={giftOrderByShort()} restockBy={isPastGiftRestockCutoff() ? undefined : giftRestockCutoffShortDay()} />;
 }
 
 export function GiftSizingNote() {

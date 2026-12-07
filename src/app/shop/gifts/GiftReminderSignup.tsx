@@ -29,7 +29,8 @@ export function GiftReminderSignup({
   placement: string;
   /** Pre-formatted labels from GIFT_SHIP_BY, rendered on the server. */
   orderBy: string;
-  restockBy: string;
+  /** Omitted once the Restocking cutoff has passed, so no stale date shows. */
+  restockBy?: string;
 }) {
   const id = useId();
   const [status, setStatus] = useState<Status>("idle");
@@ -84,7 +85,9 @@ export function GiftReminderSignup({
         <p className="gg-kicker">Christmas cutoffs</p>
         <h2 id={`${id}-h`} className="gg-remind__title">Get gift shipping cutoff reminders</h2>
         <p>
-          Two emails: one before {restockBy} for Restocking pieces, and one before {orderBy} for in-stock pieces.
+          {restockBy
+            ? `Two emails: one before ${restockBy} for Restocking pieces, and one before ${orderBy} for in-stock pieces.`
+            : `One email before the ${orderBy} order-by.`}
         </p>
       </div>
       {status === "done" ? (

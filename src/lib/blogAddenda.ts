@@ -59,7 +59,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
     {
       kind: "append",
       heading: "Fast picks from the gift guide",
-      paragraphs: ["Need something small that needs no size? Start with the [golf stocking stuffers](/shop/gifts/under-100) in our gifts under $100."],
+      paragraphs: ["Need something small that needs no size? Start with the [golf stocking stuffers](/shop/gifts/under-100#stocking-stuffers) in our gifts under $100."],
     },
   ],
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.
