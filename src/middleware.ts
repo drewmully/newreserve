@@ -51,8 +51,23 @@ const RETIRED_PATH_REDIRECTS: Record<string, string> = {
   "/shop/reserve-member-gift": "/lp/gift-season",
 };
 
+/** Mullybox is proxied to its own app (next.config rewrites). The proxy hop loses the visitor's Vercel geo headers,
+ *  so pass country and region on, signed with MULLYBOX_PROXY_KEY so the app only trusts them from this site. */
+function mullyboxForward(request: NextRequest) {
+  const h = new Headers(request.headers);
+  h.delete("x-mb-geo-country"); h.delete("x-mb-geo-region"); h.delete("x-mb-proxy-key");
+  const key = process.env.MULLYBOX_PROXY_KEY;
+  if (key) {
+    h.set("x-mb-geo-country", request.headers.get("x-vercel-ip-country") ?? "");
+    h.set("x-mb-geo-region", request.headers.get("x-vercel-ip-country-region") ?? "");
+    h.set("x-mb-proxy-key", key);
+  }
+  return NextResponse.next({ request: { headers: h } });
+}
+
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (pathname === "/mullybox" || pathname.startsWith("/mullybox/")) return mullyboxForward(request);
 
   // ─── Maintenance mode short-circuit ───
   if (MAINTENANCE_MODE) {
@@ -124,5 +139,5 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   // mullybox: proxied to the Mullybox app (MULLYBOX_ORIGIN), which runs its own middleware.
-  matcher: ["/((?!api/webhooks|mullybox).*)"],
+  matcher: ["/((?!api/webhooks|mullybox).*)", "/mullybox", "/mullybox/((?!_next/).*)"],
 };
