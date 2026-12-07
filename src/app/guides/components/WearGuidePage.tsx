@@ -8,6 +8,7 @@ import { serializeJsonLd } from "@/lib/safeJsonLd";
 import {
   INLINE_LINK,
   STYLIST_CTA,
+  STYLIST_PANEL,
   formatCheckedOn,
   guideArticleJsonLd,
   guideBreadcrumbJsonLd,
@@ -127,15 +128,13 @@ export async function WearGuidePage({ guide }: { guide: WearGuide }) {
           </header>
 
           {guide.band && (
-            <section className="wear-guide__band" aria-label={`${guide.band.tempF} degrees on the course`}>
-              <div>
-                <h2>On the first tee</h2>
-                <p>{guide.band.firstTee}</p>
-              </div>
-              <div>
-                <h2>When to shed a layer</h2>
-                <p>{guide.band.shed}</p>
-              </div>
+            <section className="wear-guide__band" aria-label={`${guide.band.label} on the course`}>
+              {guide.band.items.map((item) => (
+                <div key={item.heading}>
+                  <h2>{item.heading}</h2>
+                  <p>{item.text}</p>
+                </div>
+              ))}
             </section>
           )}
 
@@ -148,10 +147,10 @@ export async function WearGuidePage({ guide }: { guide: WearGuide }) {
                     <tr><th scope="col">Area</th><th scope="col">Rule</th><th scope="col">Club&rsquo;s wording</th><th scope="col">Source</th></tr>
                   </thead>
                   <tbody>
-                    {guide.rules.map((r) => {
+                    {guide.rules.map((r, i) => {
                       const src = sourceById(guide, r.sourceId)!;
                       return (
-                        <tr key={r.area}>
+                        <tr key={i}>
                           <th scope="row" data-label="Area">{r.area}</th>
                           <td data-label="Rule">{r.rule}</td>
                           <td data-label="Club's wording" >{r.strength.charAt(0).toUpperCase() + r.strength.slice(1)}</td>
@@ -208,8 +207,8 @@ export async function WearGuidePage({ guide }: { guide: WearGuide }) {
           )}
 
           <section className="wear-guide__stylist" aria-labelledby="guide-stylist">
-            <h2 id="guide-stylist">{guide.stylistCta.heading}</h2>
-            <p>{guide.stylistCta.body}</p>
+            <h2 id="guide-stylist">{STYLIST_PANEL.heading}</h2>
+            <p>{STYLIST_PANEL.body}</p>
             <PrimaryCta placement="after_outfit" />
           </section>
 

@@ -51,7 +51,7 @@ export function WearGuideHub({ kind }: { kind: GuideKind }) {
             {guides.map((g) => (
               <Link key={g.path} href={g.path}>
                 <h2>{g.h1}</h2>
-                <p>{g.answer}</p>
+                <p>{firstSentence(g.answer)}</p>
               </Link>
             ))}
           </div>
@@ -64,4 +64,10 @@ export function WearGuideHub({ kind }: { kind: GuideKind }) {
       </main>
     </ShopPageShell>
   );
+}
+
+/** Hub cards show only the first sentence of the answer. */
+function firstSentence(text: string): string {
+  const m = text.match(/^.+?\.(?=\s|$)/);
+  return m ? m[0] : text;
 }
