@@ -59,7 +59,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
     {
       kind: "append",
       heading: "Fast picks from the gift guide",
-      paragraphs: ["Need something small that needs no size? Our [golf stocking stuffers](/shop/gifts/stocking-stuffers) are socks, towels and small gear, pulled live from the Mully Shop."],
+      paragraphs: ["Need something small that needs no size? Our [golf stocking stuffers](/shop/gifts/stocking-stuffers) are towels, bag organizers and small gear, pulled live from the Mully Shop."],
     },
   ],
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.

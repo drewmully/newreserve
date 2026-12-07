@@ -148,9 +148,9 @@ export const GIFT_STOCKING_TIER: GiftTier = {
   label: "Stocking stuffers",
   heading: `Golf Stocking Stuffers Under $${GIFT_STOCKING_MAX}`,
   kicker: "Small golf gifts",
-  dek: "Socks, towels and small gear that fit in a stocking and get used every round. Pulled live from the Mully Shop, with in-stock pieces first.",
+  dek: "Small golf gifts that fit in a stocking and get used every round. Pulled live from the Mully Shop, with in-stock pieces first.",
   metaTitle: `Golf Stocking Stuffers Under $${GIFT_STOCKING_MAX} for Men | Mully`,
-  metaDescription: `Golf stocking stuffers under $${GIFT_STOCKING_MAX}: socks, towels and small gear he will use every round. Live from the Mully Shop, with in-stock pieces first.`,
+  metaDescription: `Golf stocking stuffers under $${GIFT_STOCKING_MAX}: towels, bag organizers and small gear he will use every round. Live from the Mully Shop, with in-stock pieces first.`,
   min: 0,
   max: GIFT_STOCKING_MAX,
   picks: [],
@@ -504,7 +504,7 @@ export async function loadStockingStuffers(): Promise<GiftTierData> {
   } catch (err) {
     console.error("[giftGuide] stocking stuffers fetch failed", err);
   }
-  const eligible = products.filter((p) => isStockingStuffer(p)).sort((a, b) => a.price - b.price);
+  const eligible = products.filter((p) => !GIFT_EXCLUDED_HANDLES.has(p.slug) && isStockingStuffer(p)).sort((a, b) => a.price - b.price);
   const ordered = [...eligible.filter(inStockNow), ...eligible.filter((p) => !inStockNow(p))].slice(0, MAX_PER_TIER);
   return { tier: GIFT_STOCKING_TIER, picks: ordered.map(toPick) };
 }
