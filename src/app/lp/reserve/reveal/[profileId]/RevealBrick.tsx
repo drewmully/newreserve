@@ -29,7 +29,8 @@
  */
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { readOutfitGuide } from "@/lib/shopOutfit";
 import { ShopOutfitGuide } from "@/app/lp/_shared/ShopOutfitGuide";
 import type { StyleBucket } from "@/lib/styleProfiles/types";
@@ -117,6 +118,26 @@ function formatUsd(value: number): string {
   return Number.isInteger(value) ? `$${value}` : `$${value.toFixed(2)}`;
 }
 
+/**
+ * One quiet recap line from the quiz answers already on the page, for example
+ * "Modern / Athletic · Top M · Waist 34". Missing fields are skipped; null
+ * when nothing is available so the line is hidden.
+ */
+export function buildProfileRecap(
+  props: Pick<QuizLineItemPropsInput, "styleLabel" | "topSize" | "bottomSize">
+): string | null {
+  const parts = [
+    props.styleLabel?.trim() || null,
+    props.topSize?.trim() ? `Top ${props.topSize.trim()}` : null,
+    props.bottomSize?.trim() ? `Waist ${props.bottomSize.trim()}` : null,
+  ].filter((part): part is string => Boolean(part));
+  return parts.length ? parts.join(" · ") : null;
+}
+
+// Body class that hides the Alhena chat launcher on phones while the CTA or
+// chips are on screen (same pattern as /lp/gift-season).
+const HIDE_CHAT_CLASS = "rv-hide-chat";
+
 // Small label on the visually-central tier.
 const RECOMMENDED_TIER: ReserveTier = "signature";
 
@@ -139,6 +160,8 @@ export function RevealBrick({
   // paint that is DEFAULT_TIER (Signature).
   const chipsSpec = TIER_SPECS[selectedTier];
   const renewalPrice = formatUsd(liveTierValues?.reserve ?? RENEWAL_PRICE_FALLBACK);
+  const recap = buildProfileRecap(quizLineItemProps);
+  const editImage = TIER_IMAGES[selectedTier];
 
   const [lightboxTier, setLightboxTier] = useState<ReserveTier | null>(null);
   const closeLightbox = useCallback(() => setLightboxTier(null), []);
@@ -153,70 +176,135 @@ export function RevealBrick({
     return () => window.removeEventListener("keydown", onKey);
   }, [lightboxTier, closeLightbox]);
 
+  // Phones: keep the chat launcher off the CTA and chips while they show.
+  const actionsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => document.body.classList.toggle(HIDE_CHAT_CLASS, entry.isIntersecting),
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      document.body.classList.remove(HIDE_CHAT_CLASS);
+    };
+  }, [alreadyConverted]);
+
   if (alreadyConverted) {
     return <BrickConvertedState />;
   }
 
   return (
     <main className="min-h-screen bg-bone text-charcoal">
-      <div className="px-4 pt-6"><ShopOutfitGuide /></div>
+      <style>{`@media (max-width: 639px) { body.${HIDE_CHAT_CLASS} #helix-chat-container, body.${HIDE_CHAT_CLASS} div:has(> [aria-label="Mully Group, Inc. customer support chat"]) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity 150ms; } }`}</style>
+
+      {/* Slim brand bar. Wordmark only (same mark as the site header), no nav. */}
+      <header className="border-b border-forest/10">
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-center px-5 lg:justify-start lg:px-8">
+          <Link href="/" aria-label="Mully home" className="flex items-center gap-2 text-forest">
+            <svg viewBox="0 0 1002 540" fill="currentColor" className="h-4 w-auto" aria-hidden="true"><path d="M0,0 H1002 V540 H0 Z M50,1 L998,269 L50,538 Z" fillRule="evenodd" /></svg>
+            <span className="font-serif text-xl font-bold tracking-wide">mully.</span>
+          </Link>
+        </div>
+      </header>
+
+      <div className="px-4 pt-4"><ShopOutfitGuide /></div>
       <RevealPageView profileId={profileId} bucket={bucket} variant="v3_tier_picker" />
 
-      <section className="mx-auto flex min-h-screen max-w-xl flex-col px-5 py-8 sm:px-6 sm:py-12">
-        {/* Kicker + one-line headline */}
-        <div className="text-center">
+      <section className="mx-auto flex max-w-xl flex-col px-5 pb-10 pt-5 sm:px-6 sm:pt-8 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start lg:gap-14 lg:px-8 lg:pt-10">
+        {/* Desktop left column: the selected tier's real product photo, larger. */}
+        <aside className="hidden lg:sticky lg:top-8 lg:block" data-testid="reveal-edit-visual">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-ember/90">
-            Your quiz is in
+            A piece from a past Reserve
           </p>
-          <h1 className="mt-2 font-serif text-2xl leading-[1.15] text-forest sm:text-3xl">
-            Pick your first quarter.
-          </h1>
-          <p className="mt-2 text-sm text-charcoal/70 sm:text-base">
-            All three renew at {renewalPrice} / quarter after the first.
-          </p>
-        </div>
-
-        {/* Tier picker */}
-        <fieldset className="mt-7 space-y-3">
-          <legend className="sr-only">Pick your first quarter</legend>
-          {TIER_ORDER.map((tier) => (
-            <TierCard
-              key={tier}
-              tier={tier}
-              selected={selectedTier === tier}
-              onSelect={() => setSelectedTier(tier)}
-              onOpenImage={() => setLightboxTier(tier)}
-              recommended={tier === RECOMMENDED_TIER}
+          <button
+            type="button"
+            onClick={() => setLightboxTier(selectedTier)}
+            aria-label={`View a larger preview of the ${TIER_META[selectedTier].label} shipment`}
+            className="group relative mt-3 block aspect-[4/3] w-full max-w-[34rem] overflow-hidden rounded-lg border border-forest/15 bg-white"
+          >
+            <Image
+              key={editImage.full}
+              src={editImage.full}
+              alt={editImage.alt}
+              fill
+              sizes="(min-width: 1024px) 34rem, 0px"
+              className="object-cover object-top transition duration-500 group-hover:scale-[1.02]"
             />
-          ))}
-        </fieldset>
+          </button>
+          <p className="mt-3 text-xs uppercase tracking-[0.22em] text-charcoal/60">
+            {TIER_META[selectedTier].label} · {chipsSpec.pieces}
+          </p>
+          {recap && (
+            <p className="mt-2 text-sm text-charcoal/70" data-testid="reveal-recap-desktop">
+              {recap}
+            </p>
+          )}
+        </aside>
 
-        {/* Single CTA */}
-        <div className="mt-6">
-          <ReserveCheckoutCTA
-            profileId={profileId}
-            styleBucket={bucket}
-            tier={selectedTier}
-            quizLineItemProps={quizLineItemProps}
-            liveTierValues={liveTierValues}
-          />
-          <p className="mt-2 text-center text-xs text-charcoal/60">
-            Free size exchanges · Four times a year
+        <div>
+          {/* Kicker, recap (phones), one-line headline, renewal disclosure */}
+          <div className="text-center lg:text-left">
+            <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-ember/90">
+              Your quiz is in
+            </p>
+            {recap && (
+              <p className="mt-1.5 text-xs text-charcoal/60 lg:hidden" data-testid="reveal-recap">
+                {recap}
+              </p>
+            )}
+            <h1 className="mt-2 font-serif text-2xl leading-[1.15] text-forest sm:text-3xl">
+              Pick your first quarter.
+            </h1>
+            <p className="mt-2 text-sm text-charcoal/70 sm:text-base">
+              All three renew at {renewalPrice} / quarter after the first.
+            </p>
+          </div>
+
+          {/* Tier picker */}
+          <fieldset className="mt-6 space-y-3">
+            <legend className="sr-only">Pick your first quarter</legend>
+            {TIER_ORDER.map((tier) => (
+              <TierCard
+                key={tier}
+                tier={tier}
+                selected={selectedTier === tier}
+                onSelect={() => setSelectedTier(tier)}
+                onOpenImage={() => setLightboxTier(tier)}
+                recommended={tier === RECOMMENDED_TIER}
+              />
+            ))}
+          </fieldset>
+
+          <div ref={actionsRef}>
+            {/* Single CTA, reassurance directly under it */}
+            <div className="mt-5">
+              <ReserveCheckoutCTA
+                profileId={profileId}
+                styleBucket={bucket}
+                tier={selectedTier}
+                quizLineItemProps={quizLineItemProps}
+                liveTierValues={liveTierValues}
+              />
+              <p className="mt-2 text-center text-xs text-charcoal/60" data-testid="reveal-reassurance">
+                Free size exchanges · Four times a year
+              </p>
+            </div>
+
+            {/* Trust points. The first chip reflects the current tier. */}
+            <ul className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+              <Chip icon={<IconBox />} text={chipsSpec.pieces} />
+              <Chip icon={<IconGift />} text="Tuned to your style and size" />
+              <Chip icon={<IconStar />} text="Fit confirmed first" />
+            </ul>
+          </div>
+
+          <p className="mt-6 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal/45 lg:text-left">
+            Built by golfers in Detroit
           </p>
         </div>
-
-        {/* Trust points. First two chips reflect the current tier (piece
-            count + style line); the last two are static across tiers. */}
-        <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3">
-          <Chip icon={<IconBox />} text={chipsSpec.pieces} />
-          <Chip icon={<IconGift />} text="Tuned to your style and size" />
-          <Chip icon={<IconTruck />} text="Free size exchanges" />
-          <Chip icon={<IconStar />} text="Fit confirmed first" />
-        </ul>
-
-        <p className="mt-6 text-center text-[10px] uppercase tracking-[0.22em] text-charcoal/45">
-          Built by golfers in Detroit
-        </p>
       </section>
 
       {lightboxTier && (
@@ -434,7 +522,7 @@ function ImageLightbox({
 
 function Chip({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <li className="flex items-center gap-2 rounded-md border border-forest/15 bg-bone-dark/30 px-3 py-2.5 text-[13px] text-forest sm:text-sm">
+    <li className="flex flex-col items-center justify-start gap-1.5 rounded-md border border-forest/15 bg-bone-dark/30 px-2 py-2.5 text-center text-[12px] leading-snug text-forest sm:text-[13px]">
       <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center text-ember">
         {icon}
       </span>
@@ -466,17 +554,6 @@ function IconBox() {
       <rect x="3" y="5" width="18" height="4" rx="0.5" />
       <rect x="3" y="11" width="18" height="4" rx="0.5" />
       <rect x="3" y="17" width="18" height="3" rx="0.5" />
-    </svg>
-  );
-}
-
-function IconTruck() {
-  return (
-    <svg {...svgProps()}>
-      <rect x="2" y="7" width="11" height="9" rx="1" />
-      <path d="M13 10h4l3 3v3h-7z" />
-      <circle cx="7" cy="18" r="1.6" />
-      <circle cx="17" cy="18" r="1.6" />
     </svg>
   );
 }

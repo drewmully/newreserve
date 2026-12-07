@@ -15,6 +15,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getStyleProfile } from "@/lib/styleProfiles/admin";
+import { getDevFixtureProfile } from "@/lib/styleProfiles/devFixture";
 import { getFirstNameForProfile } from "@/lib/email/sequences";
 import { RevealBrick } from "./RevealBrick";
 import { getLiveReserveTierValues } from "@/lib/reserveTierPricing.server";
@@ -62,7 +63,10 @@ const PLAY_LABEL: Record<string, string> = {
 export default async function ReserveRevealPage({ params }: PageProps) {
   const { profileId } = await params;
 
-  const profile = await getStyleProfile(profileId);
+  // Dev-only sample profile for local renders without Firestore credentials.
+  // Never returned in production builds (see devFixture.ts).
+  const fixture = getDevFixtureProfile(profileId);
+  const profile = fixture ?? (await getStyleProfile(profileId));
   if (!profile) notFound();
 
   const bucket: StyleBucket = (profile.styleBucket ?? "classic") as StyleBucket;
@@ -86,7 +90,7 @@ export default async function ReserveRevealPage({ params }: PageProps) {
   };
 
   const [firstName, liveTierValues] = await Promise.all([
-    getFirstNameForProfile(profileId),
+    fixture ? Promise.resolve(null) : getFirstNameForProfile(profileId),
     alreadyConverted ? Promise.resolve(null) : getLiveReserveTierValues(),
   ]);
   return (
