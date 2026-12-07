@@ -47,7 +47,7 @@ describe("legacy post overrides", () => {
 
   it("outing hero is real photography served from /public", () => {
     const img = LEGACY_OVERRIDES[OUTING].image;
-    expect(img?.url).toBe("/shop/hero-fall-2026.jpg");
+    expect(img?.url).toBe("/shop-redesign/lifestyle/loch-swing-1600.jpg");
     expect(img?.altText).not.toContain("$");
   });
 

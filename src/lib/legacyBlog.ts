@@ -48,8 +48,8 @@ export interface LegacyOverride {
 export const LEGACY_OVERRIDES: Record<string, LegacyOverride> = {
   "golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist": {
     image: {
-      url: "/shop/hero-fall-2026.jpg",
-      altText: "Tree lined golf course fairway with bunkers at sunrise",
+      url: "/shop-redesign/lifestyle/loch-swing-1600.jpg",
+      altText: "Two golfers on a tree-lined course in summer, one mid swing",
     },
     replace: [
       ["Mully\u2019s outing boxes are positioned as", "Mully outing gifts are positioned as"],
