@@ -54,6 +54,14 @@ export interface BlogPostOverride {
 }
 
 export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
+  // 2026-12: stocking stuffers page link from the last-minute gift post.
+  "last-minute-golf-gifts": [
+    {
+      kind: "append",
+      heading: "Fast picks from the gift guide",
+      paragraphs: ["Need something small that needs no size? Our [golf stocking stuffers](/shop/gifts/stocking-stuffers) are towels, bag organizers and small gear, pulled live from the Mully Shop."],
+    },
+  ],
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.
   // Every brand below is carried in the Mully Shop; copy is drawn from each PDP.
   "greyson-vs-peter-millar-golf-comparison": [

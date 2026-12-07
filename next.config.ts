@@ -62,6 +62,8 @@ const nextConfig: NextConfig = {
       // Early slugs shared with other teams.
       { source: "/shop/gifts/luxury", destination: "/shop/gifts/150-to-250", permanent: true },
       { source: "/shop/gifts/100-to-200", destination: "/shop/gifts/150-to-250", permanent: true },
+      // Short stocking-stuffer URL (it fell through to the product route and bounced to /shop).
+      { source: "/shop/stocking-stuffers", destination: "/shop/gifts/stocking-stuffers", permanent: true },
       // The recurring gift page duplicated (and contradicted) prepaid Gift a
       // Season. 301 since 2026-12-04 (stale pages audit); page code kept.
       { source: "/lp/gift", destination: "/lp/gift-season", statusCode: 301 },
