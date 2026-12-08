@@ -26,6 +26,7 @@ export const UNVERIFIED_IMAGE_REPLACEMENTS: Record<string, string | null> = {
   "rcp-tno-3.jpg": null,
   "rcp-tno-4.jpg": null,
   "rcp-tno-5.jpg": null,
+  "rhone-back-nine-knit-polo-toasted-oat-04.jpg": null, // unconfirmed (Carl, 12/8)
 };
 
 export const UNVERIFIED_IMAGE_FILES = Object.keys(UNVERIFIED_IMAGE_REPLACEMENTS);

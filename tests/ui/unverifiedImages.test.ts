@@ -28,6 +28,7 @@ describe("unverified Shopify Files images", () => {
       "rcp-tno-3.jpg",
       "rcp-tno-4.jpg",
       "rcp-tno-5.jpg",
+      "rhone-back-nine-knit-polo-toasted-oat-04.jpg",
     ]);
     for (const keep of ["05", "08", "16", "29", "33"]) {
       expect(isUnverifiedImage(`${CDN}mully-fall-2026-${keep}.jpg?v=1`)).toBe(false);
