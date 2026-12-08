@@ -1,6 +1,6 @@
 import type { ShopifyProduct } from "@/lib/shopify";
 import { buildShopDisplayProducts, type ShopCatalogProduct } from "@/lib/shopDisplay";
-import { isFullBleedProduct, shopProductPhoto } from "@/lib/shopProductPhotos";
+import { isFullBleedProduct, shopCardPhoto, shopProductPhoto } from "@/lib/shopProductPhotos";
 
 export type ShopSwatch = { color: string; image: string; variantId?: string; fit?: "cover" };
 
@@ -51,8 +51,13 @@ function colorCardsFor(product: ShopifyProduct): ShopColorCard[] {
       preferredVariantId: display.length > 1 ? d.preferredVariantId : undefined,
     });
   }
-  if (cards.length === 0) return [{ ...product, displayKey: product.slug, cardImage: shopProductPhoto(product), colorCount: 1 }];
-  if (cards.length === 1) return [{ ...cards[0], cardColor: undefined, preferredVariantId: undefined, colorCount: 1 }];
+  if (cards.length === 0) return [{ ...product, displayKey: product.slug, cardImage: shopCardPhoto(product), colorCount: 1 }];
+  if (cards.length === 1) {
+    // One photographed color: other colors fold into it, so lead with an in-stock photo.
+    const only = cards[0];
+    const image = only.cardImage === shopProductPhoto(product) ? shopCardPhoto(product) : only.cardImage;
+    return [{ ...only, cardImage: image, cardColor: undefined, preferredVariantId: undefined, colorCount: 1 }];
+  }
   return cards.map((c) => ({ ...c, colorCount: cards.length }));
 }
 
@@ -72,7 +77,10 @@ export function buildColorCards(products: ShopifyProduct[]): ShopColorCard[] {
 /** Shop all: one card per product, lead color shown, other colors as swatches. */
 export function buildSwatchCards(products: ShopifyProduct[]): ShopColorCard[] {
   return products.map((product) => {
-    const cards = colorCardsFor(product);
+    const all = colorCardsFor(product);
+    // Lead with the first color that can ship today; sold-out colors stay as swatches.
+    const firstInStock = all.findIndex((c) => cardHasStock(c));
+    const cards = firstInStock > 0 ? [all[firstInStock], ...all.filter((_, i) => i !== firstInStock)] : all;
     const lead = cards[0];
     // Empty swatches keep single-color cards aligned with swatch cards in the grid.
     if (cards.length < 2) return { ...lead, swatches: [] };
@@ -87,4 +95,11 @@ export function buildSwatchCards(products: ShopifyProduct[]): ShopColorCard[] {
       })),
     };
   });
+}
+
+function cardHasStock(card: ShopColorCard): boolean {
+  const vs = card.cardColor
+    ? card.variants.filter((v) => v.selectedOptions?.some((o) => /^colou?r$/i.test(o.name) && o.value === card.cardColor))
+    : card.variants;
+  return vs.some((v) => v.availableForSale && !v.currentlyNotInStock);
 }

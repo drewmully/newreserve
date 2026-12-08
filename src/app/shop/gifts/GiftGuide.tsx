@@ -10,7 +10,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { ShopProductCard } from "../components/ShopProductCard";
 import { RestockChristmasNote } from "./RestockChristmasNote";
-import { shopProductLabel, shopProductPhoto } from "@/lib/shopProductPhotos";
+import { shopProductLabel, shopCardPhoto } from "@/lib/shopProductPhotos";
 import { GiftReminderSignup } from "./GiftReminderSignup";
 import {
   GIFT_GUIDE_TIERS,
@@ -195,7 +195,7 @@ export function GiftHeroRail({ picks }: { picks: GiftRailPick[] }) {
             <Link href={href}>
               <span className="gg-rail__img">
                 <Image
-                  src={shopProductPhoto(product)}
+                  src={shopCardPhoto(product)}
                   alt={shopProductLabel(product)}
                   fill
                   priority={i < 2}
