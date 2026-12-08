@@ -5,7 +5,7 @@ import { EstShipDate, isRestockOnly } from "./EstShipDate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { ShopifyProduct } from "@/lib/shopify";
-import { shopProductPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
+import { shopProductPhoto, shopCardPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
 import { selectShopEdit, SHOP_EDIT_LIMIT } from "@/lib/shopMerchandising";
 import { useMembership } from "@/app/context/MembershipContext";
 import { money, variantLabel } from "@/lib/shopOutfit";
@@ -33,7 +33,7 @@ function ProductCard({ product: p, onQuick }: { product: ShopifyProduct; onQuick
   const available = p.variants.some(v => v.availableForSale);
   return <article className="card">
     <div className="card__media">
-      <a href={`/shop/${p.slug}`} aria-label={p.name}><img src={shopProductPhoto(p)} alt={p.name} loading="lazy" /></a>
+      <a href={`/shop/${p.slug}`} aria-label={p.name}><img src={shopCardPhoto(p)} alt={p.name} loading="lazy" /></a>
       <button className="shop-card-options" onClick={() => onQuick(p)} aria-label={`View options for ${p.name}`}>
         <span aria-hidden="true">{available ? "+" : "↗"}</span>
       </button>
@@ -164,7 +164,7 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
           if (cmHero) return <HomeCmHero page={homeHero ? "home" : "shop"} fallback={normalHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           if (giftHero) {
             const bySlug = new Map(products.map(p => [p.slug, p]));
-            const guidePhotos = HOLIDAY_GIFT_HERO_PICKS.map(h => bySlug.get(h)).filter((p): p is ShopifyProduct => !!p && p.images.length > 0 && !isRestockOnly(p.variants)).slice(0, 3).map(p => ({ src: shopProductPhoto(p), alt: p.name }));
+            const guidePhotos = HOLIDAY_GIFT_HERO_PICKS.map(h => bySlug.get(h)).filter((p): p is ShopifyProduct => !!p && p.images.length > 0 && !isRestockOnly(p.variants)).slice(0, 3).map(p => ({ src: shopCardPhoto(p), alt: p.name }));
             return <HomeGiftHero page={homeHero ? "home" : "shop"} fallback={normalHero} giftFrom={giftHero.giftFrom} giftSavings={giftHero.giftSavings} guidePhotos={guidePhotos} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           }
           return normalHero;

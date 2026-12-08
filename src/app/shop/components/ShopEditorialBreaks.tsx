@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ShopifyProduct } from "@/lib/shopify";
-import { shopProductPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
+import { shopCardPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
 import { money } from "@/lib/shopOutfit";
 
 /**
@@ -77,7 +77,7 @@ function StoryBand({ b, products }: { b: StoryBreak; products: ShopifyProduct[] 
           {products.map((p) => (
             <li key={p.slug}>
               <Link href={`/shop/${p.slug}`} className="shop-edit-piece" data-testid={`story-piece-${p.slug}`}>
-                <img src={(p as ShopifyProduct & { cardImage?: string }).cardImage || shopProductPhoto(p)} alt="" loading="lazy" />
+                <img src={(p as ShopifyProduct & { cardImage?: string }).cardImage || shopCardPhoto(p)} alt="" loading="lazy" />
                 <span><small>{p.brand}</small>{shopProductLabel(p)}<b>{money(p.price)}</b></span>
               </Link>
             </li>

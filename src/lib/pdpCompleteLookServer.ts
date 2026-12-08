@@ -5,7 +5,7 @@
  */
 
 import { getProductByHandle } from "./shopify";
-import { shopProductPhoto } from "./shopProductPhotos";
+import { shopCardPhoto } from "./shopProductPhotos";
 import { GIFT_GUIDE_TIERS } from "./giftGuide";
 import {
   COMPLETE_LOOK_FALLBACK_TIERS,
@@ -44,7 +44,7 @@ export function loadLookItem(handle: string): Promise<LookItem | null> {
   const hit = itemCache.get(handle);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.item;
   const item = getProductByHandle(handle)
-    .then((p) => (p ? toLookItem(p, shopProductPhoto(p)) : null))
+    .then((p) => (p ? toLookItem(p, shopCardPhoto(p)) : null))
     .catch((err) => {
       console.error(`[complete-look] product fetch failed: ${handle}`, err);
       itemCache.delete(handle);

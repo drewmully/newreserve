@@ -2,6 +2,25 @@ import type { ShopifyProduct } from "./shopify";
 import prepared from "./shopProductPhotos.json";
 
 /** Never show an old prepared photo after the merchant changes the catalog image. */
+type CardPhotoVariant = { availableForSale: boolean; currentlyNotInStock?: boolean; image?: string };
+
+/**
+ * Photo for a whole-product card (rails, gift grids, single-color cards).
+ * When no in-stock variant uses the catalog primary photo, show the first
+ * in-stock variant's own photo instead, so a card never leads with a color
+ * that can't ship. Color-specific views (PDP gallery, per-color cards) keep
+ * using shopProductPhoto.
+ */
+export function shopCardPhoto(p: Pick<ShopifyProduct, "slug" | "images"> & { variants?: CardPhotoVariant[] }): string {
+  const inStock = (p.variants ?? []).filter((v) => v.availableForSale && !v.currentlyNotInStock);
+  const primary = p.images[0];
+  if (inStock.length && !inStock.some((v) => !v.image || v.image === primary)) {
+    const lead = inStock.find((v) => v.image)?.image;
+    if (lead) return lead;
+  }
+  return shopProductPhoto(p);
+}
+
 export function shopProductPhoto(p: Pick<ShopifyProduct, "slug" | "images">): string {
   const photo = prepared.find((row) => row.slug === p.slug);
   return photo && photo.catalogPrimary === p.images[0]

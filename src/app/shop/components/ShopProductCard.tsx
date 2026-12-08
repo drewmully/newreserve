@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { ShopifyProduct } from "@/lib/shopify";
 import type { ShopSwatch } from "@/lib/shopColorCards";
 import { useMembership } from "../../context/MembershipContext";
-import { FULL_BLEED_POSITION, isFullBleedProduct, shopProductPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
+import { FULL_BLEED_POSITION, isFullBleedProduct, shopCardPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
 import { swatchBackground } from "@/lib/shopSwatches";
 import { money } from "@/lib/shopOutfit";
 
@@ -50,7 +50,7 @@ export function ShopProductCard({
   const swatch = product.swatches?.[active];
   const color = swatch?.color ?? product.cardColor;
   const variantId = swatch ? swatch.variantId : product.preferredVariantId;
-  const hero = swatch?.image || product.cardImage || shopProductPhoto(product);
+  const hero = swatch?.image || product.cardImage || shopCardPhoto(product);
   const cover = (swatch ? swatch.fit : product.cardImageFit) === "cover";
   const fullBleed = cover && isFullBleedProduct(product.slug);
   const href = variantId
