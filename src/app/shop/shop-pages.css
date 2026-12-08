@@ -11,7 +11,7 @@
 .shop-page-main {padding: 144px max(20px, calc((100vw - 1184px)/2)) 80px}
 .shop-page-heading {padding: 0 0 36px; border-bottom: 1px solid #ddd9d0; margin-bottom: 36px}
 .shop-page-heading h1 {font-family: var(--font-serif); font-size: clamp(34px,4vw,52px); letter-spacing: -.025em; line-height: 1.15}
-.shop-contact-direct {display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; font-size: 13px; line-height: 1.5; font-style: normal; color: #625e55}
+.shop-contact-direct {display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 12px; font-size: 13px; line-height: 1.5; font-style: normal; color: #625e55}
 .shop-contact-direct a {text-decoration: underline; text-underline-offset: 3px}
 .shop-page-heading p {font-size: 14px; line-height: 1.7; color: #625e55; margin-top: 14px; max-width: 540px}
 .shop-page-kicker {font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #5b613f; margin-bottom: 12px}
