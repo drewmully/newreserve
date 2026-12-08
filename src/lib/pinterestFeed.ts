@@ -114,6 +114,8 @@ function plain(text: string | undefined, max: number): string {
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&")
     .replace(/[\u2014\u2013]/g, "-")
+    // Storefront descriptions join paragraphs with no space ("easily.Bonded").
+    .replace(/([a-z][.!?])([A-Z])/g, "$1 $2")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);
@@ -125,9 +127,8 @@ function option(v: ShopifyProductVariant, name: RegExp): string | undefined {
 }
 
 function size(v: ShopifyProductVariant): string | undefined {
-  const s = option(v, /^size$/i);
-  if (s) return s;
-  const waist = option(v, /^waist$/i);
+  // Pants use Size (or Waist) for the waist plus a separate Inseam option.
+  const waist = option(v, /^(size|waist)$/i);
   const inseam = option(v, /^(inseam|length)$/i);
   if (waist && inseam) return `${waist}x${inseam}`;
   return waist ?? inseam;

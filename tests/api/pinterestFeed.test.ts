@@ -26,7 +26,7 @@ function product(overrides: Partial<ShopifyProduct> = {}): ShopifyProduct {
       { url: "https://cdn.shopify.com/iron-01.jpg", altText: "Rhone Fairway Polo, Iron" },
     ],
     taxonomyCategory: { id: "gid://shopify/TaxonomyCategory/aa-1-13-6", name: "Polos" },
-    description: "<p>Three-button placket &amp; <b>stretch</b> \u2014 all day.</p>",
+    description: "<p>Three-button placket &amp; <b>stretch</b> \u2014 all day.Made in Portugal.</p>",
     material: "",
     aboutBrand: "",
     whyWeLikeIt: "",
@@ -66,7 +66,7 @@ describe("pinterest feed items", () => {
       age_group: "adult",
       size: "M",
       color: "Navy",
-      description: "Three-button placket & stretch - all day.",
+      description: "Three-button placket & stretch - all day. Made in Portugal.",
     });
     expect(items[1].gtin).toBeUndefined();
   });
@@ -81,7 +81,7 @@ describe("pinterest feed items", () => {
 
   it("combines waist and inseam into one size", () => {
     const pants = product({
-      variants: [{ id: "gid://shopify/ProductVariant/9", title: "Khaki / 32 / 30", price: 118, reservePrice: 100, availableForSale: true, selectedOptions: [{ name: "Color", value: "Khaki" }, { name: "Waist", value: "32" }, { name: "Inseam", value: "30" }] }],
+      variants: [{ id: "gid://shopify/ProductVariant/9", title: "Khaki / 32 / 30", price: 118, reservePrice: 100, availableForSale: true, selectedOptions: [{ name: "Color", value: "Khaki" }, { name: "Size", value: "32" }, { name: "Inseam", value: "30" }] }],
     });
     expect(productToItems(pants)[0].size).toBe("32x30");
   });
