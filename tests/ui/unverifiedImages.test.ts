@@ -4,6 +4,8 @@ import {
   isUnverifiedImage,
   verifiedImageList,
   verifiedImageUrl,
+  verifiedProduct,
+  guideCardPhoto,
 } from "../../src/lib/unverifiedImages";
 import { buildColorCards } from "../../src/lib/shopColorCards";
 import { WEATHER_GUIDES } from "../../src/lib/wearGuideWeather";
@@ -54,23 +56,35 @@ describe("unverified Shopify Files images", () => {
     expect(verifiedImageList([{ url: `${CDN}mully-fall-2026-41.jpg` }])).toEqual([]);
   });
 
-  it("card photos for the chino and Commuter are vendor shots, cropped to cover", () => {
-    const one = (slug: string, color: string, url: string) =>
-      ({
-        slug, name: slug, brand: "B", price: 1, reservePrice: 1, collection: "Polo", description: "",
-        material: "", aboutBrand: "", whyWeLikeIt: "", sizing: "", variantId: "v",
-        images: [url], imageDetails: [{ url, altText: `${slug}, ${color}` }],
-        options: [{ name: "Color", values: [color] }],
-        variants: [{ id: "v", title: color, price: 1, reservePrice: 1, availableForSale: true, image: url, selectedOptions: [{ name: "Color", value: color }] }],
-      }) as unknown as ShopifyProduct;
+  const one = (slug: string, color: string, url: string) =>
+    ({
+      slug, name: slug, brand: "B", price: 1, reservePrice: 1, collection: "Polo", description: "",
+      material: "", aboutBrand: "", whyWeLikeIt: "", sizing: "", variantId: "v",
+      images: [url], imageDetails: [{ url, altText: `${slug}, ${color}` }],
+      options: [{ name: "Color", values: [color] }],
+      variants: [{ id: "v", title: color, price: 1, reservePrice: 1, availableForSale: true, image: url, selectedOptions: [{ name: "Color", value: color }] }],
+    }) as unknown as ShopifyProduct;
+
+  it("guide card photos for the chino and Commuter are vendor shots, cropped to cover", () => {
     const [chino, polo] = buildColorCards([
-      one("duckhead-classic-fit-gold-school-chino-khaki", "Khaki", `${CDN}DGC-K-1.jpg?v=1790961350`),
-      one("rhone-commuter-polo", "True Navy Oxford", `${CDN}RCP-TNO-1.jpg?v=1790961292`),
-    ]);
+      verifiedProduct(one("duckhead-classic-fit-gold-school-chino-khaki", "Khaki", `${CDN}mully-fall-2026-36.jpg?v=1`)),
+      verifiedProduct(one("rhone-commuter-polo", "True Navy Oxford", `${CDN}mully-fall-2026-22.jpg?v=1`)),
+    ]).map(guideCardPhoto);
     expect(chino.cardImage).toContain("DGC-K-1.jpg");
     expect(polo.cardImage).toContain("RCP-TNO-1.jpg");
     expect(polo.cardImage).toContain("crop=region");
     expect(polo.cardImageFit).toBe("cover");
+    expect(polo.imageDetails?.[0].altText).toBe("rhone-commuter-polo, True Navy Oxford");
+  });
+
+  it("the shop grid keeps full Shopify media (blocklist is guide-only)", () => {
+    const towel = one("winston-golf-tour-towel", "White / Green Stripes", `${CDN}mully-fall-2026-41.jpg?v=1`);
+    const [card] = buildColorCards([towel]);
+    expect(card.cardImage).toContain("mully-fall-2026-41.jpg");
+    expect(towel.images).toHaveLength(1);
+    const guideTowel = verifiedProduct(towel);
+    expect(guideTowel.images).toEqual([]);
+    expect(guideTowel.variants[0].image).toBeUndefined();
   });
 
   it("the rain outfit has no towel slot and still asks for four pieces", () => {

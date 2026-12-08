@@ -11,7 +11,6 @@
  */
 
 import { recordJourneyCart } from "./analytics/journeyClient";
-import { verifiedImageList, verifiedImageUrl } from "./unverifiedImages";
 
 export const PRO_SHOP_COLLECTION_HANDLE =
   process.env.NEXT_PUBLIC_SHOPIFY_PRO_SHOP_COLLECTION_HANDLE ??
@@ -352,15 +351,14 @@ function mapVariant(raw: RawVariant): ShopifyProductVariant {
     currentlyNotInStock: raw.currentlyNotInStock ?? false,
     sku: raw.sku || null,
     barcode: raw.barcode || null,
-    image: verifiedImageUrl(raw.image?.url) ?? undefined,
-    imageAltText: verifiedImageUrl(raw.image?.url) ? raw.image?.altText ?? null : null,
+    image: raw.image?.url,
+    imageAltText: raw.image?.altText ?? null,
     selectedOptions: raw.selectedOptions,
   };
 }
 
 function mapProduct(raw: RawProduct): ShopifyProduct {
   const variants = raw.variants.nodes.map(mapVariant);
-  const gallery = verifiedImageList(raw.images.nodes);
   const defaultVariant =
     variants.find((variant) => variant.availableForSale) ?? variants[0];
 
@@ -372,8 +370,8 @@ function mapProduct(raw: RawProduct): ShopifyProduct {
     collection: raw.productType || "Accessories",
     price: defaultVariant?.price ?? 0,
     reservePrice: defaultVariant?.reservePrice ?? 0,
-    images: gallery.map((img) => img.url),
-    imageDetails: gallery.map((img) => ({
+    images: raw.images.nodes.map((img) => img.url),
+    imageDetails: raw.images.nodes.map((img) => ({
       url: img.url,
       altText: img.altText ?? null,
     })),
@@ -426,9 +424,7 @@ function mapCart(raw: RawCart): ShopifyCart {
         price: line.cost && line.quantity > 0 ? parseFloat(line.cost.totalAmount.amount) / line.quantity : retailPrice,
         retailPrice,
         // The chosen color's photo, not the product's first (often another color).
-        image:
-          verifiedImageUrl(line.merchandise.image?.url) ??
-          verifiedImageList(line.merchandise.product.images.nodes)[0]?.url,
+        image: line.merchandise.image?.url ?? line.merchandise.product.images.nodes[0]?.url,
         quantity: line.quantity,
       };
     }),

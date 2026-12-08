@@ -59,3 +59,46 @@ export function verifiedImageList<T extends { url: string }>(images: T[]): T[] {
   }
   return out;
 }
+
+/* ------------------------------------------------------------------ */
+/* Guide-scoped use (CMO, 12/8): the blocklist applies to the wear      */
+/* guides and hubs only. PDPs, /shop and collection grids keep the full */
+/* Shopify media so every product stays sellable.                       */
+/* ------------------------------------------------------------------ */
+
+type ProductLike = {
+  slug: string;
+  images: string[];
+  imageDetails?: { url: string; altText?: string | null }[];
+  variants: { image?: string; imageAltText?: string | null }[];
+};
+
+/** A copy of the product with unverified images swapped or dropped. */
+export function verifiedProduct<P extends ProductLike>(product: P): P {
+  const details: { url: string; altText?: string | null }[] =
+    product.imageDetails ?? product.images.map((url) => ({ url, altText: null }));
+  const gallery = verifiedImageList(details);
+  return {
+    ...product,
+    images: gallery.map((img) => img.url),
+    ...(product.imageDetails ? { imageDetails: gallery } : {}),
+    variants: product.variants.map((v) => {
+      const image = verifiedImageUrl(v.image);
+      return { ...v, image: image ?? undefined, imageAltText: image ? v.imageAltText ?? null : null };
+    }),
+  };
+}
+
+/**
+ * Guide card photos for the swapped products. The vendor shots are on-model,
+ * so they fill the frame; the Commuter crop keeps the face out of the square.
+ */
+const GUIDE_CARD_PHOTOS: Record<string, string> = {
+  "duckhead-classic-fit-gold-school-chino-khaki": `${CDN}DGC-K-1.jpg?v=1790961350`,
+  "rhone-commuter-polo": `${CDN}RCP-TNO-1.jpg?v=1790961292&crop=region&crop_left=70&crop_top=400&crop_width=1060&crop_height=1060`,
+};
+
+export function guideCardPhoto<C extends { slug: string; cardImage?: string; cardImageFit?: "cover" }>(card: C): C {
+  const photo = GUIDE_CARD_PHOTOS[card.slug];
+  return photo ? { ...card, cardImage: photo, cardImageFit: "cover" } : card;
+}

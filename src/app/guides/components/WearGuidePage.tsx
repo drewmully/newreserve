@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getCollectionProducts } from "@/lib/shopify";
 import { buildColorCards, type ShopColorCard } from "@/lib/shopColorCards";
+import { guideCardPhoto, verifiedProduct } from "@/lib/unverifiedImages";
 import { canonical, SITE_URL } from "@/lib/seo";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import {
@@ -46,7 +47,9 @@ async function loadOutfit(guide: WearGuide): Promise<OutfitPick<ShopColorCard>[]
   const byCollection: Record<string, ShopColorCard[]> = {};
   await Promise.all(handles.map(async (h) => {
     try {
-      byCollection[h] = buildColorCards(inStockProducts(await getCollectionProducts(h)));
+      // Guides only render verified photos (see unverifiedImages.ts).
+      const products = inStockProducts(await getCollectionProducts(h)).map(verifiedProduct);
+      byCollection[h] = buildColorCards(products).map(guideCardPhoto);
     } catch (err) {
       console.error(`[wear guide] ${guide.slug} collection ${h} unavailable`, err);
       byCollection[h] = [];
