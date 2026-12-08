@@ -108,12 +108,38 @@ export function isPreparedCard(url: string): boolean {
   return /^mully-(fall|winter|spring|summer|holiday)-\d{4}-\d+\.(jpe?g|png|webp)$/i.test(file);
 }
 
+/**
+ * Image files the CMO has not cleared for Pinterest (file name without
+ * extension). Variants with no other photo are left out of the feed.
+ */
+export const BLOCKED_IMAGE_FILES = new Set([
+  "mully-fall-2026-36",
+  "mully-fall-2026-41",
+  "mully-fall-2026-22",
+  "OLS-O-1",
+  "OQZ-HG-1",
+  "DLD-S-3",
+  "DLD-S-4",
+  "DLD-UG-1",
+  "qg-bristol-navy-01",
+  "RCP-TNO-2",
+  "RCP-TNO-3",
+  "RCP-TNO-4",
+  "RCP-TNO-5",
+  "rhone-back-nine-knit-polo-toasted-oat-04",
+]);
+
+export function isBlockedImage(url: string): boolean {
+  const file = (url.split("/").pop() ?? "").split("?")[0].replace(/\.[a-z0-9]+$/i, "");
+  return BLOCKED_IMAGE_FILES.has(file);
+}
+
 type Photo = { url: string; altText?: string | null };
 
 /** Product media usable in the feed: no prepared cards, no promo graphics. */
 export function productPhotos(product: ShopifyProduct): Photo[] {
   const details: Photo[] = product.imageDetails ?? product.images.map((url) => ({ url, altText: null }));
-  return details.filter((d) => !isPreparedCard(d.url) && !isPromoImage(d.url, d.altText));
+  return details.filter((d) => !isPreparedCard(d.url) && !isBlockedImage(d.url) && !isPromoImage(d.url, d.altText));
 }
 
 const colorOf = (v: ShopifyProductVariant) =>

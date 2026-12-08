@@ -5,6 +5,7 @@ import {
   exclusionReason,
   feedTitle,
   googleCategory,
+  isBlockedImage,
   isPreparedCard,
   isPromoImage,
   itemsToRss,
@@ -146,6 +147,22 @@ describe("pinterest feed images", () => {
     expect(xml).not.toMatch(/mully-fall-2026-/);
     expect(items.find((i) => i.color === "Navy")!.image_link).toBe("https://cdn.shopify.com/navy-01.jpg");
     expect(items.find((i) => i.color === "Iron")!.image_link).toBe("https://cdn.shopify.com/iron-01.jpg");
+  });
+
+  it("skips CMO-blocked image files and drops variants left with no photo", () => {
+    expect(isBlockedImage("https://cdn.shopify.com/s/files/1/x/files/OLS-O-1.jpg?v=1790961369")).toBe(true);
+    expect(isBlockedImage("https://cdn.shopify.com/s/files/1/x/files/OLS-O-2.jpg?v=1")).toBe(false);
+    const p = withCard({
+      imageDetails: [
+        { url: "https://cdn.shopify.com/files/RCP-TNO-2.jpg?v=1", altText: "Rhone Fairway Polo, Navy" },
+        { url: "https://cdn.shopify.com/files/RCP-TNO-6.jpg?v=1", altText: "Rhone Fairway Polo, Navy, detail view 1" },
+        { url: "https://cdn.shopify.com/files/OLS-O-1.jpg?v=1", altText: "Rhone Fairway Polo, Iron" },
+      ],
+    });
+    const items = productToItems(p);
+    expect(items.map((i) => i.color)).toEqual(["Navy", "Navy"]);
+    expect(itemsToRss(items)).not.toMatch(/RCP-TNO-2|OLS-O-1/);
+    expect(items[0].image_link).toBe("https://cdn.shopify.com/files/RCP-TNO-6.jpg?v=1");
   });
 
   it("drops a variant when its color has no product photo", () => {
