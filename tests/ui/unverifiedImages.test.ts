@@ -7,17 +7,27 @@ import {
 } from "../../src/lib/unverifiedImages";
 import { buildColorCards } from "../../src/lib/shopColorCards";
 import { WEATHER_GUIDES } from "../../src/lib/wearGuideWeather";
+import { DRESS_CODE_GUIDES } from "../../src/lib/wearGuideCourses";
 import type { ShopifyProduct } from "../../src/lib/shopify";
 
 const CDN = "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/";
 
 describe("unverified Shopify Files images", () => {
-  it("lists the three files the CMO pulled", () => {
+  it("lists the files the CMO pulled", () => {
     expect([...UNVERIFIED_IMAGE_FILES].sort()).toEqual([
+      "dld-s-3.jpg",
+      "dld-s-4.jpg",
+      "dld-ug-1.jpg",
       "mully-fall-2026-22.jpg",
       "mully-fall-2026-36.jpg",
       "mully-fall-2026-41.jpg",
+      "ols-o-1.jpg",
+      "oqz-hg-1.jpg",
+      "qg-bristol-navy-01.jpg",
     ]);
+    for (const keep of ["05", "08", "16", "29", "33"]) {
+      expect(isUnverifiedImage(`${CDN}mully-fall-2026-${keep}.jpg?v=1`)).toBe(false);
+    }
   });
 
   it("swaps each to the vendor shot for the same variant, or drops it", () => {
@@ -63,6 +73,12 @@ describe("unverified Shopify Files images", () => {
     const slots = rain.outfit.slots;
     expect(slots).toHaveLength(4);
     expect(slots.some((s) => s.productTypes.includes("Golf Towel"))).toBe(false);
-    expect(slots[3].prefer).toEqual(["technically-golf-nio-half-zip"]);
+    expect(slots[3].prefer).toEqual(["duckhead-long-drive-performance-five-pocket"]);
+  });
+
+  it("no course prefers the Bristol sweater", () => {
+    for (const g of DRESS_CODE_GUIDES) {
+      for (const s of g.outfit.slots) expect(s.prefer ?? []).not.toContain("quiet-golf-bristol-polo-sweater");
+    }
   });
 });

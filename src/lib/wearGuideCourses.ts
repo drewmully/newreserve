@@ -231,7 +231,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("Pinehurst", { climate: "mild", shirt: "Collared shirt", layer: "Sweater for a Sandhills morning", outer: "Vest", pants: "Pants that also work at dinner", prefer: { base: [P.oxford], mid: [P.bristol], outer: [P.merinoVest], bottoms: [P.chino] } }),
+    outfit: courseOutfit("Pinehurst", { climate: "mild", shirt: "Collared shirt", layer: "Layer for a Sandhills morning", outer: "Vest", pants: "Pants that also work at dinner", prefer: { base: [P.oxford], mid: [P.merinoQz], outer: [P.merinoVest], bottoms: [P.chino] } }),
     faqs: [
       { q: "Can you wear jeans at Pinehurst?", a: "Not on the course or the driving range. At the 1895 Grille, the Carolina Dining Room and Wiregrass, tasteful denim is part of the smart casual dress code." },
       { q: "Can you wear shorts at Pinehurst?", a: "On the course, yes: the FAQ recommends well-kept pants or shorts with a belt. At the 1895 Grille and the Carolina Dining Room, shorts are not permitted. Wiregrass permits them." },
@@ -691,7 +691,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("Pasatiempo", { climate: "cool", shirt: "Shirt with sleeves and a collar (tucked in)", pants: "Slacks (no cargo or denim)", layer: "Layer for a Santa Cruz morning", outer: "Vest for the marine layer", prefer: { base: [P.remy], mid: [P.bristol], outer: [P.merinoVest], bottoms: [P.chino] } }),
+    outfit: courseOutfit("Pasatiempo", { climate: "cool", shirt: "Shirt with sleeves and a collar (tucked in)", pants: "Slacks (no cargo or denim)", layer: "Layer for a Santa Cruz morning", outer: "Vest for the marine layer", prefer: { base: [P.remy], mid: [P.merinoQz], outer: [P.merinoVest], bottoms: [P.chino] } }),
     faqs: [
       { q: "Can you wear a hoodie at Pasatiempo?", a: "Yes, a golf brand hoodie is on the permitted list for men." },
       { q: "Can you wear jeans at Pasatiempo?", a: "No. Denim pants are not permitted for men, and denim pants or skirts are not permitted for women." },

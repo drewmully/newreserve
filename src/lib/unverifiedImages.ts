@@ -14,6 +14,14 @@ export const UNVERIFIED_IMAGE_REPLACEMENTS: Record<string, string | null> = {
   "mully-fall-2026-22.jpg": `${CDN}RCP-TNO-1.jpg?v=1790961292`,
   // Winston Golf Tour Towel, White / Green Stripes: no vendor shot in Shopify media
   "mully-fall-2026-41.jpg": null,
+  // Named like vendor files but not vendor photos (Carl, 12/8). Dropped from
+  // every gallery and card; each product keeps its verified primary photo.
+  "ols-o-1.jpg": null, // Olydoe Pima Long Sleeve Polo, Oceana
+  "oqz-hg-1.jpg": null, // Olydoe Merino Ponte Quarter Zip, Highland Green
+  "dld-s-3.jpg": null, // Duck Head Long Drive, Stone
+  "dld-s-4.jpg": null, // Duck Head Long Drive, Stone
+  "dld-ug-1.jpg": null, // Duck Head Long Drive, Ultimate Grey
+  "qg-bristol-navy-01.jpg": null, // Quiet Golf Bristol Polo Sweater, Navy
 };
 
 export const UNVERIFIED_IMAGE_FILES = Object.keys(UNVERIFIED_IMAGE_REPLACEMENTS);
