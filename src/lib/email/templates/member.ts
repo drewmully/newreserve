@@ -16,7 +16,7 @@ You just joined the top tier at Mully. Thank you. Seriously.
 
 Here's everything that's now yours:
 
-* Everything in Access (15% off, free 2-day shipping, Drops, Club network, Benefits)
+* Everything in Access (15% off, free size exchanges, Drops, Club network, Benefits)
 
 * Your quarterly Reserve, premium gear handpicked for your profile, shipped to your door
 
@@ -24,7 +24,7 @@ Here's everything that's now yours:
 
 * First-priority access on all limited releases
 
-Your first Reserve ships within the first few weeks. To make sure we nail it, we'll be building your profile. The more we know about your preferences, the better your Reserve gets each quarter.
+We'll email you tracking as soon as your first Reserve ships. To make sure we nail it, we'll be building your profile. The more we know about your preferences, the better your Reserve gets each quarter.
 
 Quick question to kick things off: what's your style on the course? Classic and clean, or do you like to stand out? Helps us dial in your first quarter.
 
@@ -78,7 +78,7 @@ export const member_4: EmailTemplate = (firstName) => ({
   subject: "Your first Reserve is almost ready",
   text: `${hi(firstName)}
 
-Your first Reserve ships in about two weeks and I wanted to give you a heads up.
+Your first Reserve is coming together and I wanted to give you a heads up. We'll email you tracking as soon as it ships.
 
 We're putting the finishing touches on it now. Without giving too much away, I think you're going to be really happy with what's inside.
 
