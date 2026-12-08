@@ -100,6 +100,8 @@ export interface ShopifyProduct {
   reservePrice: number;
   images: string[];
   imageDetails?: ShopifyProductImage[];
+  /** Shopify Standard Product Taxonomy category (null when unset). */
+  taxonomyCategory?: { id: string; name: string } | null;
   description: string;
   material: string;
   aboutBrand: string;
@@ -256,6 +258,7 @@ interface RawProduct {
   title: string;
   vendor: string;
   productType: string;
+  category?: { id: string; name: string } | null;
   description: string;
   tags: string[];
   options: Array<{ name: string; values: string[] }>;
@@ -371,6 +374,7 @@ function mapProduct(raw: RawProduct): ShopifyProduct {
     price: defaultVariant?.price ?? 0,
     reservePrice: defaultVariant?.reservePrice ?? 0,
     images: raw.images.nodes.map((img) => img.url),
+    taxonomyCategory: raw.category ?? null,
     imageDetails: raw.images.nodes.map((img) => ({
       url: img.url,
       altText: img.altText ?? null,
@@ -439,6 +443,7 @@ const PRODUCT_FIELDS = `
   title
   vendor
   productType
+  category { id name }
   description
   tags
   options {
