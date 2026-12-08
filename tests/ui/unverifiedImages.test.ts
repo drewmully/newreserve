@@ -24,6 +24,10 @@ describe("unverified Shopify Files images", () => {
       "ols-o-1.jpg",
       "oqz-hg-1.jpg",
       "qg-bristol-navy-01.jpg",
+      "rcp-tno-2.jpg",
+      "rcp-tno-3.jpg",
+      "rcp-tno-4.jpg",
+      "rcp-tno-5.jpg",
     ]);
     for (const keep of ["05", "08", "16", "29", "33"]) {
       expect(isUnverifiedImage(`${CDN}mully-fall-2026-${keep}.jpg?v=1`)).toBe(false);

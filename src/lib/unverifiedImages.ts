@@ -22,6 +22,10 @@ export const UNVERIFIED_IMAGE_REPLACEMENTS: Record<string, string | null> = {
   "dld-s-4.jpg": null, // Duck Head Long Drive, Stone
   "dld-ug-1.jpg": null, // Duck Head Long Drive, Ultimate Grey
   "qg-bristol-navy-01.jpg": null, // Quiet Golf Bristol Polo Sweater, Navy
+  "rcp-tno-2.jpg": null, // Rhone Commuter Polo, True Navy Oxford (only -1 is verified)
+  "rcp-tno-3.jpg": null,
+  "rcp-tno-4.jpg": null,
+  "rcp-tno-5.jpg": null,
 };
 
 export const UNVERIFIED_IMAGE_FILES = Object.keys(UNVERIFIED_IMAGE_REPLACEMENTS);
