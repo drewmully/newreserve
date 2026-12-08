@@ -13,7 +13,7 @@ export const metadata = {
 export default function ShippingPolicyPage() {
   return (
     <article>
-      <PolicyHeader title="Shipping Policy" updated="February 1, 2026" />
+      <PolicyHeader title="Shipping Policy" updated="[DATE OF APPROVAL]" />
 
       <div className="policy-prose">
         <p>
@@ -27,22 +27,17 @@ export default function ShippingPolicyPage() {
 
         <h2>Shipping Methods &amp; Rates</h2>
 
-        <h3>Reserve Member Tier</h3>
+        <h3>Shop orders</h3>
         <ul>
-          <li><strong>Free 2-day shipping</strong> on all orders, no minimum.</li>
-          <li>Priority processing: your order ships first.</li>
-        </ul>
-
-        <h3>Reserve Access Tier</h3>
-        <ul>
-          <li><strong>Free 2-day shipping</strong> on all orders, no minimum.</li>
-        </ul>
-
-        <h3>Free Tier</h3>
-        <ul>
-          <li><strong>Standard shipping (5 to 7 business days):</strong> $5.95 per order.</li>
-          <li><strong>Free standard shipping</strong> on orders over $75.</li>
+          <li><strong>Standard shipping:</strong> [RATE PENDING: real Shopify standard rate from Drew or Jack].</li>
           <li><strong>Expedited 2-day shipping:</strong> $12.95 per order.</li>
+          <li><strong>Free shipping on your first order</strong> of $100 or more (one-time purchases, once per customer). It&rsquo;s applied in your bag.</li>
+          <li>[MEMBER SHIPPING BENEFIT PENDING: Drew to confirm whether Access or Reserve Members get free or 2-day shipping on shop orders.]</li>
+        </ul>
+
+        <h3>Reserve</h3>
+        <ul>
+          <li><strong>Each quarterly Reserve ships for $15.50.</strong> [PENDING DREW CONFIRMATION]</li>
         </ul>
 
         <h2>Shipping Coverage</h2>
@@ -57,7 +52,7 @@ export default function ShippingPolicyPage() {
 
         <h2>Reserve Shipments</h2>
         <p>
-          Quarterly Reserve shipments for the Reserve Member tier ship at the beginning of each quarter (January, April, July, October). You&rsquo;ll receive a tracking notification when your shipment ships. Reserve shipments always ship free via 2-day delivery.
+          Quarterly Reserve shipments for the Reserve Member tier ship at the beginning of each quarter (January, April, July, October). You&rsquo;ll receive a tracking notification when your shipment ships. Shipping for each Reserve is listed above.
         </p>
 
         <h2>Delivery Issues</h2>
