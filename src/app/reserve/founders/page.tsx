@@ -25,7 +25,7 @@ import {
 export const metadata: Metadata = {
   title: "Reserve Founders Shortlist, Mully",
   description:
-    "300 spots. One batch. Ships May 27. Lock in your founders pricing for the Reserve Box quarterly experience.",
+    "300 spots. One batch. Ships May 27. Lock in your founders pricing for the quarterly Reserve.",
   robots: { index: false, follow: false }, // shortlist-only, keep out of search
 };
 

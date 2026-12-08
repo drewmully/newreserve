@@ -102,7 +102,7 @@ export function FirstBoxWelcomeDrawer() {
               id="first-box-title"
               className="font-serif text-2xl md:text-[2rem] text-obsidian leading-tight mb-3"
             >
-              Welcome in. Your first box ships next.
+              Welcome in. Your first Reserve ships next.
             </h2>
             <p className="text-sm text-obsidian/70 leading-relaxed mb-6">
               Quick sizing read so the next drop fits like it should. Two

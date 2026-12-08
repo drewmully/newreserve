@@ -93,7 +93,7 @@ interface TierConfig {
 const TIERS: TierConfig[] = [
   {
     id: "discovery",
-    eyebrow: "Introductory box",
+    eyebrow: "Introductory Reserve",
     title: "Discovery",
     firstBoxPrice: "$50",
     positioning:
@@ -109,7 +109,7 @@ const TIERS: TierConfig[] = [
   },
   {
     id: "signature",
-    eyebrow: "Enhanced box",
+    eyebrow: "Enhanced Reserve",
     title: "Signature Preview",
     firstBoxPrice: "$125",
     positioning:
@@ -126,7 +126,7 @@ const TIERS: TierConfig[] = [
   },
   {
     id: "reserve",
-    eyebrow: "Full first box",
+    eyebrow: "Full first Reserve",
     title: "Reserve Collection",
     firstBoxPrice: "$250",
     positioning:
@@ -162,20 +162,20 @@ const FAQ: { q: string; a: string }[] = [
     a: "Discovery introduces the format with a single hero piece and supporting accessories. Reserve Collection is the complete quarterly edit. Same curation, different scope.",
   },
   {
-    q: "What happens after my first box?",
-    a: "Every membership renews as the full Reserve Collection at $250 per quarter. Your first-box choice only determines what arrives on shipment one.",
+    q: "What happens after my first Reserve?",
+    a: "Every membership renews as the full Reserve Collection at $250 per quarter. Your first-Reserve choice only determines what arrives on shipment one.",
   },
   {
     q: "Can I skip a quarter or cancel?",
     a: "Yes. Skip any quarter from your dashboard, or cancel any time before the next cycle.",
   },
   {
-    q: "Who curates the box?",
+    q: "Who curates the Reserve?",
     a: "Our editorial team, who play the game. Every shipment is built against your quiz answers by hand.",
   },
   {
     q: "Which brands are in the rotation?",
-    a: "The rotation stays at the caliber you would expect from a premium golf edit. Familiar names alongside the pieces we go find so the box does not read like a display shelf.",
+    a: "The rotation stays at the caliber you would expect from a premium golf edit. Familiar names alongside the pieces we go find so the Reserve does not read like a display shelf.",
   },
   {
     q: "How does shipping work?",
@@ -360,7 +360,7 @@ export default function DiscoverLPClient() {
                   Mully Reserve
                 </div>
                 <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.05]">
-                  Discover your first box.
+                  Discover your first Reserve.
                 </h1>
                 <p className="mt-5 text-base sm:text-lg text-bone/85 leading-relaxed">
                   Three ways into one membership. Pick your first
@@ -399,7 +399,7 @@ export default function DiscoverLPClient() {
               tier cards still fit above the fold at 1440×900. */}
           <div className="text-center mb-6 sm:mb-8">
             <div className="text-[10px] tracking-[0.28em] uppercase text-forest/60 mb-3">
-              Choose your first box
+              Choose your first Reserve
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl text-forest">
               One membership. Three ways in.
@@ -502,7 +502,7 @@ export default function DiscoverLPClient() {
                   href="#tiers"
                   className="inline-block bg-forest hover:bg-forest/90 text-bone py-3 px-8 rounded-md text-sm font-medium tracking-wide transition"
                 >
-                  Choose your first box
+                  Choose your first Reserve
                 </a>
               </div>
             </div>
@@ -844,7 +844,7 @@ function TierCard({
           <span className="font-serif text-3xl text-forest">
             {tier.firstBoxPrice}
           </span>
-          <span className="text-xs text-charcoal/60">first box</span>
+          <span className="text-xs text-charcoal/60">first Reserve</span>
         </div>
 
         {/* Body copy. min-h reduced from 8rem to 5rem — the three copies
@@ -929,7 +929,7 @@ function TrustStrip() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6h9.75a2.25 2.25 0 012.25 2.25v9m-12 0h13.5m-13.5 0a1.5 1.5 0 01-1.5-1.5V6.75m1.5 10.5a1.5 1.5 0 001.5-1.5v-.75m15-8.25v9a1.5 1.5 0 01-1.5 1.5m1.5-10.5h-4.5a2.25 2.25 0 00-2.25 2.25v.75m6.75-3l-3-3m3 3l-3 3" />
         </svg>
       ),
-      label: "Free US shipping on every box",
+      label: "Free size exchanges",
     },
     {
       icon: (
@@ -1011,28 +1011,28 @@ function Timeline({ selectedTier }: { selectedTier: DiscoverTier | null }) {
     const b4 = plus(270);
     return [
       {
-        boxLabel: "Box 1",
+        boxLabel: "Reserve 1",
         date: fmt(today),
         title: tierMeta.label,
         price: tierMeta.price,
         highlight: true,
       },
       {
-        boxLabel: "Box 2",
+        boxLabel: "Reserve 2",
         date: fmt(b2),
         title: `Reserve ${seasonFromDate(b2)} Collection`,
         price: "$250",
         highlight: false,
       },
       {
-        boxLabel: "Box 3",
+        boxLabel: "Reserve 3",
         date: fmt(b3),
         title: `Reserve ${seasonFromDate(b3)} Collection`,
         price: "$250",
         highlight: false,
       },
       {
-        boxLabel: "Box 4",
+        boxLabel: "Reserve 4",
         date: fmt(b4),
         title: `Reserve ${seasonFromDate(b4)} Collection`,
         price: "$250",

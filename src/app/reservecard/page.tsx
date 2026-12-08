@@ -483,7 +483,7 @@ export default function ReserveCardPage() {
                       <div className="border-t border-bone/10 pt-4">
                         <ul className="space-y-2">
                           <FeatureItem text="Everything in Access" light />
-                          <FeatureItem text="Curated member boxes" light />
+                          <FeatureItem text="A curated Reserve each quarter" light />
                           <FeatureItem text="Personalized fit profile" light />
                           <FeatureItem text="Priority release access" light />
                           <FeatureItem text="Concierge booking support" light />
