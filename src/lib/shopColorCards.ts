@@ -26,6 +26,12 @@ const CDN = "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/";
 const CARD_IMAGE_OVERRIDES: Record<string, Record<string, string>> = {
   "olydoe-pima-long-sleeve-polo": { "Snow White": `${CDN}OLS-SW-1.jpg?v=1790961368` },
   "olydoe-oxford-pique-polo": { "Snow White / Ghost Gray": `${CDN}OOP-SWG-1.jpg?v=1790961364` },
+  // Vendor shots replacing unverified photos (see unverifiedImages.ts). "*" is
+  // the single-color card. The Commuter crop keeps the face out of the square.
+  "duckhead-classic-fit-gold-school-chino-khaki": { "*": `${CDN}DGC-K-1.jpg?v=1790961350` },
+  "rhone-commuter-polo": {
+    "*": `${CDN}RCP-TNO-1.jpg?v=1790961292&crop=region&crop_left=70&crop_top=400&crop_width=1060&crop_height=1060`,
+  },
 };
 
 /**
@@ -40,7 +46,8 @@ function colorCardsFor(product: ShopifyProduct): ShopColorCard[] {
     const img = d.cardImage ?? d.images[0];
     if (!img || seen.has(img)) continue;
     seen.add(img);
-    const override = d.cardColor ? CARD_IMAGE_OVERRIDES[product.slug]?.[d.cardColor] : undefined;
+    const overrides = CARD_IMAGE_OVERRIDES[product.slug];
+    const override = overrides?.[display.length > 1 && d.cardColor ? d.cardColor : "*"];
     cards.push({
       ...product,
       displayKey: d.displayKey,

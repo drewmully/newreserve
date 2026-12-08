@@ -308,7 +308,7 @@ export const WEATHER_GUIDES: WearGuide[] = [
         { slot: "base", label: "Base: moisture-managing polo", collection: "shop-tops", productTypes: ["Polo"], max: 1, handles: ["rhone-commuter-polo"] },
         { slot: "mid", label: "Mid: quarter-zip", collection: "shop-outerwear", productTypes: ["Quarter Zip", "Half Zip"], max: 1 },
         { slot: "outer", label: "Outer: vest with a water-repellent (DWR) finish", collection: "shop-outerwear", productTypes: ["Vest"], max: 1, handles: ["rhone-voyage-down-vest"] },
-        { slot: "accessories", label: "A towel for your grips", collection: "shop-accessories", productTypes: ["Golf Towel"], max: 1 },
+        { slot: "mid", label: "Spare mid: a second thin zip to swap in if the first gets damp", collection: "shop-outerwear", productTypes: ["Half Zip", "Quarter Zip"], max: 1, prefer: ["technically-golf-nio-half-zip"] },
       ],
     },
     faqs: [
