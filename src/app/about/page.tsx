@@ -37,7 +37,7 @@ export default function AboutPage() {
         <div className="about__heroText">
           <p className="about__kick">About Mully</p>
           <h1>Better golf clothes, picked by people who play.</h1>
-          <p className="about__lede">Mully is a golf apparel and gear shop, and the team behind Mully Reserve. Every piece we carry is selected by Mully, from brands worth knowing like Greyson, Rhone, Quiet Golf, Field Day and Penfold. Mully, formerly Mullybox, is built in Detroit.</p>
+          <p className="about__lede">Mully is a golf apparel and gear shop, and the team behind Mully Reserve. Every piece we carry is selected by Mully, from brands like Rhone, Olydoe, Duck Head and Quiet Golf. Mully, formerly Mullybox, is built in Detroit.</p>
         </div>
       </section>
 
