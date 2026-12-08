@@ -21,11 +21,11 @@ export const metadata: Metadata = {
   alternates: canonical("/lp/gift"),
   title: "Mully Reserve Gift — The Golf Gift That Lasts",
   description:
-    "The hand-curated golf box every golfer secretly wants. More value inside than what you pay. Better than a gift card.",
+    "The hand-curated golf Reserve every golfer secretly wants. More value inside than what you pay. Better than a gift card.",
   openGraph: {
-    title: "Mully Reserve Gift — The Curated Golf Box",
+    title: "Mully Reserve Gift — The Curated Golf Reserve",
     description:
-      "A hand-curated quarterly box of premium golf brands. The gift every golfer wants.",
+      "A hand-curated quarterly Reserve of premium golf brands. The gift every golfer wants.",
     images: ["/real/season-grid.webp"],
   },
 };

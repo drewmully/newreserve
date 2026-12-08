@@ -511,7 +511,7 @@ export default function MulliganPage() {
                       <div className="border-t border-bone/10 pt-4">
                         <ul className="space-y-2">
                           <FeatureItem text="Everything in Access" light />
-                          <FeatureItem text="Curated member boxes" light />
+                          <FeatureItem text="A curated Reserve each quarter" light />
                           <FeatureItem text="Personalized fit profile" light />
                           <FeatureItem text="Priority release access" light />
                           <FeatureItem text="Concierge booking support" light />
@@ -610,7 +610,7 @@ export default function MulliganPage() {
                 Welcome back.
               </h1>
               <p className="text-sm text-charcoal/55 leading-relaxed mb-6 max-w-xs mx-auto">
-                {selectedPlan === "member" && "We've got your re-activation on file. Reserve Members are not charged until your box ships — estimated before the end of May."}
+                {selectedPlan === "member" && "We've got your re-activation on file. Reserve Members are not charged until your Reserve ships — estimated before the end of May."}
                 {selectedPlan === "access" && "Your Reserve Access re-activation is on the way. We'll be in touch with next steps."}
               </p>
 

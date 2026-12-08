@@ -103,7 +103,7 @@ export default function FoundersLandingClient({
       return greetingName
         ? `${greetingName}, your Founders invite is live.`
         : "Your Founders invite is live.";
-    return "Reserve Box, First Batch, May 27.";
+    return "Reserve, First Batch, May 27.";
   }, [tier, isInvited, greetingName]);
 
   const subhead = useMemo(() => {
@@ -111,7 +111,7 @@ export default function FoundersLandingClient({
       return "We picked 300 founders to ship the first batch. You're one of them, claim your spot below.";
     if (isInvited)
       return "300 spots in the first batch. Founders pricing locks in your $50 off and your place in the May 27 shipment.";
-    return "A curated quarterly box from Mully. Reserve Members get our best fits, picked for them.";
+    return "A curated quarterly Reserve from Mully. Reserve Members get our best fits, picked for them.";
   }, [tier, isInvited]);
 
   const showDiscount = isInvited;
@@ -360,7 +360,7 @@ export default function FoundersLandingClient({
                 First Batch
               </div>
               <div className="text-sm">
-                Quarterly Reserve Box · 4-6 curated pieces
+                Quarterly Reserve · 4-6 curated pieces
               </div>
             </div>
           </div>
@@ -391,7 +391,7 @@ export default function FoundersLandingClient({
                 },
                 {
                   k: "First batch",
-                  v: `Only 300 boxes ship in the first wave on ${formatShipDate(meta.deadline)}. After that, the wait begins.`,
+                  v: `Only 300 Reserves ship in the first wave on ${formatShipDate(meta.deadline)}. After that, the wait begins.`,
                 },
                 {
                   k: "Founders pricing",
@@ -440,7 +440,7 @@ export default function FoundersLandingClient({
               ["1", "Claim your spot", "Pay now or reply to hold for 48 hours."],
               ["2", "Tell us your fit", "Quick onboarding, sizes, style, what to avoid."],
               ["3", "We curate", "Our stylists pick 4-6 pieces tailored to your fit and style profile."],
-              ["4", "Box ships May 27", "Try everything at home. Swap anything that does not feel right."],
+              ["4", "Your Reserve ships May 27", "Try everything at home. Swap anything that does not feel right."],
             ].map(([n, t, d]) => (
               <li
                 key={n}
@@ -580,7 +580,7 @@ export default function FoundersLandingClient({
         <div className="space-y-4">
           {[
             {
-              q: "What's actually in the box?",
+              q: "What's actually in a Reserve?",
               a: "Four to six curated pieces for your season, shirts, layers, accessories, picked based on the fit and style profile you set during onboarding. Try everything at home and swap anything that does not feel right.",
             },
             {

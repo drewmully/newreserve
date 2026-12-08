@@ -188,11 +188,11 @@ export default function ChoosePlanPage() {
                 <p className="text-sm text-bone/70 mb-5 leading-relaxed">
                   4&ndash;6 hand-picked pieces from Rhone, Olydoe, Quiet Golf
                   and more. $300+ retail value, every quarter. Free shipping.
-                  Cancel anytime after your first box.
+                  Cancel anytime after your first quarter.
                 </p>
                 <div className="border-t border-bone/10 pt-5">
                   <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 mb-6">
-                    <FeatureItem text="Quarterly curated box" light />
+                    <FeatureItem text="Quarterly curated Reserve" light />
                     <FeatureItem text="Everything in Digital" light />
                     <FeatureItem text="Free shipping" light />
                     <FeatureItem text="Exchange anything, free*" light />
@@ -206,7 +206,7 @@ export default function ChoosePlanPage() {
                   >
                     {submittingTier === "member"
                       ? "Loading checkout..."
-                      : "Start the Curated Box"}
+                      : "Start Reserve"}
                   </button>
                 </div>
               </div>

@@ -156,7 +156,7 @@ const REWARD_HEADLINE: Record<BadgeKey, { eyebrow: string; reward: string; subli
   first_dozen: {
     eyebrow: "Sponsorship 1",
     reward: "A dozen Pro V1s.",
-    subline: "For you, and another dozen for them. Shipped with their first quarterly box.",
+    subline: "For you, and another dozen for them. Shipped with their first Reserve.",
   },
   foursome: {
     eyebrow: "Three in 30 days",
@@ -197,7 +197,7 @@ export function SponsorshipsTab() {
   const handleShare = (channel: "sms" | "email" | "x") => {
     if (!data) return;
     trackEvent("sponsorship_link_shared", { code: data.code, channel });
-    const msg = `Join me at Mully Reserve. Your first quarterly box ships with a dozen Pro V1s on the house: ${data.link}`;
+    const msg = `Join me at Mully Reserve. Your first Reserve ships with a dozen Pro V1s on the house: ${data.link}`;
     if (channel === "sms") {
       window.location.href = `sms:?&body=${encodeURIComponent(msg)}`;
     } else if (channel === "email") {
