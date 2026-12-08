@@ -15,6 +15,7 @@
 
 import type { ShopifyProduct, ShopifyProductVariant } from "@/lib/shopify";
 import { validGtin, variantAvailability } from "@/lib/productJsonLd";
+import { absoluteImageUrl } from "@/lib/variantPhotoOverrides";
 
 export const PINTEREST_SITE_URL = "https://www.mymully.com";
 
@@ -266,7 +267,7 @@ export function productToItems(product: ShopifyProduct): PinterestItem[] {
       const extra = photos
         .filter((d) => d.url !== image)
         .filter((d) => colors.size <= 1 || (color && showsColor(d, color)))
-        .map((d) => d.url)
+        .map((d) => absoluteImageUrl(d.url))
         .slice(0, 10);
       return [{
         id: `shopify_US_${pid}_${vid}`,
@@ -274,7 +275,7 @@ export function productToItems(product: ShopifyProduct): PinterestItem[] {
         title: feedTitle(product),
         description,
         link: `${PINTEREST_SITE_URL}/shop/${product.slug}?variant=${vid}`,
-        image_link: image,
+        image_link: absoluteImageUrl(image),
         additional_image_link: extra,
         price: `${v.price.toFixed(2)} USD`,
         availability: "in stock" as const,
