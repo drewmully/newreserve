@@ -66,7 +66,7 @@ You get paired with a PGA-certified instructor who can do swing analysis, create
 
 You can activate it in your Benefits tab. Takes about two minutes to set up.
 
-While your first curation is being built, the Pro Shop is open too — Rhone, Greyson, Penfold and more, 15% off at the member rate: https://mymully.com/dashboard?tab=shop
+While your first curation is being built, the Pro Shop is open too: Rhone, Olydoe, Duck Head and more, 15% off at the member rate: https://mymully.com/dashboard?tab=shop
 
 What part of your game are you working on right now? Driver? Short game? Putting? Just curious.
 

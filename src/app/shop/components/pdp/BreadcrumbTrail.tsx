@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { categoryPathForProductType } from "@/lib/shopCategoryPages";
+import { breadcrumbPathForProductType } from "@/lib/shopCategoryPages";
 
 interface Props {
   productType?: string;
@@ -24,10 +24,9 @@ export function BreadcrumbTrail({ productType, subcategory, brand }: Props) {
   ];
 
   if (productType && productType.trim().length > 0) {
-    // Link to collection when we can guess it; slug it.
-    const slug = productType.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    // Vests and quarter-zips have indexable category pages; others keep the old collection guess.
-    crumbs.push({ label: productType, href: categoryPathForProductType(productType) ?? `/shop/collection/${slug}` });
+    // Link straight to the final page: a category page, the live category
+    // collection for this productType, or Shop All. Never a guessed handle.
+    crumbs.push({ label: productType, href: breadcrumbPathForProductType(productType) });
   }
 
   const sameAsType = !!subcategory && !!productType &&

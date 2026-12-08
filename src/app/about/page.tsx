@@ -51,7 +51,7 @@ export default function AboutPage() {
         <article>
           <p className="about__k">Quarterly styling</p>
           <h2>Mully Reserve</h2>
-          <p>One curated shipment each season. Take a short style quiz on fit, sizing and the brands you already wear. A Mully stylist builds an edit of 4 to 6 pieces from 20+ premium brands, your sizing is confirmed before anything ships, and size exchanges are free.</p>
+          <p>One curated shipment each season. Take a short style quiz on fit, sizing and the brands you already wear. A Mully stylist builds an edit of 4 to 6 pieces from premium brands, your sizing is confirmed before anything ships, and size exchanges are free.</p>
           <Link className="about__btn about__btn--primary" href="/subscription">See how Reserve works</Link>
         </article>
         <article>

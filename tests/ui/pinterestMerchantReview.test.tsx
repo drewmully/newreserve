@@ -73,3 +73,37 @@ describe("Contact and About copy", () => {
     expect(about).not.toMatch(/Greyson|Field Day|Penfold/);
   });
 });
+
+describe("Follow-up: brand claims, header link and PDP breadcrumb", () => {
+  it("maps live product types straight to a 200 category page", async () => {
+    const { breadcrumbPathForProductType } = await import("../../src/lib/shopCategoryPages");
+    expect(breadcrumbPathForProductType("Golf Towel")).toBe("/shop/collection/shop-gear");
+    expect(breadcrumbPathForProductType("Polo")).toBe("/shop/collection/shop-tops");
+    expect(breadcrumbPathForProductType("Pants")).toBe("/shop/collection/shop-bottoms");
+    expect(breadcrumbPathForProductType("Jacket")).toBe("/shop/collection/shop-outerwear");
+    expect(breadcrumbPathForProductType("Duffel")).toBe("/shop/collection/shop-bags");
+    expect(breadcrumbPathForProductType("Hat")).toBe("/shop/collection/shop-accessories");
+    expect(breadcrumbPathForProductType("Vest")).toBe("/shop/vests");
+    expect(breadcrumbPathForProductType("Quarter Zip")).toBe("/shop/quarter-zips");
+    expect(breadcrumbPathForProductType("Something New")).toBe("/shop/collection/shop-all");
+  });
+  it("links the header Reserve item to /subscription", () => {
+    const header = readFileSync("src/app/shop/components/ShopSeasonalHeader.tsx", "utf8");
+    expect(header).toContain('<Link href="/subscription">Explore Mully Reserve</Link>');
+    expect(header).not.toContain('href="/lp/subscription"');
+  });
+  it("drops the brand count and the uncarried brand claims", () => {
+    const files = [
+      "src/app/about/page.tsx", "src/lib/brandJsonLd.ts", "src/lib/blogAddenda.ts", "public/llms.txt",
+      "src/app/lp/subscription/SubscriptionLPClient.tsx", "src/app/lp/consult/ConsultLPBody.tsx",
+      "src/app/lp/_shared/heroPersonas.ts", "src/app/lp/gift/GiftLPClient.tsx",
+    ];
+    for (const f of files) {
+      const s = readFileSync(f, "utf8");
+      expect(s, f).not.toMatch(/20\+|20 plus|twenty (premium )?brands/i);
+      for (const old of ["including Greyson", "(Greyson, Rhone", "from Greyson, Rhone", "like Greyson, Rhone and Quiet Golf", "Rhone, Greyson, Quiet Golf, Will"])
+        expect(s.includes(old), `${f}: ${old}`).toBe(false);
+    }
+    expect(readFileSync("src/app/about/page.tsx", "utf8")).toContain("builds an edit of 4 to 6 pieces from premium brands");
+  });
+});

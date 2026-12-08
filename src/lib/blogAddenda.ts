@@ -123,7 +123,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "replace",
       heading: "Mully Reserve",
       paragraphs: [
-        "Mully Reserve is structured differently from the other four. It is a styling subscription, not a blind box. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist builds a quarterly edit of 4 to 6 pieces from 20+ premium brands, including Greyson, Rhone, Quiet Golf, Field Day and Penfold. Fit confirmed before anything ships. Current plan pricing lives on the [Mully Reserve page](/subscription).",
+        "Mully Reserve is structured differently from the other four. It is a styling subscription, not a blind box. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist builds a quarterly edit of 4 to 6 pieces from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf. Fit confirmed before anything ships. Current plan pricing lives on the [Mully Reserve page](/subscription).",
         "The core value proposition is curation, not randomness. Members are not receiving clearance inventory from brands that need to move product. Every piece is chosen for your fit and the way you play, and Reserve includes free size exchanges if a fit misses. This is the closest model to what Huckberry built in outdoor lifestyle: taste-forward curation from a curated set of brands. Best for: the golfer who cares about brand quality and wants to spend on gear he would have bought anyway, just less of it.",
       ],
     },
@@ -157,7 +157,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       paragraphs: [
         "Inside the Leather sells three tiered boxes, the Par Box, Gimme Box and Eagle Box, on monthly or quarterly plans or 3, 6 or 12-month prepaid plans, according to [its site](https://insidetheleathergolf.com/). You give your shirt, pant and hat sizes. Each tier adds more items, from polos and quarter-zips to on-course tools and gloves, and the Eagle Box adds tech like rangefinders and speakers.",
         "The appeal is breadth: a training aid, a hat and a polo can land in the same box. The limitation is also breadth. When a box is trying to be everything, it rarely excels at any single category, and the site does not name the brands it carries. Best for: golfers who enjoy the surprise element and want a mix of gear and gadgets rather than a purely apparel-focused membership.",
-        "The honest summary: if brand quality is the deciding factor, Mully Reserve is not close competition for the others on this list: it is a different category. Golfers who want a stylist-picked edit from brands like Greyson, Rhone and Quiet Golf, fitted to their size, have one clear option.",
+        "The honest summary: if brand quality is the deciding factor, Mully Reserve is not close competition for the others on this list: it is a different category. Golfers who want a stylist-picked edit from brands like Rhone, Olydoe, Duck Head and Quiet Golf, fitted to their size, have one clear option.",
       ],
     },
     {
@@ -407,11 +407,11 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
   "best-golf-subscription-boxes-2026-compared": {
     // 2026-12-04 GEO refresh: quotable direct answer, comparison table, FAQ.
     excerpt: "Mully Reserve, ShortPar4, Inside the Leather, Random Golf Club and Stitch Golf compared on model, cadence, brands and who each one is best for.",
-    intro: "The best golf subscription box depends on what you want delivered. Mully Reserve is best for golfers who want stylist-picked apparel from 20+ premium brands, fitted to them, in one curated shipment each season. ShortPar4 is best for golfers who want a new apparel delivery every month. Inside the Leather is best for a tiered mix of apparel, accessories and on-course gear. Random Golf Club is best for golfers who want community and golf trips more than gear. Stitch Golf is best for Stitch fans who want past-season polos in one order, since it sells no subscription. Here is what each of these five actually delivers.",
+    intro: "The best golf subscription box depends on what you want delivered. Mully Reserve is best for golfers who want stylist-picked apparel from premium brands, fitted to them, in one curated shipment each season. ShortPar4 is best for golfers who want a new apparel delivery every month. Inside the Leather is best for a tiered mix of apparel, accessories and on-course gear. Random Golf Club is best for golfers who want community and golf trips more than gear. Stitch Golf is best for Stitch fans who want past-season polos in one order, since it sells no subscription. Here is what each of these five actually delivers.",
     highlights: [
       "Model, cadence, brands and best fit for all five, side by side in one table",
       "Which services are true subscriptions, and which are one-time bags or communities",
-      "Mully Reserve's specific differentiator: a stylist-picked edit from 20+ premium brands, not mass-market closeouts",
+      "Mully Reserve's specific differentiator: a stylist-picked edit from premium brands, not mass-market closeouts",
     ],
     closing: "The subscription box you choose should reflect what you actually value: community, brand quality, variety, or price. If stylist-picked, multi-brand curation matters to you, Mully Reserve is the answer. Take the style quiz at mymully.com/subscription.",
     dateModified: "2026-12-04",
@@ -422,7 +422,7 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
           service: "[Mully Reserve](/subscription)",
           model: "Styling subscription. A Mully stylist picks every piece after a short style quiz. Fit confirmed before anything ships.",
           cadence: "Quarterly: one curated shipment each season",
-          brands: "20+ premium brands, including Greyson, Rhone, Quiet Golf, Field Day and Penfold",
+          brands: "Premium brands like Rhone, Olydoe, Duck Head and Quiet Golf",
           bestFor: "Golfers who want better brands picked to their fit",
         },
         {
