@@ -24,7 +24,6 @@ import {
   type ShopifyProductOption,
   type ShopifyProductVariant,
 } from "@/lib/shopify";
-import { verifiedImageList, verifiedImageUrl } from "@/lib/unverifiedImages";
 import { getDestinationEditorialProducts } from "@/lib/destinations";
 import { getAffiliateEditorialProducts } from "@/lib/affiliates";
 
@@ -177,8 +176,8 @@ function mapVariant(raw: RawVariant): ShopifyProductVariant {
     price,
     reservePrice,
     availableForSale: raw.availableForSale,
-    image: verifiedImageUrl(raw.image?.url) ?? undefined,
-    imageAltText: verifiedImageUrl(raw.image?.url) ? raw.image?.altText ?? null : null,
+    image: raw.image?.url,
+    imageAltText: raw.image?.altText ?? null,
     selectedOptions: raw.selectedOptions,
   };
 }
@@ -187,9 +186,8 @@ function mapProduct(raw: RawProduct, sourceHandle: string): EditorialProduct {
   const variants = raw.variants.nodes.map(mapVariant);
   const defaultVariant =
     variants.find((v) => v.availableForSale) ?? variants[0];
-  const gallery = verifiedImageList(raw.images.nodes);
-  const images = gallery.map((img) => img.url);
-  const imageDetails: ShopifyProductImage[] = gallery.map((img) => ({
+  const images = raw.images.nodes.map((img) => img.url);
+  const imageDetails: ShopifyProductImage[] = raw.images.nodes.map((img) => ({
     url: img.url,
     altText: img.altText ?? null,
   }));

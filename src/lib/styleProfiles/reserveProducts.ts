@@ -31,7 +31,6 @@
 import crypto from "crypto";
 import { shopifyGraphQL } from "@/app/api/_lib/shopifyAdmin";
 import type { StyleBucket } from "./types";
-import { verifiedImageUrl } from "@/lib/unverifiedImages";
 
 export type ProductBucket = "apparel" | "accessory" | "rangefinder";
 
@@ -235,7 +234,7 @@ function toCard(raw: RawShopifyProduct, bucket: ProductBucket): ReserveProductCa
     vendor: raw.vendor || null,
     productType: raw.productType || null,
     bucket,
-    imageUrl: verifiedImageUrl(raw.featuredImage?.url),
+    imageUrl: raw.featuredImage?.url ?? null,
     imageAlt: raw.featuredImage?.altText ?? raw.title,
     priceDisplay: formatCents(displayCents),
     compareAtDisplay: compareDisplay,
@@ -266,7 +265,7 @@ export async function buildRevealEdit(args: {
   const classified: ReserveProductCard[] = [];
   for (const raw of data.products.nodes) {
     if (raw.status !== "ACTIVE") continue;
-    if (!verifiedImageUrl(raw.featuredImage?.url)) continue; // visual-first reveal — skip imageless
+    if (!raw.featuredImage?.url) continue; // visual-first reveal — skip imageless
     const bucket = classify({
       productType: raw.productType || null,
       tags: raw.tags ?? [],
