@@ -128,8 +128,8 @@ describe("pinterest feed images", () => {
       imageDetails: [
         { url: CARD, altText: "Rhone Fairway Polo, Navy" },
         { url: "https://cdn.shopify.com/navy-01.jpg", altText: "Rhone Fairway Polo, Navy" },
-        { url: "https://cdn.shopify.com/navy-02.jpg", altText: "Rhone Fairway Polo, Navy" },
-        { url: "https://cdn.shopify.com/iron-01.jpg", altText: "Rhone Fairway Polo, Iron" },
+        { url: "https://cdn.shopify.com/navy-02.jpg", altText: "Rhone Fairway Polo, Navy, detail view 1" },
+        { url: "https://cdn.shopify.com/iron-01.jpg", altText: "Rhone Fairway Polo, Iron, folded" },
       ],
       variants: product().variants.map((v) => ({ ...v, availableForSale: true, image: CARD })),
       ...overrides,

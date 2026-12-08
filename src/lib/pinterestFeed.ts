@@ -120,9 +120,10 @@ const colorOf = (v: ShopifyProductVariant) =>
   v.selectedOptions.find((o) => /colou?r/i.test(o.name))?.value;
 
 function showsColor(photo: Photo, color: string): boolean {
+  // Alt text is "<Product>, <Color>" with optional ", detail view 1" etc.
   const alt = (photo.altText ?? "").toLowerCase().trim();
-  const c = color.toLowerCase();
-  return alt === c || alt.endsWith(`, ${c}`) || alt.includes(`, ${c} `) || alt.includes(` in ${c}`);
+  const c = color.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|, | in )${c}(,|$)`).test(alt);
 }
 
 /**
