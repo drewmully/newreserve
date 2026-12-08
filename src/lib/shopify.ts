@@ -10,6 +10,7 @@
  *   private-releases   — exclusive member drops
  */
 
+import { applyVariantPhotoOverrides, VARIANT_PHOTO_OVERRIDES } from "./variantPhotoOverrides";
 import { recordJourneyCart } from "./analytics/journeyClient";
 
 export const PRO_SHOP_COLLECTION_HANDLE =
@@ -358,6 +359,10 @@ function mapVariant(raw: RawVariant): ShopifyProductVariant {
 }
 
 function mapProduct(raw: RawProduct): ShopifyProduct {
+  return applyVariantPhotoOverrides(mapShopifyProduct(raw));
+}
+
+function mapShopifyProduct(raw: RawProduct): ShopifyProduct {
   const variants = raw.variants.nodes.map(mapVariant);
   const defaultVariant =
     variants.find((variant) => variant.availableForSale) ?? variants[0];
@@ -424,7 +429,10 @@ function mapCart(raw: RawCart): ShopifyCart {
         price: line.cost && line.quantity > 0 ? parseFloat(line.cost.totalAmount.amount) / line.quantity : retailPrice,
         retailPrice,
         // The chosen color's photo, not the product's first (often another color).
-        image: line.merchandise.image?.url ?? line.merchandise.product.images.nodes[0]?.url,
+        image:
+          VARIANT_PHOTO_OVERRIDES.find((o) => o.variantId === line.merchandise.id)?.url ??
+          line.merchandise.image?.url ??
+          line.merchandise.product.images.nodes[0]?.url,
         quantity: line.quantity,
       };
     }),
