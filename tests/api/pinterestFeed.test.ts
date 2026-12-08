@@ -182,6 +182,30 @@ describe("pinterest feed images", () => {
   });
 });
 
+describe("pinterest feed image URLs", () => {
+  it("makes every image_link and additional_image_link absolute https", () => {
+    const p = product({
+      images: ["/images/products/towel-green.jpg", "https://cdn.shopify.com/navy-01.jpg"],
+      imageDetails: [
+        { url: "/images/products/towel-green.jpg", altText: "Rhone Fairway Polo, Navy" },
+        { url: "/images/products/towel-green-2.jpg", altText: "Rhone Fairway Polo, Navy, detail view 1" },
+        { url: "https://cdn.shopify.com/iron-01.jpg", altText: "Rhone Fairway Polo, Iron" },
+      ],
+      variants: product().variants.map((v) => ({ ...v, availableForSale: true, image: v.id.endsWith("/3") ? "https://cdn.shopify.com/iron-01.jpg" : "/images/products/towel-green.jpg" })),
+    });
+    const items = productToItems(p);
+    expect(items).toHaveLength(3);
+    expect(items[0].image_link).toBe("https://www.mymully.com/images/products/towel-green.jpg");
+    const doc = parse(itemsToRss(items));
+    const urls = [
+      ...Array.from(doc.getElementsByTagNameNS(G, "image_link")),
+      ...Array.from(doc.getElementsByTagNameNS(G, "additional_image_link")),
+    ].map((n) => (n as Element).textContent ?? "");
+    expect(urls.length).toBeGreaterThan(3);
+    for (const u of urls) expect(u).toMatch(/^https:\/\//);
+  });
+});
+
 describe("pinterest feed XML", () => {
   it("is well-formed RSS 2.0 with the g namespace and escapes text", () => {
     const xml = itemsToRss(productToItems(product({ name: "Rhone <Fairway> & Co Polo" })));
