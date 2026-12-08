@@ -124,7 +124,7 @@ export function ShopFooter({ accent }: { accent: string }) {
                 </Link>
               </li>
             </ul>
-            <ul className="mt-6 flex items-center gap-4 text-charcoal/60" aria-label="Mully on social">
+            <ul className="-ml-2 mt-6 flex items-center gap-2 text-charcoal/60" aria-label="Mully on social">
               {SOCIAL_LINKS.map((l) => (
                 <li key={l.href}>
                   <a
