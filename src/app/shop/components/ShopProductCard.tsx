@@ -61,6 +61,11 @@ export function ShopProductCard({
     : product.variants;
   const moreColors = !product.swatches && product.colorCount && product.colorCount > 1 ? product.colorCount - 1 : 0;
   const label = `${shopProductLabel(product)}${color ? `, ${color}` : ""}`;
+  // The first product image's Shopify alt describes whichever color that
+  // image shows. Use it only when the card is showing that exact image;
+  // otherwise describe the color the card actually shows.
+  const firstImage = product.imageDetails?.[0];
+  const heroAlt = firstImage?.altText && firstImage.url === hero && !color ? firstImage.altText : label;
 
   return (
     <div className="shop-product-card group flex flex-col" data-testid={`shop-card-${product.displayKey ?? product.slug}`}>
@@ -68,7 +73,7 @@ export function ShopProductCard({
         {hero && (
           <Image
             src={hero}
-            alt={product.imageDetails?.[0]?.altText || label}
+            alt={heroAlt}
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
             style={fullBleed ? { objectPosition: FULL_BLEED_POSITION } : undefined}
