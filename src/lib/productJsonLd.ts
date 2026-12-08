@@ -1,3 +1,4 @@
+import { absoluteImageUrl } from "./variantPhotoOverrides";
 import type { ShopifyProduct, ShopifyProductVariant } from "./shopify";
 import { SITE_URL } from "./seo";
 import { RETURN_RULES } from "./returns/policy";
@@ -69,7 +70,7 @@ export function productJsonLd(product: ShopifyProduct) {
   const finalSale = (product.tags ?? []).some((t) => FINAL_SALE_TAGS.has(t.toLowerCase()));
   const brand = { "@type": "Brand", name: product.brand };
   const description = plain(product.description).slice(0, 5000) || undefined;
-  const images = (product.images ?? []).slice(0, 6);
+  const images = (product.images ?? []).slice(0, 6).map(absoluteImageUrl);
 
   const offerFor = (v: ShopifyProductVariant) => ({
     "@type": "Offer",
@@ -137,7 +138,7 @@ export function productJsonLd(product: ShopifyProduct) {
         ...identifiers(v),
         color: color || undefined,
         size: size || undefined,
-        image: v.image || images[0],
+        image: v.image ? absoluteImageUrl(v.image) : images[0],
         inProductGroupWithID: groupId,
         offers: offerFor(v),
       };
