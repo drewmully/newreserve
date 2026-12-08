@@ -151,6 +151,39 @@ describe("outfit selection", () => {
     expect(picks).toEqual([]);
   });
 
+  it("prefers listed handles but falls back to the rest of the type", () => {
+    const pref: OutfitSlot[] = [{ ...slots[0], productTypes: ["Polo"], prefer: ["b"] }, ...slots.slice(1)];
+    const cardsBy = (bIn: boolean) => ({
+      "shop-tops": [card("a", "Polo", true), card("b", "Polo", bIn)],
+      "shop-outerwear": [card("qz", "Quarter Zip", true), card("vest", "Vest", true)],
+      "shop-bottoms": [card("pants", "Pants", true)],
+    });
+    expect(selectOutfit(pref, cardsBy(true)).map((p) => p.card.slug)).toEqual(["b", "qz", "vest", "pants"]);
+    expect(selectOutfit(pref, cardsBy(false)).map((p) => p.card.slug)).toEqual(["a", "qz", "vest", "pants"]);
+  });
+
+  it("course outfits vary by climate and prefer different products per page", () => {
+    const courses = WEAR_GUIDES.filter((g) => g.kind === "dress-code");
+    const sets = courses.map((g) => g.outfit.slots.flatMap((s) => s.prefer ?? []).sort().join(","));
+    expect(new Set(sets).size).toBe(courses.length);
+    for (const g of courses) {
+      const n = g.outfit.slots.reduce((t, s) => t + s.max, 0);
+      expect(n, g.slug).toBeGreaterThanOrEqual(3);
+      expect(n, g.slug).toBeLessThanOrEqual(OUTFIT_MAX);
+      for (const s of g.outfit.slots) expect(s.handles, g.slug).toBeUndefined();
+    }
+    const warm = ["pga-west", "tpc-scottsdale", "tpc-sawgrass", "harbour-town"];
+    for (const slug of warm) {
+      const g = courses.find((c) => c.slug === slug)!;
+      expect(g.outfit.slots.find((s) => s.slot === "base")!.max, slug).toBe(2);
+      expect(g.outfit.slots.some((s) => s.slot === "outer"), slug).toBe(false);
+    }
+    for (const slug of ["pebble-beach", "bandon-dunes", "pasatiempo", "kiawah-island"]) {
+      const g = courses.find((c) => c.slug === slug)!;
+      expect(g.outfit.slots.map((s) => s.slot), slug).toEqual(["base", "mid", "outer", "bottoms"]);
+    }
+  });
+
   it("ranks by handle order when a slot lists handles", () => {
     const withHandles: OutfitSlot[] = [
       { ...slots[0], productTypes: ["Polo"], handles: ["b", "missing"] },

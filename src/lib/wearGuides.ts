@@ -64,6 +64,12 @@ export interface OutfitSlot {
    * the type carry, per their own Shopify description.
    */
   handles?: string[];
+  /**
+   * Optional: rank these handles first, then fall back to the rest of the
+   * slot's types. Used to vary products across pages without hiding the
+   * block when a preferred piece sells out.
+   */
+  prefer?: string[];
 }
 
 export interface GuideFaq {
@@ -203,7 +209,12 @@ export function selectOutfit<C extends CardLike>(
     );
     const ranked = slot.handles
       ? slot.handles.flatMap((h) => ofType.filter((c) => c.slug === h))
-      : ofType;
+      : slot.prefer
+        ? [
+            ...slot.prefer.flatMap((h) => ofType.filter((c) => c.slug === h)),
+            ...ofType.filter((c) => !slot.prefer!.includes(c.slug)),
+          ]
+        : ofType;
     let n = 0;
     for (const card of ranked) {
       if (n >= slot.max || picks.length >= OUTFIT_MAX) break;

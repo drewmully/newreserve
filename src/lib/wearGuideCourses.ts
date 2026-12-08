@@ -22,20 +22,91 @@ const SPECTATOR = { label: "Going as a spectator? What to wear", href: "/blog/wh
 const SHOP_QZ = { label: "Golf quarter-zips", href: "/shop/quarter-zips" };
 const SHOP_VESTS = { label: "Golf vests", href: "/shop/vests" };
 
-/** A four-piece course outfit: collared shirt, layer, pants, vest or jacket. Labels name the club's rule, not a product. */
-function courseOutfit(course: string, labels: { shirt: string; layer?: string; pants: string; outer?: string }) {
-  const slots: OutfitSlot[] = [
-    { slot: "base", label: labels.shirt, collection: "shop-tops", productTypes: ["Polo", "Long Sleeve Polo"], max: 1 },
-    { slot: "mid", label: labels.layer ?? "Layer for a cool start", collection: "shop-outerwear", productTypes: ["Quarter Zip", "Half Zip"], max: 1 },
-    { slot: "bottoms", label: labels.pants, collection: "shop-bottoms", productTypes: ["Pants"], max: 1 },
-    { slot: "outer", label: labels.outer ?? "Vest or jacket", collection: "shop-outerwear", productTypes: ["Vest", "Jacket"], max: 1 },
-  ];
+/** Climate fit for a course outfit. Drives slot mix and preferred products. */
+type Climate = "cool" | "mild" | "warm";
+
+interface OutfitPlan {
+  climate: Climate;
+  shirt: string;
+  pants: string;
+  layer?: string;
+  outer?: string;
+  /** Preferred handles per slot, in order. The rest of the type is the fallback, so a sell-out never hides the block. */
+  prefer: { base: string[]; mid?: string[]; outer?: string[]; bottoms: string[] };
+}
+
+const INTRO: Record<Climate, string> = {
+  cool: "Built for cool, breezy rounds: layers you add and shed. Every piece fits the club's published rules, and cards show only pieces in stock today.",
+  mild: "Built for mornings that start cool and finish warm. Every piece fits the club's published rules, and cards show only pieces in stock today.",
+  warm: "Built for warm rounds: polos first, lighter pants, one light layer for the early tee time. Every piece fits the club's published rules, and cards show only pieces in stock today.",
+};
+
+/**
+ * Course outfit, 3 or 4 cards. Cool and mild courses: shirt, mid layer,
+ * vest or jacket, pants. Warm courses: two polos, pants and one light layer.
+ * Labels name the club's rule, not a product.
+ */
+function courseOutfit(course: string, plan: OutfitPlan) {
+  const base: OutfitSlot = {
+    slot: "base",
+    label: plan.shirt,
+    collection: "shop-tops",
+    productTypes: plan.climate === "cool" ? ["Long Sleeve Polo", "Polo"] : ["Polo", "Long Sleeve Polo"],
+    max: plan.climate === "warm" ? 2 : 1,
+    prefer: plan.prefer.base,
+  };
+  const mid: OutfitSlot = {
+    slot: "mid",
+    label: plan.layer ?? (plan.climate === "warm" ? "Light layer for an early tee time" : "Layer for a cool start"),
+    collection: "shop-outerwear",
+    productTypes: plan.climate === "warm" ? ["Half Zip", "Quarter Zip"] : ["Quarter Zip", "Half Zip", "Sweater"],
+    max: 1,
+    prefer: plan.prefer.mid,
+  };
+  const outer: OutfitSlot = {
+    slot: "outer",
+    label: plan.outer ?? "Vest or jacket",
+    collection: "shop-outerwear",
+    productTypes: ["Vest", "Jacket"],
+    max: 1,
+    prefer: plan.prefer.outer,
+  };
+  const bottoms: OutfitSlot = {
+    slot: "bottoms",
+    label: plan.pants,
+    collection: "shop-bottoms",
+    productTypes: ["Pants"],
+    max: 1,
+    prefer: plan.prefer.bottoms,
+  };
+  const slots = plan.climate === "warm" ? [base, bottoms, mid] : [base, mid, outer, bottoms];
   return {
     heading: `A ${course} outfit, in stock now`,
-    intro: "Every piece fits the club's published rules. Cards show only pieces in stock today.",
+    intro: INTRO[plan.climate],
     slots,
   };
 }
+
+// Product handles (Shopify), kept here so per-course preferences stay readable.
+const P = {
+  pimaLs: "olydoe-pima-long-sleeve-polo",
+  supima: "olydoe-og-supima-hollow-polo",
+  oxford: "olydoe-oxford-pique-polo",
+  remy: "quiet-golf-remy-polo-active-pique",
+  approach: "rhone-approach-tech-polo",
+  backNine: "rhone-back-nine-knit-polo",
+  commuter: "rhone-commuter-polo",
+  nio: "technically-golf-nio-half-zip",
+  merinoQz: "olydoe-merino-ponte-quarter-zip",
+  riseQz: "rhone-rise-quarter-zip",
+  bristol: "quiet-golf-bristol-polo-sweater",
+  longGame: "rhone-long-game-jacket",
+  fremont: "duckhead-fremont-sport-performance-quilted-vest-brandy-brown",
+  merinoVest: "olydoe-merino-ponte-vest",
+  voyage: "rhone-voyage-down-vest",
+  chino: "duckhead-classic-fit-gold-school-chino-khaki",
+  longDrive: "duckhead-long-drive-performance-five-pocket",
+} as const;
 
 /* ------------------------------------------------------------------ */
 
@@ -97,7 +168,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         quoteSourceId: "pb-weather",
       },
     ],
-    outfit: courseOutfit("Pebble Beach", { shirt: "Golf shirt", layer: "Layer for the fog", pants: "Pants (no denim, cargo or sweats)" }),
+    outfit: courseOutfit("Pebble Beach", { climate: "cool", shirt: "Golf shirt", layer: "Layer for the fog", outer: "Vest for the sea breeze", pants: "Pants (no denim, cargo or sweats)", prefer: { base: [P.pimaLs], mid: [P.merinoQz], outer: [P.voyage], bottoms: [P.longDrive] } }),
     faqs: [
       { q: "Can you wear jeans at Pebble Beach?", a: "Not on the golf course. The Pebble Beach Resorts FAQ says shorts and pants are welcome so long as they are not denim, cargo or sweats. The Hay is the one golf facility with no firm dress code." },
       { q: "Can you wear shorts at Pebble Beach?", a: "Yes. The resort's FAQ says both shorts and pants are welcome, as long as they are not denim, cargo or sweats." },
@@ -160,7 +231,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("Pinehurst", { shirt: "Collared shirt", pants: "Pants that also work at dinner" }),
+    outfit: courseOutfit("Pinehurst", { climate: "mild", shirt: "Collared shirt", layer: "Sweater for a Sandhills morning", outer: "Vest", pants: "Pants that also work at dinner", prefer: { base: [P.oxford], mid: [P.bristol], outer: [P.merinoVest], bottoms: [P.chino] } }),
     faqs: [
       { q: "Can you wear jeans at Pinehurst?", a: "Not on the course or the driving range. At the 1895 Grille, the Carolina Dining Room and Wiregrass, tasteful denim is part of the smart casual dress code." },
       { q: "Can you wear shorts at Pinehurst?", a: "On the course, yes: the FAQ recommends well-kept pants or shorts with a belt. At the 1895 Grille and the Carolina Dining Room, shorts are not permitted. Wiregrass permits them." },
@@ -220,7 +291,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("Kiawah Island", { shirt: "Shirt with a collar and sleeves", pants: "Pants (no denim of any kind)", layer: "Layer for the ocean breeze" }),
+    outfit: courseOutfit("Kiawah Island", { climate: "cool", shirt: "Shirt with a collar and sleeves", pants: "Pants (no denim of any kind)", layer: "Layer for the ocean breeze", outer: "Vest for the wind off the Atlantic", prefer: { base: [P.approach], mid: [P.riseQz], outer: [P.fremont], bottoms: [P.longDrive] } }),
     faqs: [
       { q: "Can you wear jeans at Kiawah Island?", a: "Not on the golf courses: the resort's FAQ lists denim of any kind as unacceptable. At The Ocean Room, well-kept denim is allowed with a collared shirt and closed-toed shoes." },
       { q: "How long do shorts need to be at Kiawah?", a: "No more than 5 inches above the knee, per the resort's golf FAQ. Athletic style shorts are unacceptable." },
@@ -270,7 +341,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("PGA West", { shirt: "Collared shirt", pants: "Long pants (no denim)", layer: "Layer for a desert morning" }),
+    outfit: courseOutfit("PGA West", { climate: "warm", shirt: "Collared shirt", pants: "Lighter long pants (no denim)", layer: "Layer for a desert morning", prefer: { base: [P.backNine, P.supima], mid: [P.riseQz], bottoms: [P.longDrive] } }),
     faqs: [
       { q: "Can you wear jeans at PGA West?", a: "No. The resort's golf page lists denim as unacceptable attire." },
       { q: "Can you wear shorts at PGA West?", a: "Walking shorts are acceptable. Athletic shorts and cargo shorts are not." },
@@ -327,7 +398,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("TPC Sawgrass", { shirt: "Collared shirt (suggested)", pants: "Golf pants" }),
+    outfit: courseOutfit("TPC Sawgrass", { climate: "warm", shirt: "Collared shirt (suggested)", pants: "Lighter golf pants", prefer: { base: [P.commuter, P.oxford], mid: [P.merinoQz], bottoms: [P.chino] } }),
     faqs: [
       { q: "Can you wear shorts at TPC Sawgrass?", a: "The posted dress code policy asks guests not to wear cut-off jean shorts, short shorts or gym shorts. It does not list other shorts as off limits." },
       { q: "Do you need a collared shirt at TPC Sawgrass?", a: "The policy suggests collared shirts. Tank tops are on the list of things guests are thanked for not wearing." },
@@ -383,7 +454,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         quoteSourceId: "bd-dry",
       },
     ],
-    outfit: courseOutfit("Bandon Dunes", { shirt: "Golf shirt", pants: "Golf pants (denim discouraged)", layer: "Layer for the coast" }),
+    outfit: courseOutfit("Bandon Dunes", { climate: "cool", shirt: "Golf shirt", pants: "Golf pants (denim discouraged)", layer: "Layer for the coast", outer: "Jacket or vest for the walk", prefer: { base: [P.commuter], mid: [P.nio], outer: [P.longGame], bottoms: [P.longDrive] } }),
     faqs: [
       { q: "Can you wear jeans at Bandon Dunes?", a: "Denim is discouraged on the golf courses but acceptable in all other resort areas, per the resort's FAQ." },
       { q: "Do you need a collared shirt at Bandon Dunes?", a: "The FAQ requests appropriate casual golf attire and does not state a collar rule." },
@@ -435,7 +506,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("TPC Scottsdale", { shirt: "Golf shirt", pants: "Golf pants (no denim jeans)", layer: "Layer for a desert morning" }),
+    outfit: courseOutfit("TPC Scottsdale", { climate: "warm", shirt: "Golf shirt", pants: "Lighter golf pants (no denim jeans)", layer: "Layer for a desert morning", prefer: { base: [P.approach, P.remy], mid: [P.nio], bottoms: [P.longDrive] } }),
     faqs: [
       { q: "Can you wear jeans at TPC Scottsdale?", a: "No. The arrival page says denim jeans are not allowed." },
       { q: "How long do shorts need to be at TPC Scottsdale?", a: "Bermuda length, per the arrival page." },
@@ -500,7 +571,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("Harbour Town", { shirt: "Collared shirt", pants: "Golf pants (no denim or cargo)", layer: "Layer for the sound breeze" }),
+    outfit: courseOutfit("Harbour Town", { climate: "warm", shirt: "Collared shirt", pants: "Lighter golf pants (no denim or cargo)", layer: "Layer for the sound breeze", prefer: { base: [P.oxford, P.backNine], mid: [P.riseQz], bottoms: [P.chino] } }),
     faqs: [
       { q: "Can you wear jeans at Harbour Town?", a: "Not on the course: denim shorts and pants are listed as inappropriate. At Sea Pines restaurants with proper resort attire, dress jeans are included." },
       { q: "How long do shorts need to be at Harbour Town?", a: "Shorts should rise no more than four inches above the knee, for men and ladies. Tennis shorts and cargo shorts are inappropriate." },
@@ -558,7 +629,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("Broadmoor", { shirt: "Golf shirt with a collar and sleeves", pants: "Golf slacks", layer: "Layer for a mountain morning" }),
+    outfit: courseOutfit("Broadmoor", { climate: "mild", shirt: "Golf shirt with a collar and sleeves", pants: "Golf slacks", layer: "Layer for a mountain morning", outer: "Vest", prefer: { base: [P.pimaLs], mid: [P.nio], outer: [P.fremont], bottoms: [P.chino] } }),
     faqs: [
       { q: "Can you wear jeans at The Broadmoor golf course?", a: "No. Jeans are on the list of attire that is not permitted, along with short shorts, cut-offs, halter or tank tops, T-shirts and jogging suits." },
       { q: "Can you wear shorts at The Broadmoor?", a: "Bermuda-length shorts, yes. Short shorts and cut-offs are not permitted." },
@@ -620,7 +691,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         ],
       },
     ],
-    outfit: courseOutfit("Pasatiempo", { shirt: "Shirt with sleeves and a collar", pants: "Slacks (no cargo or denim)", layer: "Layer for a Santa Cruz morning" }),
+    outfit: courseOutfit("Pasatiempo", { climate: "cool", shirt: "Shirt with sleeves and a collar (tucked in)", pants: "Slacks (no cargo or denim)", layer: "Layer for a Santa Cruz morning", outer: "Vest for the marine layer", prefer: { base: [P.remy], mid: [P.bristol], outer: [P.merinoVest], bottoms: [P.chino] } }),
     faqs: [
       { q: "Can you wear a hoodie at Pasatiempo?", a: "Yes, a golf brand hoodie is on the permitted list for men." },
       { q: "Can you wear jeans at Pasatiempo?", a: "No. Denim pants are not permitted for men, and denim pants or skirts are not permitted for women." },
