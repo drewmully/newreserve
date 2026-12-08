@@ -18,11 +18,11 @@ import ConsultQuizFirstClient from "./ConsultQuizFirstClient";
 export const metadata: Metadata = {
   title: "Mully | Personalized golf apparel, curated by hand",
   description:
-    "Take the 60-second style quiz and fit confirmed before anything ships. $250 / quarter, cancel anytime after your first quarter.",
+    "Take the 60-second style quiz and fit confirmed before anything ships. One stylist-picked Reserve each quarter, with free size exchanges.",
   openGraph: {
     title: "Mully | Personalized golf apparel, curated by hand",
     description:
-      "Take the 60-second style quiz and fit confirmed before anything ships. $250 / quarter, cancel anytime after your first quarter.",
+      "Take the 60-second style quiz and fit confirmed before anything ships. One stylist-picked Reserve each quarter, with free size exchanges.",
     images: ["/shop-redesign/lifestyle/loch-green-1600.jpg"],
   },
 };

@@ -134,7 +134,7 @@ export function CuratedShipmentBand({ accent }: Props) {
             {/* Price + CTA */}
             <div className="flex flex-col gap-4">
               <div className="text-[11px] font-mono uppercase tracking-[0.28em] text-charcoal/50">
-                Mully Reserve. Four times a year, cancel anytime after your first quarter.
+                Mully Reserve. Four times a year, with free size exchanges.
               </div>
               <Link
                 href="/subscription"
