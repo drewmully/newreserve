@@ -138,6 +138,8 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Pinterest domain claim (CMO Pinterest sprint, 2026-12-08). */}
+        <meta name="p:domain_verify" content="7147c16273e105777954a58362360628" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
