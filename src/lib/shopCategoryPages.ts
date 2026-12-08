@@ -212,6 +212,51 @@ export function categoryFaqJsonLd(page: ShopCategoryPage) {
   };
 }
 
+/**
+ * Shopify productType to the live /shop category collection that holds it,
+ * taken from the six manual category collections (src/app/shop/shopCollections.ts)
+ * as they stood on 2026-12-08. Used so PDP breadcrumbs link straight to a
+ * page that answers 200 instead of a guessed /shop/collection/<type> that 308s.
+ */
+const PRODUCT_TYPE_COLLECTION: Record<string, string> = {
+  "polo": "shop-tops",
+  "long sleeve polo": "shop-tops",
+  "tee": "shop-tops",
+  "t-shirt": "shop-tops",
+  "pants": "shop-bottoms",
+  "shorts": "shop-bottoms",
+  "joggers": "shop-bottoms",
+  "trousers": "shop-bottoms",
+  "crewneck": "shop-outerwear",
+  "half zip": "shop-outerwear",
+  "hoodie": "shop-outerwear",
+  "jacket": "shop-outerwear",
+  "sweater": "shop-outerwear",
+  "pullover": "shop-outerwear",
+  "backpack": "shop-bags",
+  "duffel": "shop-bags",
+  "tote": "shop-bags",
+  "golf bag": "shop-bags",
+  "belt": "shop-accessories",
+  "hat": "shop-accessories",
+  "glove": "shop-accessories",
+  "golf towel": "shop-gear",
+  "golf bag organizer": "shop-gear",
+  "accessories": "shop-gear",
+};
+
+/**
+ * Final URL for a PDP breadcrumb: the indexable category page when there is
+ * one (vests, quarter-zips), else the live category collection for the
+ * productType, else Shop All.
+ */
+export function breadcrumbPathForProductType(productType?: string): string {
+  const page = categoryPathForProductType(productType);
+  if (page) return page;
+  const handle = PRODUCT_TYPE_COLLECTION[(productType || "").trim().toLowerCase()];
+  return `/shop/collection/${handle ?? "shop-all"}`;
+}
+
 /** PDP breadcrumb target for a Shopify productType, when a category page exists. */
 export function categoryPathForProductType(productType?: string): string | undefined {
   const t = (productType || "").trim().toLowerCase();

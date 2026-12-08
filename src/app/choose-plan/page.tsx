@@ -186,7 +186,7 @@ export default function ChoosePlanPage() {
                   <span className="text-bone/45 text-sm ml-1">/quarter</span>
                 </div>
                 <p className="text-sm text-bone/70 mb-5 leading-relaxed">
-                  4&ndash;6 hand-picked pieces from Rhone, Greyson, Quiet Golf
+                  4&ndash;6 hand-picked pieces from Rhone, Olydoe, Quiet Golf
                   and more. $300+ retail value, every quarter. Free shipping.
                   Cancel anytime after your first box.
                 </p>

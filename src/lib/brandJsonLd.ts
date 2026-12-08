@@ -44,7 +44,7 @@ export const RESERVE_SERVICE_JSON_LD = {
   name: "Mully Reserve",
   serviceType: "Golf apparel styling subscription",
   description:
-    "Mully Reserve is a quarterly golf apparel styling subscription: one curated shipment each season. A Mully stylist picks 4 to 6 pieces from 20+ premium brands after a short style quiz. Fit confirmed before anything ships.",
+    "Mully Reserve is a quarterly golf apparel styling subscription: one curated shipment each season. A Mully stylist picks 4 to 6 pieces from premium brands after a short style quiz. Fit confirmed before anything ships.",
   url: `${SITE_URL}/subscription`,
   provider: { "@id": ORGANIZATION_ID },
   brand: { "@type": "Brand", name: "Mully" },

@@ -60,7 +60,7 @@ export function GuaranteedValue({
           <p className={`text-sm leading-relaxed mt-1.5 ${body}`}>
             Each quarterly box contains{" "}
             <span className={`font-medium ${accent}`}>$300+ retail value</span>{" "}
-            of premium gear from Rhone, Greyson, Quiet Golf &amp; more. If you
+            of premium gear from Rhone, Olydoe, Duck Head, Quiet Golf &amp; more. If you
             don&apos;t absolutely love it, exchange or return anything.*
           </p>
           <p className={`text-xs leading-relaxed mt-1 opacity-70 ${body}`}>

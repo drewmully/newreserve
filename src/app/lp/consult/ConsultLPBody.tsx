@@ -43,7 +43,7 @@ const BRAND_LOGOS = [
 const PROOF_STATS = [
   { stat: "Free", label: "Size exchanges" },
   { stat: "4 to 6", label: "Pieces per quarter" },
-  { stat: "20+", label: "Brands in rotation" },
+  { stat: "Premium", label: "Brands in rotation" },
   { stat: "1", label: "Stylist on your fit" },
 ];
 
@@ -122,7 +122,7 @@ export function ConsultLPBody() {
           </h2>
           <p className="text-base sm:text-lg text-charcoal/70 mt-6 leading-relaxed">
             Four times a year we send the pieces we reach for ourselves. Brands
-            worth knowing (Greyson, Rhone, Quiet Golf, Field Day, Penfold), fit
+            worth knowing (Rhone, Olydoe, Duck Head and Quiet Golf), fit
             confirmed before anything ships.
           </p>
         </div>

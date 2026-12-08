@@ -30,7 +30,7 @@ export const HERO_PERSONAS: readonly Persona[] = [
     key: "serious",
     tab: "Myself · serious",
     subheader:
-      "For the guy who plays 36 on Saturdays. Every quarter our team pulls 4 to 6 pieces from Greyson, Rhone, and 20+ brands. Ships within 1 business day. Cancel anytime.",
+      "For the guy who plays 36 on Saturdays. Every quarter our team pulls 4 to 6 pieces from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf. Ships within 1 business day. Cancel anytime.",
     ctaLabel: "Build my edit · 60s",
   },
   {
