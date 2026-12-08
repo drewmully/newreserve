@@ -5,6 +5,7 @@ import {
   exclusionReason,
   feedTitle,
   googleCategory,
+  isPreparedCard,
   isPromoImage,
   itemsToRss,
   productToItems,
@@ -116,6 +117,51 @@ describe("pinterest feed exclusions", () => {
     const p = product({ imageDetails: [{ url: "https://cdn.shopify.com/holiday-promo-banner.jpg", altText: null }] });
     expect(exclusionReason(p)).toBe("main image is a promo graphic");
     expect(isPromoImage("https://cdn.shopify.com/mully-fall-2026-24.jpg?v=1", "Rhone Rise 1/4 Zip, True Navy")).toBe(false);
+  });
+});
+
+describe("pinterest feed images", () => {
+  const CARD = "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/mully-fall-2026-36.jpg?v=1790962849";
+  const withCard = (overrides: Partial<ShopifyProduct> = {}) =>
+    product({
+      images: [CARD, "https://cdn.shopify.com/navy-01.jpg", "https://cdn.shopify.com/navy-02.jpg", "https://cdn.shopify.com/iron-01.jpg"],
+      imageDetails: [
+        { url: CARD, altText: "Rhone Fairway Polo, Navy" },
+        { url: "https://cdn.shopify.com/navy-01.jpg", altText: "Rhone Fairway Polo, Navy" },
+        { url: "https://cdn.shopify.com/navy-02.jpg", altText: "Rhone Fairway Polo, Navy" },
+        { url: "https://cdn.shopify.com/iron-01.jpg", altText: "Rhone Fairway Polo, Iron" },
+      ],
+      variants: product().variants.map((v) => ({ ...v, availableForSale: true, image: CARD })),
+      ...overrides,
+    });
+
+  it("recognizes prepared card photos by file name", () => {
+    for (const n of ["36", "41", "22"]) expect(isPreparedCard(`https://cdn.shopify.com/files/mully-fall-2026-${n}.jpg?v=1`)).toBe(true);
+    expect(isPreparedCard("https://cdn.shopify.com/files/rhone-voyage-down-vest-ember-brown-01.jpg")).toBe(false);
+  });
+
+  it("never sends a prepared card and falls back to the color's own product photo", () => {
+    const items = productToItems(withCard());
+    const xml = itemsToRss(items);
+    expect(xml).not.toMatch(/mully-fall-2026-/);
+    expect(items.find((i) => i.color === "Navy")!.image_link).toBe("https://cdn.shopify.com/navy-01.jpg");
+    expect(items.find((i) => i.color === "Iron")!.image_link).toBe("https://cdn.shopify.com/iron-01.jpg");
+  });
+
+  it("drops a variant when its color has no product photo", () => {
+    const p = withCard({
+      imageDetails: [
+        { url: CARD, altText: "Rhone Fairway Polo, Iron" },
+        { url: "https://cdn.shopify.com/navy-01.jpg", altText: "Rhone Fairway Polo, Navy" },
+      ],
+    });
+    expect(productToItems(p).map((i) => i.color)).toEqual(["Navy", "Navy"]);
+  });
+
+  it("excludes a product that only has prepared card photos", () => {
+    const p = withCard({ images: [CARD], imageDetails: [{ url: CARD, altText: "Rhone Fairway Polo, Navy" }] });
+    expect(exclusionReason(p)).toBe("only prepared card or promo images, no product photo");
+    expect(productToItems(p)).toEqual([]);
   });
 });
 

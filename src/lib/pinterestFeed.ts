@@ -90,9 +90,53 @@ export function exclusionReason(product: ShopifyProduct): string | null {
   const main = product.imageDetails?.[0] ?? (product.images[0] ? { url: product.images[0], altText: null } : null);
   if (!main) return "no product image";
   if (isPromoImage(main.url, main.altText)) return "main image is a promo graphic";
-  if (!product.variants.some((v) => v.price > 0 && variantAvailability(v) === "https://schema.org/InStock"))
-    return "no in-stock variants";
+  const photos = productPhotos(product);
+  if (photos.length === 0) return "only prepared card or promo images, no product photo";
+  const sellable = product.variants.filter((v) => v.price > 0 && variantAvailability(v) === "https://schema.org/InStock");
+  if (sellable.length === 0) return "no in-stock variants";
+  if (!sellable.some((v) => variantImage(product, v, photos))) return "no product photo for any in-stock color";
   return null;
+}
+
+/**
+ * Prepared card photos (mully-fall-2026-NN.jpg) are styled shop-card images,
+ * not brand product media, and some are unverified, so the feed never sends
+ * them. Only the product's own photos are used.
+ */
+export function isPreparedCard(url: string): boolean {
+  const file = (url.split("/").pop() ?? "").split("?")[0];
+  return /^mully-(fall|winter|spring|summer|holiday)-\d{4}-\d+\.(jpe?g|png|webp)$/i.test(file);
+}
+
+type Photo = { url: string; altText?: string | null };
+
+/** Product media usable in the feed: no prepared cards, no promo graphics. */
+export function productPhotos(product: ShopifyProduct): Photo[] {
+  const details: Photo[] = product.imageDetails ?? product.images.map((url) => ({ url, altText: null }));
+  return details.filter((d) => !isPreparedCard(d.url) && !isPromoImage(d.url, d.altText));
+}
+
+const colorOf = (v: ShopifyProductVariant) =>
+  v.selectedOptions.find((o) => /colou?r/i.test(o.name))?.value;
+
+function showsColor(photo: Photo, color: string): boolean {
+  const alt = (photo.altText ?? "").toLowerCase().trim();
+  const c = color.toLowerCase();
+  return alt === c || alt.endsWith(`, ${c}`) || alt.includes(`, ${c} `) || alt.includes(` in ${c}`);
+}
+
+/**
+ * The photo for one variant: its own Shopify variant image when that is a
+ * product photo, otherwise a product photo whose alt text names the
+ * variant's color. Single-color products may use any product photo. Returns
+ * undefined rather than showing another colorway.
+ */
+export function variantImage(product: ShopifyProduct, v: ShopifyProductVariant, photos = productPhotos(product)): string | undefined {
+  if (v.image && photos.some((p) => p.url === v.image)) return v.image;
+  const colors = new Set(product.variants.map((x) => colorOf(x) ?? ""));
+  const color = colorOf(v);
+  if (colors.size <= 1) return photos[0]?.url;
+  return color ? photos.find((p) => showsColor(p, color))?.url : undefined;
 }
 
 /** Filename or alt text that marks a graphic rather than a product photo. */
@@ -178,27 +222,26 @@ export interface PinterestItem {
 export function productToItems(product: ShopifyProduct): PinterestItem[] {
   if (exclusionReason(product)) return [];
   const pid = numericId(product.id ?? product.slug);
-  const details = product.imageDetails ?? product.images.map((url) => ({ url, altText: null }));
-  const photos = details.filter((d) => !isPromoImage(d.url, d.altText));
-  const colors = new Set(product.variants.map((v) => option(v, /colou?r/i) ?? ""));
+  const photos = productPhotos(product);
+  const colors = new Set(product.variants.map((v) => colorOf(v) ?? ""));
   const description =
     plain(product.description, 5000) || plain(product.editorialHeadline, 5000) || product.name;
   const category = googleCategory(product.taxonomyCategory?.id);
 
   return product.variants
     .filter((v) => v.price > 0 && variantAvailability(v) === "https://schema.org/InStock")
-    .map((v) => {
+    .flatMap((v) => {
       const vid = numericId(v.id);
       const color = option(v, /colou?r/i);
-      const image = v.image && !isPromoImage(v.image) ? v.image : photos[0].url;
-      // Galleries mix colorways: for multi-color products only send extra
-      // views whose alt text names this variant's color.
+      const image = variantImage(product, v, photos);
+      // No photo of this colorway: leave the variant out rather than show another color.
+      if (!image) return [];
       const extra = photos
         .filter((d) => d.url !== image)
-        .filter((d) => colors.size <= 1 || (color && (d.altText ?? "").toLowerCase().includes(color.toLowerCase())))
+        .filter((d) => colors.size <= 1 || (color && showsColor(d, color)))
         .map((d) => d.url)
         .slice(0, 10);
-      return {
+      return [{
         id: `shopify_US_${pid}_${vid}`,
         item_group_id: pid,
         title: feedTitle(product),
@@ -216,7 +259,7 @@ export function productToItems(product: ShopifyProduct): PinterestItem[] {
         age_group: "adult" as const,
         size: size(v),
         color,
-      };
+      }];
     });
 }
 
