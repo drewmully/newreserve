@@ -19,6 +19,10 @@ export default function ContactPage() {
             <div className="shop-page-kicker">Contact</div>
             <h1>Send us a note.</h1>
             <p>Orders, sizing, returns or Reserve. A real person reads every message.</p>
+            <address className="shop-contact-direct">
+              <span>Email: <a className="shop-text-link" href="mailto:info@mymully.com">info@mymully.com</a></span>
+              <span>Mail: Mully Group, Inc., 555 Friendly St., Pontiac, MI 48341</span>
+            </address>
           </header>
           <ContactForm />
           <nav className="shop-support-links" aria-label="Help resources">

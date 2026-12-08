@@ -15,6 +15,7 @@ import { getVariantById, getVariantSelection, withoutSizeOptions } from "@/lib/p
 import { MysteryBundleClient } from "../components/MysteryBundleClient";
 import { canonical } from "@/lib/seo";
 import { productJsonLd } from "@/lib/productJsonLd";
+import { productMetaTags, productOpenGraph, productOpenGraphMetadata } from "@/lib/productOpenGraph";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { isCompleteLookProduct, parseCompleteLookVariant, PDP_COMPLETE_LOOK_QUERY } from "@/lib/pdpCompleteLook";
 import { loadCompleteLook } from "@/lib/pdpCompleteLookServer";
@@ -75,6 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${product.name} | ${product.brand} | Mully Shop`,
       description: product.description,
       alternates: canonical(`/shop/${slug}`),
+      ...productOpenGraphMetadata(productOpenGraph(product)),
       ...robots,
     };
   } catch {
@@ -111,7 +113,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
     const mysteryVariant = product.variants.find(variant =>
       variant.id === requestedVariantId || variant.id.split("/").pop() === requestedVariantId
     );
-    return <MysteryBundleClient product={product} initialVariantId={mysteryVariant?.id} />;
+    return (
+      <>
+        {productMetaTags(productOpenGraph(product)).map((t) => (
+          <meta key={t.property} property={t.property} content={t.content} />
+        ))}
+        <MysteryBundleClient product={product} initialVariantId={mysteryVariant?.id} />
+      </>
+    );
   }
   const theme = getSeasonalTheme();
 
@@ -143,6 +152,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
   return (
     <ShopPageShell className="shop-pdp">
       <ScrollToTop />
+      {/* Rich Pin product tags. React hoists these <meta> tags into <head>. */}
+      {productMetaTags(productOpenGraph(product)).map((t) => (
+        <meta key={t.property} property={t.property} content={t.content} />
+      ))}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd(product)) }} />
 
       <main className="shop-main pb-24">
