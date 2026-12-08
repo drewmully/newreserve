@@ -68,6 +68,10 @@ const nextConfig: NextConfig = {
       // The recurring gift page duplicated (and contradicted) prepaid Gift a
       // Season. 301 since 2026-12-04 (stale pages audit); page code kept.
       { source: "/lp/gift", destination: "/lp/gift-season", statusCode: 301 },
+      // Seeded forum (fake members, brands we do not carry). 301 since
+      // 2026-12-08 per CMO; page code and seed files kept.
+      { source: "/community", destination: "/subscription", statusCode: 301 },
+      { source: "/community/:path*", destination: "/subscription", statusCode: 301 },
       // Swing Box pre-sale shut off 2026-11-19 (operating-plan cut). Temporary so it can be reopened; page code kept.
       { source: "/swingbox", destination: "/shop", permanent: false },
       { source: "/blogs/news", destination: "/blog", permanent: true },
