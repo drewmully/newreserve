@@ -74,7 +74,7 @@ export function CuratedShipmentBand({ accent }: Props) {
             </p>
           </div>
           <Link
-            href="/lp/subscription"
+            href="/subscription"
             onClick={onClick}
             className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-charcoal/70 transition-colors hover:text-charcoal sm:inline-flex sm:items-center sm:gap-1"
           >
@@ -86,7 +86,7 @@ export function CuratedShipmentBand({ accent }: Props) {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-5 md:gap-12">
           {/* Image — 3 of 5 cols on desktop, framed like the brand tiles */}
           <Link
-            href="/lp/subscription"
+            href="/subscription"
             onClick={onClick}
             className="group relative block overflow-hidden border border-charcoal/10 bg-white md:col-span-3"
           >
@@ -137,7 +137,7 @@ export function CuratedShipmentBand({ accent }: Props) {
                 Mully Reserve. Four times a year, cancel anytime after your first quarter.
               </div>
               <Link
-                href="/lp/subscription"
+                href="/subscription"
                 onClick={onClick}
                 className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-charcoal transition-colors hover:text-charcoal/70"
               >
