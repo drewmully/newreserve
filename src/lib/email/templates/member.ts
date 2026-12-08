@@ -18,15 +18,15 @@ Here's everything that's now yours:
 
 * Everything in Access (15% off, free 2-day shipping, Drops, Club network, Benefits)
 
-* Quarterly Curated Box, premium gear handpicked for your profile, shipped to your door
+* Your quarterly Reserve, premium gear handpicked for your profile, shipped to your door
 
 * Priority Concierge. Need tee times, travel help, gifting ideas, or product sourced? Our team handles it.
 
 * First-priority access on all limited releases
 
-Your first Curated Box ships within the first few weeks. To make sure we nail it, we'll be building your profile. The more we know about your preferences, the better the box gets each quarter.
+Your first Reserve ships within the first few weeks. To make sure we nail it, we'll be building your profile. The more we know about your preferences, the better your Reserve gets each quarter.
 
-Quick question to kick things off: what's your style on the course? Classic and clean, or do you like to stand out? Helps us dial in your box.
+Quick question to kick things off: what's your style on the course? Classic and clean, or do you like to stand out? Helps us dial in your first quarter.
 
 Drew`,
 });
@@ -73,12 +73,12 @@ What part of your game are you working on right now? Driver? Short game? Putting
 Drew`,
 });
 
-// Email 4 — Box Preview (14 days before box ships — event-triggered)
+// Email 4 — Reserve Preview (14 days before the first Reserve ships — event-triggered)
 export const member_4: EmailTemplate = (firstName) => ({
-  subject: "Your first box is almost ready",
+  subject: "Your first Reserve is almost ready",
   text: `${hi(firstName)}
 
-Your first Curated Box ships in about two weeks and I wanted to give you a heads up.
+Your first Reserve ships in about two weeks and I wanted to give you a heads up.
 
 We're putting the finishing touches on it now. Without giving too much away, I think you're going to be really happy with what's inside.
 
@@ -93,14 +93,14 @@ Reply with any preferences and we'll work them in.
 Drew`,
 });
 
-// Email 5 — Post-Box Follow-Up (3 days after delivery — event-triggered)
+// Email 5 — Post-Reserve Follow-Up (3 days after delivery — event-triggered)
 export const member_5: EmailTemplate = (firstName) => ({
   subject: "Did it live up to the hype?",
   text: `${hi(firstName)}
 
-Your box should have landed by now. What did you think?
+Your Reserve should have landed by now. What did you think?
 
-I'm always a little nervous sending these out because I want every box to feel like it was worth it. And then some.
+I'm always a little nervous sending these out because I want every Reserve to feel like it was worth it. And then some.
 
 If you loved it, I'd be grateful if you shared a quick review or photo in the Community. It helps other members know what to expect and it helps us keep improving.
 
