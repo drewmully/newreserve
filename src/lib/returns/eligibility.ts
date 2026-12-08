@@ -7,6 +7,7 @@
  * One Admin GraphQL call per order (kept small to stay well under the
  * 1000-point single-query cost limit).
  */
+import { verifiedImageUrl } from "@/lib/unverifiedImages";
 import {
   RETURN_RULES,
   classifyOrder,
@@ -295,7 +296,7 @@ export function computeEligibility(order: RawOrder, now: Date = new Date()): Ord
       sku: li.sku ?? "",
       quantity: li.quantity,
       unitPrice: parseFloat(li.originalUnitPriceSet?.shopMoney?.amount ?? "0") || 0,
-      image: li.image?.url ?? li.product?.featuredImage?.url ?? "",
+      image: verifiedImageUrl(li.image?.url) ?? verifiedImageUrl(li.product?.featuredImage?.url) ?? "",
       isFinalSale,
       returnableQty,
       ineligibleReason,

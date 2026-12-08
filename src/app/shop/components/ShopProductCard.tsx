@@ -65,7 +65,9 @@ export function ShopProductCard({
   // image shows. Use it only when the card is showing that exact image;
   // otherwise describe the color the card actually shows.
   const firstImage = product.imageDetails?.[0];
-  const heroAlt = firstImage?.altText && firstImage.url === hero && !color ? firstImage.altText : label;
+  // A CDN crop of the same file (query params only) is still that image.
+  const sameFile = (a?: string, b?: string) => !!a && !!b && a.split("?")[0] === b.split("?")[0];
+  const heroAlt = firstImage?.altText && sameFile(firstImage.url, hero) && !color ? firstImage.altText : label;
 
   return (
     <div className="shop-product-card group flex flex-col" data-testid={`shop-card-${product.displayKey ?? product.slug}`}>
