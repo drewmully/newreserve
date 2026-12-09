@@ -59,17 +59,17 @@ export function MullyboxNudge({ placement, className = "" }: { placement: "pdp" 
       href={MULLYBOX_HREF}
       onClick={() => trackMullyboxClick(placement)}
       data-testid={`mullybox-nudge-${placement}`}
-      className={`not-prose group flex items-center gap-4 rounded-md border border-charcoal/10 bg-[#16112b] px-4 py-4 text-[#f5f1e8] no-underline transition hover:border-charcoal/30 md:px-5 ${className}`}
+      className={`not-prose group flex items-center gap-4 rounded-md border border-charcoal/10 bg-white px-4 py-4 text-charcoal no-underline transition hover:border-charcoal/30 md:px-5 ${className}`}
     >
-      <span className="flex shrink-0 -space-x-4" aria-hidden="true">
-        {MULLYBOX_PRIZES.map(p => <img key={p.src} src={p.src} alt="" width={56} height={56} loading="lazy" className="h-12 w-12 rounded-md border-2 border-[#16112b] bg-white object-cover md:h-14 md:w-14" />)}
+      <span className="flex shrink-0 -space-x-3" aria-hidden="true">
+        {MULLYBOX_PRIZES.map(p => <img key={p.src} src={p.src} alt="" width={56} height={56} loading="lazy" className="h-12 w-12 rounded-md border-2 border-white bg-white object-cover shadow-sm md:h-14 md:w-14" />)}
       </span>
       <span className="min-w-0 flex-1 font-sans">
-        <span className="block text-[10px] font-bold uppercase tracking-[.2em] text-[#22e1d0]">New from Mully</span>
+        <span className="block text-[10px] font-semibold uppercase tracking-[.2em] text-charcoal/55">New from Mully</span>
         <span className="mt-1 block text-[15px] font-semibold leading-snug md:text-base">Mullybox 2.0. The mystery is back.</span>
-        <span className="mt-0.5 block text-[13px] leading-snug text-[#f5f1e8]/75">Open a box live on your phone. Watches, bags and more.</span>
+        <span className="mt-0.5 block text-[13px] leading-snug text-charcoal/65">Open a box live on your phone. Watches, bags and more.</span>
       </span>
-      <span aria-hidden="true" className="hidden text-sm font-semibold text-[#ecc767] group-hover:underline sm:inline">See it &rarr;</span>
+      <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-charcoal/70 group-hover:text-charcoal group-hover:underline"><span className="hidden sm:inline">See it </span>&rarr;</span>
     </a>
   );
 }
