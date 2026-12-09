@@ -12,3 +12,7 @@
  .shop-redesign .hgh__kick{font-size:13px}
  .shop-redesign .hgh__tiers{font-size:13px;justify-content:flex-end;margin-top:14px}
 }
+/* Mullybox 2.0 hero (HomeMbHero.tsx). */
+.shop-redesign .hmb__kick{margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:#22e1d0}
+.shop-redesign .hmb .hbf__card--mb{border-color:rgba(236,197,96,.45)}
+@media (min-width:1000px){.shop-redesign .hmb__kick{font-size:13px}.shop-redesign .hmb .hbf__fine{text-align:right}}

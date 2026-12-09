@@ -21,7 +21,8 @@ import { HomeHeroExperiment } from "./HomeHeroExperiment";
 import { HomeBfHero } from "./HomeBfHero";
 import { HomeCmHero } from "./HomeCmHero";
 import { HomeGiftHero } from "./HomeGiftHero";
-import { HOLIDAY_GIFT_HERO_PICKS } from "@/lib/homeHero";
+import { HomeMbHero } from "./HomeMbHero";
+import { HOLIDAY_GIFT_HERO_PICKS, MULLYBOX_HERO_ACTIVE } from "@/lib/homeHero";
 import { isPastGiftOrderBy } from "@/lib/giftGuideDates";
 import "./shop-redesign.css";
 import "./shop-redesign-native.css";
@@ -161,6 +162,7 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
       <div className="shop-redesign shop-first" style={{ "--accent": theme.accent, "--accent-d": theme.accentDark } as CSSProperties}>
         {(() => {
           const normalHero = homeHero?.bfHero ? <HomeBfHero giftSavings={homeHero.giftSavings ?? null} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} /> : homeHero ? <HomeHeroExperiment season={presentation.editName} reservePrice={homeHero.reservePrice}>{heroSection}</HomeHeroExperiment> : heroSection;
+          if (MULLYBOX_HERO_ACTIVE) return <HomeMbHero page={homeHero ? "home" : "shop"} giftFrom={giftHero?.giftFrom ?? null} giftSavings={giftHero?.giftSavings ?? homeHero?.giftSavings ?? null} showGiftTiers={!!giftHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           if (cmHero) return <HomeCmHero page={homeHero ? "home" : "shop"} fallback={normalHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           if (giftHero) {
             const bySlug = new Map(products.map(p => [p.slug, p]));
