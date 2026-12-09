@@ -77,7 +77,7 @@ describe("Gift a Season pricing copy", () => {
     expect(lp.indexOf("Step 2 of 3")).toBeLessThan(lp.indexOf("Step 3 of 3"));
     expect(lp).toMatch(/returnsLabel="Easy Returns"/);
     expect(lp).toMatch(/gift-order-summary/);
-    expect(hero).toMatch(/\/shop\/hero-fall-2026\.jpg/);
+    expect(hero).toMatch(/\/shop-redesign\/lifestyle\/loch-green-1600\.jpg/);
     expect(hero).toMatch(/"Paid once\. Never renews\."/);
     expect(hero).not.toMatch(/They pick their own sizes/);
     expect(hero).toMatch(/`Ships in \$\{GIFT_SEASON_SHIP_WINDOW\}`/);

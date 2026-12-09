@@ -16,8 +16,8 @@ import { getProductByHandle, type ShopifyProduct } from "@/lib/shopify";
 import { isRestockOnly } from "@/lib/restock";
 
 // Christmas cutoff lives in giftGuideDates.ts (client-safe). Re-exported here.
-export { GIFT_SHIP_BY, GIFT_ORDER_BY, GIFT_RESTOCK_WEEKS, giftOrderByLabel, giftOrderByShort, giftRestockCutoffLabel, giftRestockCutoffShortDay, giftOrderByCopy, giftRestockCopy, isPastGiftOrderBy } from "@/lib/giftGuideDates";
-import { GIFT_RESTOCK_WEEKS, giftOrderByShort, giftRestockCutoffShortDay } from "@/lib/giftGuideDates";
+export { GIFT_SHIP_BY, GIFT_ORDER_BY, GIFT_RESTOCK_WEEKS, giftOrderByLabel, giftOrderByShort, giftRestockCutoffLabel, giftRestockCutoffShortDay, giftOrderByCopy, giftRestockCopy, giftRestockLine, isPastGiftOrderBy, isPastGiftRestockCutoff } from "@/lib/giftGuideDates";
+import { giftOrderByShort, giftRestockLine } from "@/lib/giftGuideDates";
 
 // ─── Gift a Season ──────────────────────────────────────────────────────────
 
@@ -57,10 +57,10 @@ export interface GiftTier {
 
 /**
  * Never shown anywhere in the guide (tiers, hub rail, outfits, JSON-LD),
- * even if a handle is added to a list below. The Rhone C.O.R. Crew Sock is
- * reserved as the CM26 gift and isn't in Shop - All.
+ * even if a handle is added to a list below. Empty since 2026-12-07: the
+ * CMO released the Rhone C.O.R. Crew Sock (held as the CM26 gift since #387).
  */
-export const GIFT_EXCLUDED_HANDLES: ReadonlySet<string> = new Set(["rhone-c-o-r-crew-sock"]);
+export const GIFT_EXCLUDED_HANDLES: ReadonlySet<string> = new Set<string>([]);
 
 export const GIFT_GUIDE_TIERS: GiftTier[] = [
   {
@@ -80,6 +80,7 @@ export const GIFT_GUIDE_TIERS: GiftTier[] = [
       "jolly-golf-purist-organizer",
       "penfold-heritage-shag-bag",
       "winston-golf-tour-towel",
+      "rhone-c-o-r-crew-sock",
       "rhone-approach-tech-polo",
       "primo-fairway-crew",
       "duckhead-stretch-belt",
@@ -150,6 +151,7 @@ export const GIFT_REASONS: Record<string, string> = {
   "jolly-golf-purist-organizer": "Every tee, marker and pencil in one zip pouch. No more digging on the first tee.",
   "penfold-heritage-shag-bag": "Millerain canvas, a lifetime warranty and room for a hundred practice balls.",
   "winston-golf-tour-towel": "Ribbed terry, 22 by 44 inches. Big enough to dry a grip in a downpour.",
+  "rhone-c-o-r-crew-sock": "Rhone's everyday crew sock. Fits in a stocking, gets worn every week.",
   "rhone-approach-tech-polo": "Angled sleeves and all-way stretch in a clean black polo. Good on the first tee, fine at dinner after.",
   "primo-fairway-crew": "A modal-blend crew with four-way stretch that sits quietly over a polo.",
   "duckhead-stretch-belt": "A braided stretch belt that gives a little at the top of the backswing.",
@@ -245,10 +247,9 @@ export interface GiftFaq {
 
 export function giftGuideFaqs(): GiftFaq[] {
   const orderBy = giftOrderByShort();
-  const restockBy = giftRestockCutoffShortDay();
   const shipping: GiftFaq = {
     q: "When do I need to order for Christmas delivery?",
-    a: `Order in-stock pieces by ${orderBy} for Christmas delivery with standard shipping. Pieces marked Restocking ship in about ${GIFT_RESTOCK_WEEKS} weeks: order them by ${restockBy} for the best chance by Christmas.`,
+    a: `Order in-stock pieces by ${orderBy} for Christmas delivery with standard shipping. ${giftRestockLine()}`,
   };
   const returns: GiftFaq = {
     q: "Can gifts be returned or exchanged?",

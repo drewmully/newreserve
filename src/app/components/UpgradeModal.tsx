@@ -240,7 +240,7 @@ export function UpgradeModal({ open, onClose, currentTier }: UpgradeModalProps) 
                       <ul className="space-y-2 mb-5">
                         <ModalFeature text="Reserve pricing unlocked" />
                         <ModalFeature text="Early access to drops" />
-                        <ModalFeature text="Free 2-day shipping" />
+                        <ModalFeature text="Free size exchanges" />
                         <ModalFeature text="Partner benefit access" />
                       </ul>
                       <button
@@ -278,7 +278,7 @@ export function UpgradeModal({ open, onClose, currentTier }: UpgradeModalProps) 
                           <ul className="space-y-2 mb-5">
                             <ModalFeature text="Everything in Access" light />
                             <ModalFeature text="Personalized fit profile" light />
-                            <ModalFeature text="Curated member boxes for him" light />
+                            <ModalFeature text="A curated Reserve each quarter, for him" light />
                             <ModalFeature text="Priority release access" light />
                             <ModalFeature text="Concierge booking support" light />
                             <ModalFeature text="Invite-only events" light />

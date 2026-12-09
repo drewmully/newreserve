@@ -95,8 +95,8 @@ export default function Back9WelcomePage() {
           </p>
           <ul className="space-y-2 text-charcoal text-sm">
             {[
-              "Quarterly curated box, AI-personalized to your game",
-              "Box value consistently exceeds membership cost",
+              "A curated Reserve each quarter, personalized to your game",
+              "Free size exchanges",
               "Priority concierge for tee times, travel, and gear",
               "First access on every limited drop",
             ].map((item) => (

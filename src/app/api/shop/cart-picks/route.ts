@@ -8,7 +8,7 @@
 
 import { NextResponse } from "next/server";
 import { getCollectionProducts } from "@/lib/shopify";
-import { shopProductPhoto } from "@/lib/shopProductPhotos";
+import { shopCardPhoto } from "@/lib/shopProductPhotos";
 import { toCartPickProduct, type CartPickProduct } from "@/lib/cartPicks";
 
 export const revalidate = 300;
@@ -17,7 +17,7 @@ export async function GET() {
   try {
     const products = await getCollectionProducts("shop-all");
     const picks = products
-      .map((p) => toCartPickProduct({ ...p, image: shopProductPhoto(p) }))
+      .map((p) => toCartPickProduct({ ...p, image: shopCardPhoto(p) }))
       .filter((p): p is CartPickProduct => p !== null);
     return NextResponse.json(
       { products: picks },

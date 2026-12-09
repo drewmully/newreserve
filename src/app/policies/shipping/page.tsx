@@ -2,7 +2,7 @@ import { canonical } from "@/lib/seo";
 
 export const metadata = {
   title: "Shipping Policy | Mully",
-  description: "Mully order processing times, shipping methods and rates, delivery coverage and tracking.",
+  description: "Mully shipping methods and rates, delivery coverage and tracking.",
   alternates: canonical("/policies/shipping"),
 };
 
@@ -13,36 +13,25 @@ export const metadata = {
 export default function ShippingPolicyPage() {
   return (
     <article>
-      <PolicyHeader title="Shipping Policy" updated="February 1, 2026" />
+      <PolicyHeader title="Shipping Policy" updated="December 9, 2026" />
 
       <div className="policy-prose">
         <p>
-          At Mully Group, Inc. (&ldquo;Mully,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;), we&rsquo;re committed to getting your gear to you as quickly and reliably as possible. Here&rsquo;s everything you need to know about our shipping.
-        </p>
-
-        <h2>Processing Time</h2>
-        <p>
-          All orders are processed within <strong>1 business day</strong> of being placed. Orders placed after 2:00 PM ET or on weekends/holidays will be processed the next business day.
+          At Mully Group, Inc. (&ldquo;Mully,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;), we&rsquo;re committed to getting your gear to you reliably. Here&rsquo;s everything you need to know about our shipping.
         </p>
 
         <h2>Shipping Methods &amp; Rates</h2>
 
-        <h3>Reserve Member Tier</h3>
+        <h3>Shop orders</h3>
         <ul>
-          <li><strong>Free 2-day shipping</strong> on all orders, no minimum.</li>
-          <li>Priority processing: your order ships first.</li>
+          <li><strong>Live carrier rates:</strong> shipping is calculated at checkout from your address and package. You&rsquo;ll see each option, its price and an estimated delivery date before you pay. Options currently include USPS Ground Advantage, UPS Ground and USPS Priority Mail.</li>
+          <li><strong>Free shipping on orders of $150 or more.</strong> It&rsquo;s applied automatically at checkout.</li>
+          <li><strong>Free shipping on your first order</strong> of $100 or more (one-time purchases, once per customer). It&rsquo;s applied in your bag.</li>
         </ul>
 
-        <h3>Reserve Access Tier</h3>
+        <h3>Reserve</h3>
         <ul>
-          <li><strong>Free 2-day shipping</strong> on all orders, no minimum.</li>
-        </ul>
-
-        <h3>Free Tier</h3>
-        <ul>
-          <li><strong>Standard shipping (5 to 7 business days):</strong> $5.95 per order.</li>
-          <li><strong>Free standard shipping</strong> on orders over $75.</li>
-          <li><strong>Expedited 2-day shipping:</strong> $12.95 per order.</li>
+          <li><strong>Each Reserve shipment is $15.50</strong>, shown at checkout as Subscription Delivery.</li>
         </ul>
 
         <h2>Shipping Coverage</h2>
@@ -57,7 +46,7 @@ export default function ShippingPolicyPage() {
 
         <h2>Reserve Shipments</h2>
         <p>
-          Quarterly Reserve shipments for the Reserve Member tier ship at the beginning of each quarter (January, April, July, October). You&rsquo;ll receive a tracking notification when your shipment ships. Reserve shipments always ship free via 2-day delivery.
+          Reserve ships every 3 months on your plan&rsquo;s schedule. You&rsquo;ll receive a tracking notification when your shipment ships. Shipping for each Reserve is listed above.
         </p>
 
         <h2>Delivery Issues</h2>

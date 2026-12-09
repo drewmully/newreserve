@@ -127,7 +127,7 @@ export default function GiftSizingClient({
                 for tracking.
               </p>
               <p className="text-xs text-charcoal/55 mt-6 leading-relaxed max-w-md mx-auto">
-                Your subscription auto-cancels after the first box ships, so
+                Your subscription auto-cancels after the first Reserve ships, so
                 you&apos;re never charged again unless you choose to stay on.
                 Manage everything at{" "}
                 <a href="https://mymully.com/account" className="text-forest underline">
@@ -230,7 +230,7 @@ export default function GiftSizingClient({
                 <p className="text-[11px] text-charcoal/55 leading-relaxed pt-3 border-t border-forest/10">
                   Wrong fit on anything? We swap it free, no shipping fee.*
                   Your subscription auto-cancels after the
-                  first box ships, so you&apos;re only charged once unless you
+                  first Reserve ships, so you&apos;re only charged once unless you
                   choose to stay on.
                   <span className="block mt-1">{RETURN_WINDOW_FOOTNOTE}</span>
                 </p>

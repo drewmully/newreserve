@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { ShopifyProduct } from "@/lib/shopify";
 import { useMembership } from "@/app/context/MembershipContext";
 import { getSizeGuide } from "@/lib/sizeCharts";
-import { shopProductPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
+import { shopProductPhoto, shopCardPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
 import { OUTFIT_SLOTS, RESERVE_OUTFIT_PRICE, money, outfitEstimate, outfitOptions, variantLabel } from "@/lib/shopOutfit";
 import { trackEvent } from "@/lib/tracking";
 import { createMembershipCheckout } from "@/lib/shopifyCheckout";
@@ -174,7 +174,7 @@ export function ShopOutfitBuilder({products,byCategory,heading="Build the outfit
       <div className="guided-dialog-tabs">{OUTFIT_SLOTS.map((s,i)=><button key={s.label} aria-pressed={editSlot===i} onClick={()=>setEditSlot(i)}>{s.label}</button>)}</div>
       <div className="guided-alternatives">{choices[editSlot].map((p,i)=><button key={p.slug} aria-label={`Choose ${p.name}`} aria-pressed={indices[editSlot]===i} onClick={()=>{
         setIndices(old=>old.map((n,j)=>j===editSlot?i:n));setMode("once");setError("");
-      }}><img src={shopProductPhoto(p)} alt=""/><span>{shopProductLabel(p)}</span><small>{money(p.price)}</small></button>)}</div>
+      }}><img src={shopCardPhoto(p)} alt=""/><span>{shopProductLabel(p)}</span><small>{money(p.price)}</small></button>)}</div>
       {selected[editSlot]&&<CompactVariantPicker key={`${selected[editSlot].slug}-${editSlot}`} product={selected[editSlot]} value={variants[editSlot]?.id||""} allowUnavailable onChange={id=>{
         const p=selected[editSlot];const v=p.variants.find(v=>v.id===id);
         setSelections(old=>({...old,[p.slug]:v?Object.fromEntries(v.selectedOptions.map(o=>[o.name,o.value])):{}}));

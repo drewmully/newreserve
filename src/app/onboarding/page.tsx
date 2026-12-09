@@ -921,7 +921,7 @@ export default function OnboardingPage() {
                       <FeatureItem text="Early access to drops" />
                       <FeatureItem text="USGA Handicap (coming soon)" />
                       <FeatureItem text="Partner benefit access" />
-                      <FeatureItem text="Free 2-day shipping" />
+                      <FeatureItem text="Free size exchanges" />
                     </ul>
                     <button
                       onClick={() => handleComplete("access")}

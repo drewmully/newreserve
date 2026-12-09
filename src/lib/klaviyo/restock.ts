@@ -11,6 +11,7 @@
  * its onsite form; this keeps our headless form and Firestore as the source.
  */
 
+import { absoluteImageUrl } from "@/lib/variantPhotoOverrides";
 import type { ShopifyProduct, ShopifyProductVariant } from "@/lib/shopify";
 import { klaviyoRequest, KlaviyoError } from "./client";
 import { LIFECYCLE_METRICS, RESTOCK_MAX_AGE_DAYS, SITE_URL } from "./lifecycleConfig";
@@ -60,7 +61,7 @@ export function decideRestock(
 }
 
 export function backInStockEventProperties(product: ShopifyProduct, variant: ShopifyProductVariant, req: RestockRequest) {
-  const image = variant.image || product.images[0];
+  const image = absoluteImageUrl(variant.image || product.images[0] || "");
   return Object.fromEntries(
     Object.entries({
       ProductID: product.slug,

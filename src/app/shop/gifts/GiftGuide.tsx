@@ -10,7 +10,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { ShopProductCard } from "../components/ShopProductCard";
 import { RestockChristmasNote } from "./RestockChristmasNote";
-import { shopProductLabel, shopProductPhoto } from "@/lib/shopProductPhotos";
+import { shopProductLabel, shopCardPhoto } from "@/lib/shopProductPhotos";
 import { GiftReminderSignup } from "./GiftReminderSignup";
 import {
   GIFT_GUIDE_TIERS,
@@ -18,9 +18,9 @@ import {
   giftOrderByCopy,
   giftOrderByShort,
   giftRestockCutoffShortDay,
-  giftRestockCopy,
+  giftRestockLine,
   isPastGiftOrderBy,
-  GIFT_RESTOCK_WEEKS,
+  isPastGiftRestockCutoff,
   GIFT_SEASON_HREF,
   GIFT_SEASON_LIVE,
   GIFT_OUTFIT_CHINO,
@@ -63,8 +63,8 @@ export function GiftOrderByNote() {
       </p>
       <p>
         {past
-          ? `In-stock pieces still ship in 5 to 7 business days.${GIFT_SEASON_LIVE ? " Gift a Season ships in 1-2 business days." : ""}`
-          : `Applies to in-stock pieces with standard shipping. Pieces marked Restocking ship in about ${GIFT_RESTOCK_WEEKS} weeks. ${giftRestockCopy()}`}
+          ? `In-stock pieces still ship in 5 to 7 business days.`
+          : `Applies to in-stock pieces with standard shipping. ${giftRestockLine()}`}
       </p>
     </aside>
   );
@@ -107,7 +107,7 @@ export function GiftReassurance() {
 
 export function GiftReminders({ tier, placement }: { tier: string; placement: string }) {
   if (isPastGiftOrderBy()) return null;
-  return <GiftReminderSignup tier={tier} placement={placement} orderBy={giftOrderByShort()} restockBy={giftRestockCutoffShortDay()} />;
+  return <GiftReminderSignup tier={tier} placement={placement} orderBy={giftOrderByShort()} restockBy={isPastGiftRestockCutoff() ? undefined : giftRestockCutoffShortDay()} />;
 }
 
 export function GiftSizingNote() {
@@ -136,8 +136,7 @@ export function GiftSeasonCard({ placement, tier, compact = false }: { placement
         <p className="gg-kicker">The gift that keeps arriving</p>
         <h2 id={`gg-season-${placement}`} className="gg-season__title">Gift a Season</h2>
         <p>
-          A season of Mully Reserve. A stylist hand-picks golf apparel and accessories in his sizes, and the first one ships in
-          1-2 business days. Paid once, never renews.
+          A season of Mully Reserve. A stylist hand-picks golf apparel and accessories in his sizes. Paid once, never renews.
         </p>
         <p className="gg-season__options">One, two or four seasons.</p>
         <Link href={GIFT_SEASON_HREF} className="gg-button" data-gg-season={placement} data-gg-tier={tier}>
@@ -196,7 +195,7 @@ export function GiftHeroRail({ picks }: { picks: GiftRailPick[] }) {
             <Link href={href}>
               <span className="gg-rail__img">
                 <Image
-                  src={shopProductPhoto(product)}
+                  src={shopCardPhoto(product)}
                   alt={shopProductLabel(product)}
                   fill
                   priority={i < 2}
@@ -257,7 +256,7 @@ function PickCard({ pick, tier, position, placement }: { pick: GiftPick; tier: s
       data-gg-position={position}
       data-gg-placement={placement}
     >
-      <ShopProductCard product={product} />
+      <ShopProductCard product={product} hideShipDate />
       {pick.reason && <p className="gg-pick__reason">{pick.reason}</p>}
       {pick.inStock && pick.sizesInStock.length > 0 && (
         <p className="gg-pick__meta">In stock: {pick.sizesInStock.join(", ")}</p>
@@ -347,6 +346,28 @@ export function GiftOutfits({ outfits, placement }: { outfits: GiftOutfitData[];
           </ol>
         </div>
       ))}
+    </section>
+  );
+}
+
+/** Hub only: sits below the Christmas cutoff email capture (CRO). */
+export function GiftTripGuideLink({ placement }: { placement: string }) {
+  return (
+    <p className="gg-dek gg-outfits__guide">
+      Golf trip on the calendar? Our <Link href="/guides/dress-code/pebble-beach" className="gg-ulink" data-gg-placement={placement}>Pebble Beach dress code</Link> guide quotes the resort&rsquo;s own rules.
+    </p>
+  );
+}
+
+/**
+ * Under $100 only: gives "golf stocking stuffers" a home (the short
+ * /shop/stocking-stuffers URL 308s here). Plain copy: no prices, no stock.
+ */
+export function GiftStockingStuffers() {
+  return (
+    <section className="gg-term" id="stocking-stuffers" aria-labelledby="gg-stocking-stuffers">
+      <h2 id="gg-stocking-stuffers" className="gg-h2">Golf stocking stuffers</h2>
+      <p>Start with the smaller pieces in this edit: gear he will use every round, with no size to guess.</p>
     </section>
   );
 }

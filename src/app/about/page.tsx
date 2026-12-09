@@ -37,7 +37,7 @@ export default function AboutPage() {
         <div className="about__heroText">
           <p className="about__kick">About Mully</p>
           <h1>Better golf clothes, picked by people who play.</h1>
-          <p className="about__lede">Mully is a golf apparel and gear shop, and the team behind Mully Reserve. Every piece we carry is selected by Mully, from brands worth knowing like Greyson, Rhone, Quiet Golf, Field Day and Penfold. Mully, formerly Mullybox, is built in Detroit.</p>
+          <p className="about__lede">Mully is a golf apparel and gear shop, and the team behind Mully Reserve. Every piece we carry is selected by Mully, from brands like Rhone, Olydoe, Duck Head and Quiet Golf. Mully, formerly Mullybox, is built in Detroit.</p>
         </div>
       </section>
 
@@ -51,7 +51,7 @@ export default function AboutPage() {
         <article>
           <p className="about__k">Quarterly styling</p>
           <h2>Mully Reserve</h2>
-          <p>One curated shipment each season. Take a short style quiz on fit, sizing and the brands you already wear. A Mully stylist builds an edit of 4 to 6 pieces from 20+ premium brands, your sizing is confirmed before anything ships, and size exchanges are free.</p>
+          <p>One curated shipment each season. Take a short style quiz on fit, sizing and the brands you already wear. A Mully stylist builds an edit of 4 to 6 pieces from premium brands, your sizing is confirmed before anything ships, and size exchanges are free.</p>
           <Link className="about__btn about__btn--primary" href="/subscription">See how Reserve works</Link>
         </article>
         <article>

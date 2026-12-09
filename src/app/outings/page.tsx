@@ -6,12 +6,12 @@ import { ContactForm } from "@/components/outings/ContactForm";
 import { StickyBar } from "@/components/outings/StickyBar";
 
 /* ── Real imagery only (CMO directive, 12/4/2026) ──
-   Course photo: public/shop/hero-fall-2026.jpg and its crops (documented real).
+   Course photo: Mully_Loch-19.jpg (2022 Mully Loch shoot, Shopify Files) and its crops.
    Product flats: public/real/ (Carl's approved set, see public/real/SOURCES.md).
    Packaging and founder slots have no real photo yet, so they render as
    type-only cards below instead of an image. */
 const IMG = {
-  hero: "/shop-redesign/lifestyle/course-dawn-mobile.webp",
+  hero: "/shop-redesign/lifestyle/loch-green-mobile.webp",
   boxContents:
     "/real/season-winter.webp",
   grid: [
@@ -21,7 +21,7 @@ const IMG = {
     { src: "/real/tile-gear-square.webp", alt: "Navy zip golf accessory pouch" },
   ],
   lifestyle1: "/real/gift-season-card.webp",
-  lifestyle2: "/shop/hero-fall-2026.jpg",
+  lifestyle2: "/shop-redesign/lifestyle/loch-green-1600.jpg",
 };
 
 export default function OutingsPage() {
@@ -85,7 +85,7 @@ export default function OutingsPage() {
               <div className="img-container aspect-[4/5] lg:aspect-[3/4] rounded-sm">
                 <Image
                   src={IMG.hero}
-                  alt="Golf course fairway and bunkers at dawn"
+                  alt="A golfer chipping onto a green beside a pond, flag in the foreground"
                   width={600}
                   height={800}
                   priority
@@ -303,7 +303,7 @@ export default function OutingsPage() {
           <div className="img-container aspect-[16/9]">
             <Image
               src={IMG.lifestyle2}
-              alt="Tree-lined golf course fairway at dawn"
+              alt="Golfers on a tree-lined course on a summer afternoon"
               width={800}
               height={450}
               className="w-full h-full object-cover"

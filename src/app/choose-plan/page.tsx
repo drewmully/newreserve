@@ -147,7 +147,7 @@ export default function ChoosePlanPage() {
                 <FeatureItem text="First access to drops" />
                 <FeatureItem text="USGA Handicap (coming soon)" />
                 <FeatureItem text="Partner benefit access" />
-                <FeatureItem text="Free 2-day shipping" />
+                <FeatureItem text="Free size exchanges" />
               </ul>
               <button
                 onClick={() => handlePaid("access")}
@@ -186,15 +186,15 @@ export default function ChoosePlanPage() {
                   <span className="text-bone/45 text-sm ml-1">/quarter</span>
                 </div>
                 <p className="text-sm text-bone/70 mb-5 leading-relaxed">
-                  4&ndash;6 hand-picked pieces from Rhone, Greyson, Quiet Golf
-                  and more. $300+ retail value, every quarter. Free shipping.
-                  Cancel anytime after your first box.
+                  4&ndash;6 hand-picked pieces from Rhone, Olydoe, Quiet Golf
+                  and more. $300+ retail value, every quarter. Free size exchanges.
+                  Cancel anytime after your first quarter.
                 </p>
                 <div className="border-t border-bone/10 pt-5">
                   <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 mb-6">
-                    <FeatureItem text="Quarterly curated box" light />
+                    <FeatureItem text="Quarterly curated Reserve" light />
                     <FeatureItem text="Everything in Digital" light />
-                    <FeatureItem text="Free shipping" light />
+                    <FeatureItem text="Free size exchanges" light />
                     <FeatureItem text="Exchange anything, free*" light />
                     <FeatureItem text="Concierge support" light />
                     <FeatureItem text="Invite-only events" light />
@@ -206,7 +206,7 @@ export default function ChoosePlanPage() {
                   >
                     {submittingTier === "member"
                       ? "Loading checkout..."
-                      : "Start the Curated Box"}
+                      : "Start Reserve"}
                   </button>
                 </div>
               </div>

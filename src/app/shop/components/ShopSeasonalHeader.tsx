@@ -1,4 +1,5 @@
 "use client";
+import { MullyboxMenuCard, MullyboxNavLink } from "../../components/MullyboxPromo";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
@@ -108,6 +109,7 @@ export function ShopSeasonalHeader({
               </details>
             ))}
             <Link href="/shop/gifts" className="inline-flex min-h-11 items-center">Gifts</Link>
+            <MullyboxNavLink />
             <Link href="/shop#outfit" onClick={outfitClick} className="shop-build-link inline-flex min-h-11 items-center">Build an outfit</Link>
           </nav>
           <div className="flex items-center gap-3 sm:gap-5">
@@ -128,6 +130,7 @@ export function ShopSeasonalHeader({
           <button className="h-11 w-11 text-3xl" onClick={() => menu.current?.close()} aria-label="Close shop menu">×</button>
         </div>
         <nav aria-label="Mobile shop navigation" className="mt-4" onClick={e => { if ((e.target as HTMLElement).closest("a")) menu.current?.close(); }}>
+          <MullyboxMenuCard />
           <Link href="/shop/collection/shop-all" className="font-serif text-xl">Shop All</Link>
           <Link href="/shop/new-arrivals" className="text-sm">New Arrivals</Link>
           <details><summary className="shop-nav-summary">Apparel</summary>{apparel.map(([name,href])=><Link key={href} href={href} className="pl-4 text-sm">{name}</Link>)}</details>
@@ -137,7 +140,7 @@ export function ShopSeasonalHeader({
           <div className="mt-4 border-t border-charcoal/15 pt-3 text-sm">
             <Link href="/blog">From the Journal</Link>
             <Link href="/blog/letters">The Mully Letter</Link>
-            <Link href="/lp/subscription">Explore Mully Reserve</Link>
+            <Link href="/subscription">Explore Mully Reserve</Link>
             <Link href={isSignedIn ? "/account" : loginHref}>{isSignedIn ? "Account" : "Log in"}</Link>
           </div>
         </nav>

@@ -102,7 +102,7 @@ export function FirstBoxWelcomeDrawer() {
               id="first-box-title"
               className="font-serif text-2xl md:text-[2rem] text-obsidian leading-tight mb-3"
             >
-              Welcome in. Your first box ships next.
+              Welcome in. Your first Reserve ships next.
             </h2>
             <p className="text-sm text-obsidian/70 leading-relaxed mb-6">
               Quick sizing read so the next drop fits like it should. Two
@@ -111,7 +111,7 @@ export function FirstBoxWelcomeDrawer() {
             <ul className="space-y-2 mb-7 text-sm text-obsidian/70">
               <li className="flex gap-2">
                 <span className="text-forest font-medium">•</span>
-                Curated apparel and gear from Rhone, Greyson, Penfold, Quiet
+                Curated apparel and gear from Rhone, Olydoe, Duck Head, Quiet
                 Golf, and more.
               </li>
               <li className="flex gap-2">
@@ -219,7 +219,7 @@ export function FirstBoxWelcomeDrawer() {
             </h2>
             <p className="text-sm text-obsidian/70 leading-relaxed mb-5">
               Your next curation ships on its quarterly cadence. In the meantime,
-              your Pro Shop is open — Rhone, Greyson, Penfold, Quiet Golf and
+              your Pro Shop is open: Rhone, Olydoe, Duck Head, Quiet Golf and
               more, at member pricing.
             </p>
             <ul className="space-y-2 mb-6 text-sm text-obsidian/70">
@@ -411,7 +411,7 @@ export function ProfileNudge() {
             </h3>
             <p className="text-sm text-obsidian/70 leading-relaxed mb-4 max-w-xl">
               You're set up as a free account. Reserve members save $400+
-              annually on Rhone, Greyson, Penfold, and the rest of the pro
+              annually on Rhone, Olydoe, Duck Head, and the rest of the pro
               shop. Take a look when you're ready.
             </p>
             <div className="flex flex-wrap gap-2">

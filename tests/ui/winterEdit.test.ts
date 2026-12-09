@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getShopPhase, getShopPresentation } from "@/app/shop/seasonalTheme";
-import { productJsonLd, variantAvailability } from "@/lib/productJsonLd";
+import { productJsonLd, validGtin, variantAvailability } from "@/lib/productJsonLd";
 import { applyVariantSelection, getPdpInitialSelection, withoutSizeOptions } from "@/lib/productVariants";
 import { isColdSeason, seasonAdjustment } from "@/lib/cartPicks";
 import { selectShopEdit, SHOP_EDIT_LIMIT } from "@/lib/shopMerchandising";
@@ -95,6 +95,7 @@ describe("PDP initial selection", () => {
 
 describe("productJsonLd", () => {
   const product = {
+    id: "gid://shopify/Product/10299612922048",
     slug: "rhone-voyage-down-vest",
     name: "Voyage Down Vest",
     brand: "Rhone",
@@ -103,27 +104,77 @@ describe("productJsonLd", () => {
     images: ["https://cdn.shopify.com/a.jpg"],
     collection: "Outerwear",
     variants: [
-      { id: "gid://shopify/ProductVariant/11", price: 198, availableForSale: true, currentlyNotInStock: false, selectedOptions: [{ name: "Size", value: "M" }] },
-      { id: "gid://shopify/ProductVariant/12", price: 198, availableForSale: true, currentlyNotInStock: true, selectedOptions: [{ name: "Size", value: "S" }] },
-      { id: "gid://shopify/ProductVariant/13", price: 198, availableForSale: false, selectedOptions: [{ name: "Size", value: "XS" }] },
+      { id: "gid://shopify/ProductVariant/11", price: 198, availableForSale: true, currentlyNotInStock: false, sku: "RH-VDV-BLK-M", barcode: "023794018631", selectedOptions: [{ name: "Color", value: "Black" }, { name: "Size", value: "M" }] },
+      { id: "gid://shopify/ProductVariant/12", price: 198, availableForSale: true, currentlyNotInStock: true, sku: "RH-VDV-BLK-S", barcode: "023794018632", selectedOptions: [{ name: "Color", value: "Black" }, { name: "Size", value: "S" }] },
+      { id: "gid://shopify/ProductVariant/13", price: 198, availableForSale: false, sku: null, barcode: null, selectedOptions: [{ name: "Color", value: "Black" }, { name: "Size", value: "XS" }] },
     ],
   } as unknown as ShopifyProduct;
 
-  it("emits one offer per variant with correct availability and no ratings", () => {
-    const ld = productJsonLd(product);
-    expect(ld["@type"]).toBe("Product");
+  it("emits a ProductGroup with one Product per variant and no ratings", () => {
+    const ld = productJsonLd(product) as any;
+    expect(ld["@type"]).toBe("ProductGroup");
+    expect(ld.productGroupID).toBe("10299612922048");
+    expect(ld.variesBy).toEqual(["https://schema.org/color", "https://schema.org/size"]);
     expect(ld.description).toBe("Warm down vest.");
-    expect(ld.offers.map((o) => o.availability)).toEqual([
-      "https://schema.org/InStock",
-      "https://schema.org/PreOrder",
-      "https://schema.org/OutOfStock",
-    ]);
-    expect(ld.offers[0]).toMatchObject({ sku: "11", price: "198.00", priceCurrency: "USD" });
-    expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|review/i);
+    expect(ld.hasVariant).toHaveLength(3);
+    expect(ld.hasVariant[0]).toMatchObject({
+      "@type": "Product",
+      name: "Voyage Down Vest - Black / M",
+      sku: "RH-VDV-BLK-M",
+      gtin: "023794018631",
+      color: "Black",
+      size: "M",
+      inProductGroupWithID: "10299612922048",
+      offers: { price: "198.00", priceCurrency: "USD", url: "https://www.mymully.com/shop/rhone-voyage-down-vest?variant=11" },
+    });
+    expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|review|shippingDetails/i);
   });
 
-  it("variantAvailability maps sellable preorder to PreOrder", () => {
-    expect(variantAvailability({ availableForSale: true, currentlyNotInStock: true })).toBe("https://schema.org/PreOrder");
+  it("matches feed availability: oversold sellable sizes are InStock, never PreOrder", () => {
+    const ld = productJsonLd(product) as any;
+    expect(ld.hasVariant.map((v: any) => v.offers.availability)).toEqual([
+      "https://schema.org/InStock",
+      "https://schema.org/InStock",
+      "https://schema.org/OutOfStock",
+    ]);
+    expect(variantAvailability({ availableForSale: true })).toBe("https://schema.org/InStock");
+  });
+
+  it("drops invalid barcodes and never uses the variant ID as sku", () => {
+    const ld = productJsonLd(product) as any;
+    expect(ld.hasVariant[1].gtin).toBeUndefined();
+    expect(ld.hasVariant[2].sku).toBeUndefined();
+    expect(ld.hasVariant[2].gtin).toBeUndefined();
+  });
+
+  it("validGtin accepts GS1-valid 8/12/13/14 digit codes only", () => {
+    expect(validGtin("023794018631")).toBe("023794018631");
+    expect(validGtin("843426179789")).toBe("843426179789");
+    expect(validGtin("4006381333931")).toBe("4006381333931");
+    expect(validGtin("96385074")).toBe("96385074");
+    expect(validGtin("023794018632")).toBeUndefined();
+    expect(validGtin("000000000000")).toBeUndefined();
+    expect(validGtin("D91005-034")).toBeUndefined();
+    expect(validGtin("")).toBeUndefined();
+  });
+
+  it("adds the 30-day return policy from the shared return rules, except final sale", () => {
+    const ld = productJsonLd(product) as any;
+    expect(ld.hasVariant[0].offers.hasMerchantReturnPolicy).toMatchObject({
+      merchantReturnDays: 30,
+      applicableCountry: "US",
+      returnMethod: "https://schema.org/ReturnByMail",
+    });
+    const fs = productJsonLd({ ...product, tags: ["Final Sale"] } as ShopifyProduct) as any;
+    expect(fs.hasVariant[0].offers.hasMerchantReturnPolicy).toBeUndefined();
+  });
+
+  it("keeps single-variant products as a plain Product", () => {
+    const single = { ...product, variants: [{ ...product.variants[0], selectedOptions: [{ name: "Title", value: "Default Title" }] }] } as ShopifyProduct;
+    const ld = productJsonLd(single) as any;
+    expect(ld["@type"]).toBe("Product");
+    expect(ld).toMatchObject({ sku: "RH-VDV-BLK-M", gtin: "023794018631" });
+    expect(ld.offers).toHaveLength(1);
   });
 });
 

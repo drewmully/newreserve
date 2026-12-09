@@ -5,7 +5,7 @@ import { EstShipDate, isRestockOnly } from "./EstShipDate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { ShopifyProduct } from "@/lib/shopify";
-import { shopProductPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
+import { shopProductPhoto, shopCardPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
 import { selectShopEdit, SHOP_EDIT_LIMIT } from "@/lib/shopMerchandising";
 import { useMembership } from "@/app/context/MembershipContext";
 import { money, variantLabel } from "@/lib/shopOutfit";
@@ -21,7 +21,9 @@ import { HomeHeroExperiment } from "./HomeHeroExperiment";
 import { HomeBfHero } from "./HomeBfHero";
 import { HomeCmHero } from "./HomeCmHero";
 import { HomeGiftHero } from "./HomeGiftHero";
-import { HOLIDAY_GIFT_HERO_PICKS } from "@/lib/homeHero";
+import { HomeMbHero } from "./HomeMbHero";
+import { HOLIDAY_GIFT_HERO_PICKS, MULLYBOX_HERO_ACTIVE } from "@/lib/homeHero";
+import { isPastGiftOrderBy } from "@/lib/giftGuideDates";
 import "./shop-redesign.css";
 import "./shop-redesign-native.css";
 import "./shop-outfit.css";
@@ -32,7 +34,7 @@ function ProductCard({ product: p, onQuick }: { product: ShopifyProduct; onQuick
   const available = p.variants.some(v => v.availableForSale);
   return <article className="card">
     <div className="card__media">
-      <a href={`/shop/${p.slug}`} aria-label={p.name}><img src={shopProductPhoto(p)} alt={p.name} loading="lazy" /></a>
+      <a href={`/shop/${p.slug}`} aria-label={p.name}><img src={shopCardPhoto(p)} alt={p.name} loading="lazy" /></a>
       <button className="shop-card-options" onClick={() => onQuick(p)} aria-label={`View options for ${p.name}`}>
         <span aria-hidden="true">{available ? "+" : "↗"}</span>
       </button>
@@ -83,9 +85,14 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
   const quickTrigger = useRef<HTMLElement | null>(null);
   const edit = useMemo(() => selectShopEdit(editProducts, SHOP_EDIT_LIMIT), [editProducts]);
   // Giftable gear for the holiday window; anything sold out drops out.
-  const gear = ["technically-golf-tiger-stripe-needlepoint-belt", "sloat-organic-cotton-six-panel-hat", "jolly-golf-purist-organizer", "leon-weekender-duffel", "winston-golf-tour-towel"]
+  // Until the Christmas order-by passes, restocking pieces stay out of this
+  // gift rail so gift shoppers never read a ship date here (PDP and grids keep the ETA).
+  const giftWindow = !isPastGiftOrderBy();
+  // In the gift window, in-stock gift hero picks fill the row so it never shows half empty.
+  const gearSlugs = ["technically-golf-tiger-stripe-needlepoint-belt", "sloat-organic-cotton-six-panel-hat", "jolly-golf-purist-organizer", "leon-weekender-duffel", "winston-golf-tour-towel"];
+  const gear = [...new Set([...gearSlugs, ...(giftWindow ? HOLIDAY_GIFT_HERO_PICKS : [])])]
     .map(slug => products.find(p => p.slug === slug))
-    .filter((p): p is ShopifyProduct => !!p && p.variants.some(v => v.availableForSale))
+    .filter((p): p is ShopifyProduct => !!p && p.variants.some(v => v.availableForSale) && !(giftWindow && isRestockOnly(p.variants)))
     .slice(0, 4);
   const editTitle = `The ${presentation.editName.charAt(0).toUpperCase() + presentation.editName.slice(1)} Edit`;
   useEffect(() => {
@@ -155,10 +162,11 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
       <div className="shop-redesign shop-first" style={{ "--accent": theme.accent, "--accent-d": theme.accentDark } as CSSProperties}>
         {(() => {
           const normalHero = homeHero?.bfHero ? <HomeBfHero giftSavings={homeHero.giftSavings ?? null} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} /> : homeHero ? <HomeHeroExperiment season={presentation.editName} reservePrice={homeHero.reservePrice}>{heroSection}</HomeHeroExperiment> : heroSection;
+          if (MULLYBOX_HERO_ACTIVE) return <HomeMbHero page={homeHero ? "home" : "shop"} giftFrom={giftHero?.giftFrom ?? null} giftSavings={giftHero?.giftSavings ?? homeHero?.giftSavings ?? null} showGiftTiers={!!giftHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           if (cmHero) return <HomeCmHero page={homeHero ? "home" : "shop"} fallback={normalHero} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           if (giftHero) {
             const bySlug = new Map(products.map(p => [p.slug, p]));
-            const guidePhotos = HOLIDAY_GIFT_HERO_PICKS.map(h => bySlug.get(h)).filter((p): p is ShopifyProduct => !!p && p.images.length > 0 && !isRestockOnly(p.variants)).slice(0, 3).map(p => ({ src: shopProductPhoto(p), alt: p.name }));
+            const guidePhotos = HOLIDAY_GIFT_HERO_PICKS.map(h => bySlug.get(h)).filter((p): p is ShopifyProduct => !!p && p.images.length > 0 && !isRestockOnly(p.variants)).slice(0, 3).map(p => ({ src: shopCardPhoto(p), alt: p.name }));
             return <HomeGiftHero page={homeHero ? "home" : "shop"} fallback={normalHero} giftFrom={giftHero.giftFrom} giftSavings={giftHero.giftSavings} guidePhotos={guidePhotos} backgroundDesktop={presentation.hero.desktop} backgroundMobile={presentation.hero.mobile} />;
           }
           return normalHero;
@@ -176,8 +184,8 @@ export function ShopLanding({ products, editProducts = products, productsByCateg
         {gear.length > 0 && <section className="sec shop-gear" id="seasonal-story">
           <div className="wrap">
             <div className="sechead">
-              <h2 className="h2">Gear worth bringing</h2>
-              <a className="ulink" href="/shop/collection/shop-gear">Shop gear</a>
+              <h2 className="h2">{giftWindow ? "Gifts in stock now" : "Gear worth bringing"}</h2>
+              {giftWindow ? <a className="ulink" href="/shop/gifts">The gift guide</a> : <a className="ulink" href="/shop/collection/shop-gear">Shop gear</a>}
             </div>
             <div className="grid shop-edit-grid">
               {gear.map(p => <ProductCard key={p.slug} product={p} onQuick={openQuick} />)}

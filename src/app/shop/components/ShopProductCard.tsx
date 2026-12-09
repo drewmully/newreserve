@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { ShopifyProduct } from "@/lib/shopify";
 import type { ShopSwatch } from "@/lib/shopColorCards";
 import { useMembership } from "../../context/MembershipContext";
-import { FULL_BLEED_POSITION, isFullBleedProduct, shopProductPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
+import { FULL_BLEED_POSITION, isFullBleedProduct, shopCardPhoto, shopProductLabel } from "@/lib/shopProductPhotos";
 import { swatchBackground } from "@/lib/shopSwatches";
 import { money } from "@/lib/shopOutfit";
 
@@ -32,10 +32,16 @@ type CardProduct = ShopifyProduct & {
 export function ShopProductCard({
   product,
   accent,
+  hideShipDate = false,
 }: {
   product: CardProduct;
   /** Optional accent hex used for the member-price highlight, per seasonal theme. */
   accent?: string;
+  /**
+   * Show "Restocking" without the estimated ship date. The gift guide sets
+   * this: the restock isn't confirmed, so it shows its own Christmas note instead.
+   */
+  hideShipDate?: boolean;
 }) {
   const { hasShopDiscount: isMember, memberPrice } = useMembership();
   const displayPrice = isMember ? memberPrice(product.price) : product.price;
@@ -44,7 +50,7 @@ export function ShopProductCard({
   const swatch = product.swatches?.[active];
   const color = swatch?.color ?? product.cardColor;
   const variantId = swatch ? swatch.variantId : product.preferredVariantId;
-  const hero = swatch?.image || product.cardImage || shopProductPhoto(product);
+  const hero = swatch?.image || product.cardImage || shopCardPhoto(product);
   const cover = (swatch ? swatch.fit : product.cardImageFit) === "cover";
   const fullBleed = cover && isFullBleedProduct(product.slug);
   const href = variantId
@@ -55,6 +61,13 @@ export function ShopProductCard({
     : product.variants;
   const moreColors = !product.swatches && product.colorCount && product.colorCount > 1 ? product.colorCount - 1 : 0;
   const label = `${shopProductLabel(product)}${color ? `, ${color}` : ""}`;
+  // The first product image's Shopify alt describes whichever color that
+  // image shows. Use it only when the card is showing that exact image;
+  // otherwise describe the color the card actually shows.
+  const firstImage = product.imageDetails?.[0];
+  // A CDN crop of the same file (query params only) is still that image.
+  const sameFile = (a?: string, b?: string) => !!a && !!b && a.split("?")[0] === b.split("?")[0];
+  const heroAlt = firstImage?.altText && sameFile(firstImage.url, hero) && !color ? firstImage.altText : label;
 
   return (
     <div className="shop-product-card group flex flex-col" data-testid={`shop-card-${product.displayKey ?? product.slug}`}>
@@ -62,7 +75,7 @@ export function ShopProductCard({
         {hero && (
           <Image
             src={hero}
-            alt={product.imageDetails?.[0]?.altText || label}
+            alt={heroAlt}
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
             style={fullBleed ? { objectPosition: FULL_BLEED_POSITION } : undefined}
@@ -122,7 +135,7 @@ export function ShopProductCard({
             <span className="shop-product-card__more">+{moreColors} more {moreColors === 1 ? "color" : "colors"}</span>
           )}
         </div>
-        {isRestockOnly(colorVariants) && <p className="mt-1 text-xs text-charcoal/60">Restocking · Ships <EstShipDate weeks={product.preOrderEtaWeeks} /></p>}
+        {isRestockOnly(colorVariants) && <p className="mt-1 text-xs text-charcoal/60">{hideShipDate ? "Restocking" : <>Restocking · Ships <EstShipDate weeks={product.preOrderEtaWeeks} /></>}</p>}
       </Link>
     </div>
   );

@@ -11,7 +11,9 @@ import { ShopSeasonalHeader } from "@/app/shop/components/ShopSeasonalHeader";
 import { ShopFooter } from "@/app/shop/components/ShopFooter";
 import { trackEvent } from "@/lib/tracking";
 import type { GiftSeasonCount, GiftShipMode } from "@/lib/gifts/giftSeason";
-import { GIFT_SEASON_SHIP_WINDOW } from "@/lib/gifts/giftSeasonConfig";
+import { GIFT_SEASON_SHIP_WINDOW, GIFT_SEASON_SHIP_WINDOW_CONFIRMED } from "@/lib/gifts/giftSeasonConfig";
+
+const SHIP_IN = GIFT_SEASON_SHIP_WINDOW_CONFIRMED ? ` in ${GIFT_SEASON_SHIP_WINDOW}` : "";
 import { firePurchaseConversion } from "@/lib/analytics/googleAdsPurchaseClient";
 
 interface Stored {
@@ -37,7 +39,7 @@ export function giftConfirmedSteps(input: {
   const multi = input.seasons > 1;
   if (input.shipMode === "to_purchaser") {
     return [
-      `Season 1 ships to you in ${GIFT_SEASON_SHIP_WINDOW}, ready to hand over. Tracking comes by email.`,
+      `Season 1 ships to you${SHIP_IN}, ready to hand over. Tracking comes by email.`,
       ...(multi
         ? [
             input.hasRecipientEmail
@@ -49,7 +51,7 @@ export function giftConfirmedSteps(input: {
     ];
   }
   return [
-    `Season 1 ships to them in ${GIFT_SEASON_SHIP_WINDOW}. Tracking comes to you by email.`,
+    `Season 1 ships to them${SHIP_IN}. Tracking comes to you by email.`,
     ...(multi
       ? [
           "The next seasons ship to the same address every 3 months.",

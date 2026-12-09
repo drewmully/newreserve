@@ -8,6 +8,7 @@ import type { MetadataRoute } from "next";
 import { getPublishedPostDates } from "./blog/posts";
 import { SHOP_CATEGORY_HANDLES, GIFT_TIERS } from "./shop/shopCollections";
 import { SHOP_CATEGORY_PAGE_PATHS } from "@/lib/shopCategoryPages";
+import { WEAR_GUIDES, WEAR_GUIDE_HUB_PATHS } from "@/lib/wearGuides";
 import { LEGACY_HANDLES, getLegacyPost } from "@/lib/legacyBlog";
 import { PRO_SHOP_COLLECTION_HANDLE, PRIVATE_RELEASES_COLLECTION_HANDLE } from "@/lib/shopify";
 
@@ -65,6 +66,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const giftPaths = ["/shop/gifts", ...GIFT_TIERS.map((t) => `/shop/gifts/${t.key}`)];
   return [
     ...[...STATIC_PATHS, ...SHOP_CATEGORY_PAGE_PATHS, ...categoryPaths, ...giftPaths].map((p) => ({ url: `${SITE}${p === "/" ? "" : p}` })),
+    ...WEAR_GUIDE_HUB_PATHS.map((p) => ({ url: `${SITE}${p}` })),
+    ...WEAR_GUIDES.map((g) => ({ url: `${SITE}${g.path}`, lastModified: when(g.updatedOn) })),
     ...products.map((p) => ({ url: `${SITE}/shop/${p.handle}`, lastModified: when(p.updatedAt) })),
     ...posts.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: when(p.updated) })),
     ...legacy.map((p) => ({ url: `${SITE}/blogs/news/${p.handle}`, lastModified: when(p.date) })),

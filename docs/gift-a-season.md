@@ -142,7 +142,7 @@ The page header is the standard shop header and top bar (`ShopSeasonalHeader`). 
   - Quiet Golf Remy Polo: `mully-fall-2026-16.jpg`
   - Greyson Gothic G Dad Hat: `MG23A25_100_1_4858.webp`
   - Will Leather Saddle Belt: a prepared white copy of `60078_SADDLE_BELT_TAN_001`
-- **B: course photo.** This uses `/shop/hero-fall-2026.jpg`, the real Mully course photograph documented in `public/shop-redesign/asset-manifest.md`.
+- **B: course photo.** This uses `/shop-redesign/lifestyle/loch-green-1600.jpg`, cropped from `Mully_Loch-19.jpg` (2022 Loch shoot, Shopify Files). `hero-fall-2026.jpg` was retired on 2026-12-07 because its source is undocumented.
   - It has no single product focal point.
   - The homepage hero (`fall-fairway-*`) and `fall-firepit-*` are AI-generated per that manifest, so they're not used.
   - The `/lp/discover` box images have unconfirmed provenance (PR #116 calls one a "render"), so they're excluded until someone confirms they're real photos.

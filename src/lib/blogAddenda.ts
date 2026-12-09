@@ -63,6 +63,14 @@ export interface BlogPostOverride {
 }
 
 export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
+  // 2026-12: give "golf stocking stuffers" a link from the last-minute gift post.
+  "last-minute-golf-gifts": [
+    {
+      kind: "append",
+      heading: "Fast picks from the gift guide",
+      paragraphs: ["Need something small that needs no size? Start with the [golf stocking stuffers](/shop/gifts/under-100#stocking-stuffers) in our gifts under $100."],
+    },
+  ],
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.
   // Every brand below is carried in the Mully Shop; copy is drawn from each PDP.
   "greyson-vs-peter-millar-golf-comparison": [
@@ -124,7 +132,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "replace",
       heading: "Mully Reserve",
       paragraphs: [
-        "Mully Reserve is structured differently from the other four. It is a styling subscription, not a blind box. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist builds a quarterly edit of 4 to 6 pieces from 20+ premium brands, including Greyson, Rhone, Quiet Golf, Field Day and Penfold. Fit confirmed before anything ships. Current plan pricing lives on the [Mully Reserve page](/subscription).",
+        "Mully Reserve is structured differently from the other four. It is a styling subscription, not a blind box. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist builds a quarterly edit of 4 to 6 pieces from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf. Fit confirmed before anything ships. Current plan pricing lives on the [Mully Reserve page](/subscription).",
         "The core value proposition is curation, not randomness. Members are not receiving clearance inventory from brands that need to move product. Every piece is chosen for your fit and the way you play, and Reserve includes free size exchanges if a fit misses. This is the closest model to what Huckberry built in outdoor lifestyle: taste-forward curation from a curated set of brands. Best for: the golfer who cares about brand quality and wants to spend on gear he would have bought anyway, just less of it.",
       ],
     },
@@ -158,7 +166,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       paragraphs: [
         "Inside the Leather sells three tiered boxes, the Par Box, Gimme Box and Eagle Box, on monthly or quarterly plans or 3, 6 or 12-month prepaid plans, according to [its site](https://insidetheleathergolf.com/). You give your shirt, pant and hat sizes. Each tier adds more items, from polos and quarter-zips to on-course tools and gloves, and the Eagle Box adds tech like rangefinders and speakers.",
         "The appeal is breadth: a training aid, a hat and a polo can land in the same box. The limitation is also breadth. When a box is trying to be everything, it rarely excels at any single category, and the site does not name the brands it carries. Best for: golfers who enjoy the surprise element and want a mix of gear and gadgets rather than a purely apparel-focused membership.",
-        "The honest summary: if brand quality is the deciding factor, Mully Reserve is not close competition for the others on this list: it is a different category. Golfers who want a stylist-picked edit from brands like Greyson, Rhone and Quiet Golf, fitted to their size, have one clear option.",
+        "The honest summary: if brand quality is the deciding factor, Mully Reserve is not close competition for the others on this list: it is a different category. Golfers who want a stylist-picked edit from brands like Rhone, Olydoe, Duck Head and Quiet Golf, fitted to their size, have one clear option.",
       ],
     },
     {
@@ -197,6 +205,17 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "append",
       heading: "When a quarter zip is the right answer",
       paragraphs: ["Every quarter-zip and half-zip we carry, with in-stock sizes first, is on one page: [golf quarter-zips for men](/shop/quarter-zips)."],
+    },
+    // 2026-12: seed the wear guides.
+    {
+      kind: "append",
+      heading: "When a quarter zip is the right answer",
+      paragraphs: ["How much layer you need depends on the morning: see what to wear golfing in [50 degrees](/guides/what-to-wear/golf-in-50-degrees) and [55 degrees](/guides/what-to-wear/golf-in-55-degrees)."],
+    },
+    {
+      kind: "append",
+      heading: "When a golf hoodie is the better pick",
+      paragraphs: ["Check the club first. [Pasatiempo](/guides/dress-code/pasatiempo) permits golf brand hoodies, and our [golf dress code guides](/guides/dress-code) quote each club's own rules."],
     },
     // 2026-12: drops unverified savings and Reserve pricing claims.
     {
@@ -264,12 +283,36 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "Layer 2: the mid layer that actually swings",
       paragraphs: ["For the mid layer, start with [golf quarter-zips](/shop/quarter-zips). For core warmth without sleeves, add one of our [golf vests](/shop/vests)."],
     },
+    // 2026-12: seed the weather wear guides.
+    {
+      kind: "append",
+      heading: "Layer 2: the mid layer that actually swings",
+      paragraphs: ["The same system by temperature: what to wear golfing in [40 degrees](/guides/what-to-wear/golf-in-40-degrees), [50 degrees](/guides/what-to-wear/golf-in-50-degrees) and [55 degrees](/guides/what-to-wear/golf-in-55-degrees)."],
+    },
+    {
+      kind: "append",
+      heading: "Layer 3: wind and rain insurance that lives in your bag",
+      paragraphs: ["For a full round in bad weather, see what to wear golfing [in the rain](/guides/what-to-wear/golf-in-the-rain) and [in the wind](/guides/what-to-wear/golf-in-the-wind)."],
+    },
   ],
   "best-golf-belt-2026-braided-leather-stretch": [
     {
       kind: "append",
       heading: "How to choose the right belt: sizing, buckle, and materials",
       paragraphs: ["A braided stretch belt is also one of the easier [golf gifts under $100](/shop/gifts/under-100), since the weave forgives a guess on his size."],
+    },
+  ],
+  // 2026-12: seed the weather wear guides from the spring post.
+  "what-to-wear-golfing-in-spring": [
+    {
+      kind: "append",
+      heading: "Spring golf outfits by temperature",
+      paragraphs: ["Each temperature has its own guide, with in-stock pieces: what to wear golfing in [45 degrees](/guides/what-to-wear/golf-in-45-degrees), [50 degrees](/guides/what-to-wear/golf-in-50-degrees) and [55 degrees](/guides/what-to-wear/golf-in-55-degrees)."],
+    },
+    {
+      kind: "append",
+      heading: "Wind, rain and the clubhouse",
+      paragraphs: ["More on each: what to wear golfing [in the rain](/guides/what-to-wear/golf-in-the-rain) and [in the wind](/guides/what-to-wear/golf-in-the-wind), plus our [golf dress code guides](/guides/dress-code) for the clubhouse."],
     },
   ],
   // s06: internal link from the dress code post to the restored hat guide.
@@ -288,6 +331,14 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       heading: "On the Golf Course",
       paragraphs: [
         "Hats get their own guide: [Choosing the Perfect Golf Hat](/blogs/news/choosing-the-perfect-golf-hat-tips-for-comfort-and-performance).",
+      ],
+    },
+    // 2026-12: seed the wear guides (dress code hub and two resort codes).
+    {
+      kind: "append",
+      heading: "On the Golf Course",
+      paragraphs: [
+        "Resort courses post their rules. We quote them word for word, with the date we checked, in our [golf dress code guides](/guides/dress-code), including [Pebble Beach](/guides/dress-code/pebble-beach) and [Pinehurst](/guides/dress-code/pinehurst).",
       ],
     },
     // 2026-12: drops unverified savings and Reserve pricing claims.
@@ -368,24 +419,20 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     // s20 CRO review: the intro is one line so the answer box below is the
     // short answer (no repeated opener) and its CTA sits higher on phones.
     intro: "We compared five golf subscription services on model, cadence, brands and who each one is best for.",
-    // s20 CRO review: real photo instead of the AI render of boxes. Same
-    // season-grid.webp photo, padded to the 3:2 hero frame.
-    image: "/real/season-grid-3x2.webp",
-    imageAlt: "Three golf polos and a quarter-zip from Quiet Golf, Olydoe and more",
     highlights: [
       "Model, cadence, brands and best fit for all five, side by side in one table",
       "Which services are true subscriptions, and which are one-time bags or communities",
-      "Mully Reserve's specific differentiator: a stylist-picked edit from 20+ premium brands, not mass-market closeouts",
+      "Mully Reserve's specific differentiator: a stylist-picked edit from premium brands, not mass-market closeouts",
     ],
     closing: "The subscription box you choose should reflect what you actually value: community, brand quality, variety, or price. If stylist-picked, multi-brand curation matters to you, Mully Reserve is the answer. Take the style quiz at mymully.com/subscription.",
     dateModified: "2026-12-04",
     // s20 (2026-12): quotable answer box. Mully facts only (quarterly,
-    // stylist-picked, 20+ brands, fit confirmed first, free size exchanges);
+    // stylist-picked, premium brands, fit confirmed first, free size exchanges);
     // no prices, no cancel terms. Reserve is never called a box.
     answer: {
       heading: "The short answer",
       paragraphs: [
-        "Our pick is Mully Reserve, our own quarterly styling service: a Mully stylist picks apparel and accessories for your fit from 20+ premium brands, and nothing ships until your fit is confirmed. If a size misses, exchanges are free. If you want a new delivery every month, ShortPar4 is the better fit, and if you want community and golf trips more than gear, look at Random Golf Club.",
+        "Our pick is Mully Reserve, our own quarterly styling service: a Mully stylist picks apparel and accessories for your fit from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf, and nothing ships until your fit is confirmed. If a size misses, exchanges are free. If you want a new delivery every month, ShortPar4 is the better fit, and if you want community and golf trips more than gear, look at Random Golf Club.",
       ],
     },
     comparison: {
@@ -395,7 +442,7 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
           service: "[Mully Reserve](/subscription)",
           model: "Styling subscription. A Mully stylist picks every piece after a short style quiz. Fit confirmed before anything ships.",
           cadence: "Quarterly: one curated shipment each season",
-          brands: "20+ premium brands, including Greyson, Rhone, Quiet Golf, Field Day and Penfold",
+          brands: "Premium brands like Rhone, Olydoe, Duck Head and Quiet Golf",
           bestFor: "Golfers who want better brands picked to their fit",
         },
         {
@@ -533,13 +580,3 @@ export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection
   return out;
 }
 
-/**
- * Hero image for any surface built from a blog_posts row (post page, /blog
- * index and featured card, related cards, /shop journal strip, archive
- * related posts). A coded `image` override wins over the row so listings
- * match the post; posts without one keep their row image (s20).
- */
-export function postImage(slug: string, image: string, imageAlt: string): { image: string; imageAlt: string } {
-  const o = BLOG_POST_OVERRIDES[slug];
-  return o?.image ? { image: o.image, imageAlt: o.imageAlt ?? imageAlt } : { image, imageAlt };
-}

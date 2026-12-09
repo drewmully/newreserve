@@ -64,10 +64,10 @@ export const BENEFIT_CATALOG: readonly BenefitCatalogEntry[] = [
   },
   {
     key: "free_2_day_shipping",
-    title: "Free 2-Day Shipping",
+    title: "Free Size Exchanges",
     subtitle: "No minimums, no codes needed",
     description:
-      "Complimentary 2-day shipping on every Pro Shop order. Applied automatically at checkout for all paid members.",
+      "Free size exchanges on Pro Shop orders within our 30-day return window.",
     category: "Travel",
     action: "auto",
   },

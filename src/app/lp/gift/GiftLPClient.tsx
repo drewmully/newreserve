@@ -32,11 +32,11 @@ const BRAND_LOGOS = [
 ];
 
 const ABOUT_BULLETS = [
-  "Give a hand-curated quarterly box of $300+ retail value golf apparel and accessories — without picking sizes blind.",
+  "Give a hand-curated quarterly Reserve of $300+ retail value golf apparel and accessories — without picking sizes blind.",
   "After you check out, your recipient gets a beautifully designed note from you with a private link to confirm their sizing.",
-  "Brands worth knowing: Rhone, Greyson, Quiet Golf, Will Leather Goods, Field Day, Penfold and more.",
+  "Brands worth knowing: Rhone, Olydoe, Duck Head, Quiet Golf and more.",
   "Wrong fit on anything? They exchange free, no shipping fee.*",
-  "Quarterly recurring at $250/qtr — they can cancel anytime after the first box if they prefer a one-and-done gift.",
+  "Quarterly recurring at $250/qtr — they can cancel anytime after the first Reserve if they prefer a one-and-done gift.",
 ];
 
 export default function GiftLPClient() {
@@ -316,7 +316,7 @@ export default function GiftLPClient() {
                 <p className="text-[11px] text-charcoal/55 leading-relaxed mt-3 pt-3 border-t border-forest/10">
                   Gift purchases use the quarterly Reserve Member SKU. Your
                   recipient can cancel from their account anytime after the
-                  first box if they'd prefer a one-and-done gift.
+                  first Reserve if they'd prefer a one-and-done gift.
                 </p>
               </div>
 
@@ -421,7 +421,7 @@ export default function GiftLPClient() {
               {loading ? "Opening checkout…" : "Send the gift · $250/qtr"}
             </button>
             <div className="mt-3 text-[11px] text-bone/55">
-              Sizing confirmed by recipient · Free shipping · Exchange free
+              Sizing confirmed by recipient · Exchange free
             </div>
           </div>
         </section>

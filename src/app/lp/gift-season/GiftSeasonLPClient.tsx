@@ -50,6 +50,7 @@ import {
 } from "@/lib/giftSeasonCheckout";
 import {
   GIFT_SEASON_SHIP_WINDOW,
+  GIFT_SEASON_SHIP_WINDOW_CONFIRMED,
   GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES,
   giftSeasonTimingLine,
 } from "@/lib/gifts/giftSeasonConfig";
@@ -79,7 +80,9 @@ export const GIFT_STEPS = [
   { title: "Choose a Reserve, a length and their sizes", body: "Pick Classic or Signature, 1, 2 or 4 seasons, then add their usual sizes and a note." },
   {
     title: "We ship the first one now",
-    body: `Season 1 ships in ${GIFT_SEASON_SHIP_WINDOW}, to them or to you to hand over.`,
+    body: GIFT_SEASON_SHIP_WINDOW_CONFIRMED
+      ? `Season 1 ships in ${GIFT_SEASON_SHIP_WINDOW}, to them or to you to hand over.`
+      : "Season 1 ships to them, or to you to hand over.",
   },
   {
     title: "The next seasons ship every 3 months",
@@ -224,8 +227,11 @@ export default function GiftSeasonLPClient({
   );
   const checkoutReady = option.variantId !== "";
   const total = shown(option.price);
-  // Free at FREE_SHIPPING_THRESHOLD or more; Signature always qualifies.
-  const freeShipping = tier === "signature" || total >= FREE_SHIPPING_THRESHOLD;
+  // Shipping is charged on gift orders today (verified on Shopify orders
+  // 12/7). The free-shipping line only shows once the confirmed flag is on.
+  const freeShipping =
+    GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES &&
+    (tier === "signature" || total >= FREE_SHIPPING_THRESHOLD);
   const optionSave = seasonSavings(shown(option.price), option.seasons, singlePrice);
 
   function handleFirstFocus(e: React.FocusEvent<HTMLElement>) {

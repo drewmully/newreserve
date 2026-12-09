@@ -45,9 +45,10 @@ describe("legacy post overrides", () => {
     expect(LEGACY_OVERRIDES[OUTING].image?.altText).not.toContain(EM_DASH);
   });
 
-  it("outing hero is real photography served from /public", () => {
+  it("outing hero is the real Mully shoot photo as a 3:2 crop", () => {
     const img = LEGACY_OVERRIDES[OUTING].image;
-    expect(img?.url).toBe("/shop/hero-fall-2026.jpg");
+    expect(img?.url).toMatch(/^https:\/\/cdn\.shopify\.com\/.*\/Mully_Loch-19\.jpg\?width=1920&height=1280&crop=center$/);
+    expect(img?.url).not.toContain("hero-fall-2026");
     expect(img?.altText).not.toContain("$");
   });
 

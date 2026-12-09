@@ -2,7 +2,7 @@
 
 ## Reserve clarity and signup refinement
 
-- Signup visual: the existing real course photograph `/shop/hero-fall-2026.jpg` from the merchant's site, reused only inside the signup overlay.
+- Signup visual: `/shop-redesign/lifestyle/loch-green-1600.jpg` (Mully_Loch-19.jpg, 2022 Loch shoot). The former `/shop/hero-fall-2026.jpg` was retired on 2026-12-07 because its source is undocumented.
 - Membership service artwork: `reserve-membership.png`, 1200×1200, composed from that course photograph and the site's loaded Playfair Display/Inter fonts with the existing typographic Mully wordmark. Not an illustration of promised shipment contents.
 - Product color selectors use the current Shopify variant image, requested at 120px from the Shopify CDN. No guessed brand color hexes or invented fabric patterns.
 - Reference: user-supplied Bad Birdie popup screenshot plus observation of https://badbirdiegolf.com/. Borrowed preference-first interaction, not its identity, imagery, or mystery-discount claim.
@@ -35,7 +35,7 @@
 
 ## September 30 visual consistency correction
 
-- **Hero:** Existing Mully course photograph at `/shop/hero-fall-2026.jpg`, previously used on https://www.mymully.com/shop, returns as a full-width image with one seasonal headline and one shop action. No generated imagery.
+- **Hero:** Real Loch shoot photo (`/shop-redesign/lifestyle/loch-green-desktop.webp` and `loch-green-mobile.webp`, from Mully_Loch-19.jpg) returns as a full-width image with one seasonal headline and one shop action. No generated imagery.
 - **Product rows:** Four apparel/accessory packshots followed by four gear packshots. Merchant alternate images replace model shots and detail crops where available. Thirteen additional catalog images are normalized to 1000×1250 white canvases using edge-connected background cleanup and proportional, category-aware framing. No products, logos or garment details are generated.
 - **Exact source provenance:** `src/lib/shopProductPhotos.json` records each Shopify CDN source URL, the merchant's current primary URL, and the prepared path. If the primary photo changes, the renderer stops using that prepared asset rather than showing a stale color or product.
 - **Layout:** Both product rows share one React card component and one four-column desktop/two-column mobile grid. Supporting descriptions, repeated product prices and full-width quick-add strips are removed; accessible 44px options controls retain variant selection.

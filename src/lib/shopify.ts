@@ -10,6 +10,7 @@
  *   private-releases   — exclusive member drops
  */
 
+import { applyVariantPhotoOverrides, VARIANT_PHOTO_OVERRIDES } from "./variantPhotoOverrides";
 import { recordJourneyCart } from "./analytics/journeyClient";
 
 export const PRO_SHOP_COLLECTION_HANDLE =
@@ -100,6 +101,8 @@ export interface ShopifyProduct {
   reservePrice: number;
   images: string[];
   imageDetails?: ShopifyProductImage[];
+  /** Shopify Standard Product Taxonomy category (null when unset). */
+  taxonomyCategory?: { id: string; name: string } | null;
   description: string;
   material: string;
   aboutBrand: string;
@@ -169,6 +172,10 @@ export interface ShopifyProductVariant {
   availableForSale: boolean;
   /** Shopify allows checkout but has no physical stock for this option. */
   currentlyNotInStock?: boolean;
+  /** Merchant SKU from Shopify (null when the variant has none). */
+  sku?: string | null;
+  /** Barcode (UPC/EAN/ISBN) from Shopify, unvalidated. */
+  barcode?: string | null;
   image?: string;
   imageAltText?: string | null;
   selectedOptions: ShopifySelectedOption[];
@@ -240,6 +247,8 @@ interface RawVariant {
   compareAtPrice: { amount: string; currencyCode: string } | null;
   availableForSale: boolean;
   currentlyNotInStock?: boolean;
+  sku?: string | null;
+  barcode?: string | null;
   image: { url: string; altText?: string | null } | null;
   selectedOptions: Array<{ name: string; value: string }>;
 }
@@ -250,6 +259,7 @@ interface RawProduct {
   title: string;
   vendor: string;
   productType: string;
+  category?: { id: string; name: string } | null;
   description: string;
   tags: string[];
   options: Array<{ name: string; values: string[] }>;
@@ -343,6 +353,8 @@ function mapVariant(raw: RawVariant): ShopifyProductVariant {
     reservePrice,
     availableForSale: raw.availableForSale,
     currentlyNotInStock: raw.currentlyNotInStock ?? false,
+    sku: raw.sku || null,
+    barcode: raw.barcode || null,
     image: raw.image?.url,
     imageAltText: raw.image?.altText ?? null,
     selectedOptions: raw.selectedOptions,
@@ -350,6 +362,10 @@ function mapVariant(raw: RawVariant): ShopifyProductVariant {
 }
 
 function mapProduct(raw: RawProduct): ShopifyProduct {
+  return applyVariantPhotoOverrides(mapShopifyProduct(raw));
+}
+
+function mapShopifyProduct(raw: RawProduct): ShopifyProduct {
   const variants = raw.variants.nodes.map(mapVariant);
   const defaultVariant =
     variants.find((variant) => variant.availableForSale) ?? variants[0];
@@ -363,6 +379,7 @@ function mapProduct(raw: RawProduct): ShopifyProduct {
     price: defaultVariant?.price ?? 0,
     reservePrice: defaultVariant?.reservePrice ?? 0,
     images: raw.images.nodes.map((img) => img.url),
+    taxonomyCategory: raw.category ?? null,
     imageDetails: raw.images.nodes.map((img) => ({
       url: img.url,
       altText: img.altText ?? null,
@@ -416,7 +433,10 @@ function mapCart(raw: RawCart): ShopifyCart {
         price: line.cost && line.quantity > 0 ? parseFloat(line.cost.totalAmount.amount) / line.quantity : retailPrice,
         retailPrice,
         // The chosen color's photo, not the product's first (often another color).
-        image: line.merchandise.image?.url ?? line.merchandise.product.images.nodes[0]?.url,
+        image:
+          VARIANT_PHOTO_OVERRIDES.find((o) => o.variantId === line.merchandise.id)?.url ??
+          line.merchandise.image?.url ??
+          line.merchandise.product.images.nodes[0]?.url,
         quantity: line.quantity,
       };
     }),
@@ -431,6 +451,7 @@ const PRODUCT_FIELDS = `
   title
   vendor
   productType
+  category { id name }
   description
   tags
   options {
@@ -445,6 +466,8 @@ const PRODUCT_FIELDS = `
       compareAtPrice { amount currencyCode }
       availableForSale
       currentlyNotInStock
+      sku
+      barcode
       image {
         url
         altText

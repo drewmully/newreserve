@@ -48,8 +48,10 @@ export interface LegacyOverride {
 export const LEGACY_OVERRIDES: Record<string, LegacyOverride> = {
   "golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist": {
     image: {
-      url: "/shop/hero-fall-2026.jpg",
-      altText: "Tree lined golf course fairway with bunkers at sunrise",
+      // 2026-12-07: hero-fall-2026.jpg is AI-generated per Carl's photo
+      // inventory. Mully_Loch-19.jpg is from the real 2022 Mully shoot.
+      url: "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/Mully_Loch-19.jpg?width=1920&height=1280&crop=center",
+      altText: "Flagstick on a green beside a pond on a golf course",
     },
     replace: [
       ["Mully\u2019s outing boxes are positioned as", "Mully outing gifts are positioned as"],
