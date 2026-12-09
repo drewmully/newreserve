@@ -140,7 +140,7 @@ describe("dashboard benefits", () => {
     expect(screen.getByText("Concierge Support")).toBeInTheDocument();
     expect(screen.getByText("15% Off Pro Shop")).toBeInTheDocument();
     expect(screen.getByText(/Active for Reserve Access, Reserve Member, and Legacy members\./)).toBeInTheDocument();
-    expect(screen.getByText("Free 2-Day Shipping")).toBeInTheDocument();
+    expect(screen.getByText("Free Size Exchanges")).toBeInTheDocument();
     expect(screen.getByText("Far & Sure Golf Tours Credit")).toBeInTheDocument();
     expect(screen.getByText("Priority Drop Access")).toBeInTheDocument();
 

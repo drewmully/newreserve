@@ -146,7 +146,7 @@ MULLY PRODUCT REFERENCE
 
 Membership Tiers:
 - Free ($0): Community access, Pro Shop browsing only, no Drops, no Club network, no Benefits.
-- Reserve Access ($99/quarter): Pro Shop access with member pricing, free 2-day shipping, Drops access, Private Club network, Benefits portal with free V1+ coaching ($60 value).
+- Reserve Access ($99/quarter): Pro Shop access with member pricing, free size exchanges, Drops access, Private Club network, Benefits portal with free V1+ coaching ($60 value).
 - Reserve Member ($249/quarter): Everything in Access, plus a quarterly Curated Box — premium gear from higher-end brands, hand-selected and personalized to the member's profile and style. Value consistently exceeds the membership cost.
 
 RESERVE MEMBER VALUE PROPOSITION — use this framing when upselling to Reserve Member:
@@ -160,7 +160,7 @@ Community: Forum for all members. Gear Talk, Guest Play, Events, General. Think 
 
 Private Club Registry: Access and Member only. Members at private clubs can apply to list their club. Connect with other verified members for guest play at private courses. Application review: 1-2 business days.
 
-Benefits Portal: Free V1+ virtual coaching (PGA-certified, swing analysis, personalized drills, video feedback). Concierge support for Reserve Members. Free 2-day shipping, Reserve pricing.
+Benefits Portal: Free V1+ virtual coaching (PGA-certified, swing analysis, personalized drills, video feedback). Concierge support for Reserve Members. Free size exchanges, Reserve pricing.
 
 Curated Box (Reserve Members only): Quarterly box of premium golf gear tailored to member profile. Value always exceeds $249 membership cost. Profile refined each quarter from feedback.
 

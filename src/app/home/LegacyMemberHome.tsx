@@ -1137,7 +1137,7 @@ export default function HomePage() {
                   Get Reserve pricing, exclusive drops, and more.
                 </h2>
                 <p className="text-sm text-bone/50 mb-5 max-w-md mx-auto">
-                  Members save an average of 30% on premium golf brands with Reserve pricing and free 2-day shipping.
+                  Members save an average of 30% on premium golf brands with Reserve pricing and free size exchanges.
                 </p>
                 <button
                   onClick={() => setUpgradeOpen(true)}

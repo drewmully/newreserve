@@ -240,7 +240,7 @@ export function UpgradeModal({ open, onClose, currentTier }: UpgradeModalProps) 
                       <ul className="space-y-2 mb-5">
                         <ModalFeature text="Reserve pricing unlocked" />
                         <ModalFeature text="Early access to drops" />
-                        <ModalFeature text="Free 2-day shipping" />
+                        <ModalFeature text="Free size exchanges" />
                         <ModalFeature text="Partner benefit access" />
                       </ul>
                       <button

@@ -90,7 +90,7 @@ export async function sendSponsoredWelcomeEmail(input: {
 
 You joined Mully Reserve through ${sponsor}, so they're getting a dozen Pro V1s on your behalf, and so are you.
 
-You'll see those land in your account shipments shortly. Until then, your member benefits are already live, including 15% off the Pro Shop, free 2 day shipping, V1+ virtual coaching, and concierge support.
+You'll see those land in your account shipments shortly. Until then, your member benefits are already live, including 15% off the Pro Shop, free size exchanges, V1+ virtual coaching, and concierge support.
 
 Sign in here to set up your fit profile so your first quarterly box ships dialed:
 ${siteUrl()}/account

@@ -535,7 +535,7 @@ export default function ReserveCardPage() {
                     <ul className="space-y-2">
                       <FeatureItem text="Reserve pricing unlocked" />
                       <FeatureItem text="Early access to drops" />
-                      <FeatureItem text="Free 2-day shipping" />
+                      <FeatureItem text="Free size exchanges" />
                       <FeatureItem text="Partner benefit access" />
                     </ul>
                   </div>
