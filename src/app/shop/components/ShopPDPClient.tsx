@@ -1,5 +1,6 @@
 "use client";
 
+import { MullyboxNudge } from "../../components/MullyboxPromo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -415,6 +416,9 @@ export function ShopPDPClient({
             sizeGuide={sizeGuide}
             onOpenSizeChart={() => setSizeChartOpen(true)}
           />
+
+          {/* Quiet Mullybox 2.0 nudge, below the accordion and away from add to bag. */}
+          <MullyboxNudge placement="pdp" className="mt-8" />
         </div>
       </div>
 

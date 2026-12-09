@@ -1,16 +1,11 @@
-import Link from "next/link";
+import { MULLYBOX_PRIZES } from "@/lib/mullyboxPromo";
 
 /**
  * Mullybox 2.0 panel for Journal and Letter posts (section.panel = "mullybox-2").
  * Keeps the Mullybox 2.0 art direction (night, gold CTA, pink and teal) inside
  * the Letter layout. Evergreen: no launch date, no odds or values.
  */
-const IMG = "/newsletters/why-were-skipping-black-friday-november-2026";
-const PRIZES = [
-  { name: "Omega Speedmaster Dark Side of the Moon", src: `${IMG}/omega-speedmaster-dark-side-of-the-moon.jpeg` },
-  { name: "Omega Seamaster Diver 42mm", src: `${IMG}/omega-seamaster-diver-42mm.jpeg` },
-  { name: "Vessel Prime Staff Bag", src: `${IMG}/vessel-prime-staff-bag.jpeg` },
-];
+const PRIZES = MULLYBOX_PRIZES;
 
 export function Mullybox2Panel() {
   return (
@@ -25,7 +20,7 @@ export function Mullybox2Panel() {
         The mystery <span className="text-[#ff3ea5]">is back.</span>
       </h3>
       <p className="m-0! mt-4! font-sans text-[15px]! leading-relaxed! text-[#f5f1e8]/90! md:text-base!">
-        No subscription. Open your box live on your phone and see what you got, right there. Every open has a shot at the really high end stuff, like Breitling, Omega and Vessel.
+        No subscription. Open your box live on your phone and see what you got, right there. Every open has a shot at the really high end stuff, like Omega, TAG Heuer and Vessel.
       </p>
       <ul className="m-0 mt-6 grid list-none grid-cols-3 gap-2.5 p-0 md:gap-4">
         {PRIZES.map((p) => (
@@ -39,13 +34,14 @@ export function Mullybox2Panel() {
       <p className="m-0! mt-4! font-sans text-[11px]! leading-snug! text-[#f5f1e8]/65!">
         Pictured items are examples from the prize pool. What&apos;s available can change.
       </p>
-      <Link
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a
         href="/mullybox"
         data-testid="mullybox-2-panel-cta"
         className="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-[#ecc767] px-6 font-sans text-sm font-bold uppercase tracking-[.1em] text-[#17120a] no-underline shadow-[0_8px_24px_rgba(236,199,103,.25)] transition hover:brightness-105"
       >
         See Mullybox 2.0
-      </Link>
+      </a>
     </aside>
   );
 }
