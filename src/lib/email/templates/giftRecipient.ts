@@ -36,7 +36,7 @@ export function buildGiftRecipientText(args: BuildGiftRecipientEmailArgs): strin
   return [
     `Hey ${recipient},`,
     "",
-    `${fromName} just gave you Mully Reserve: premium golf apparel and accessories, hand-picked by a Mully stylist every quarter. Free shipping, and exchanges are always free.`,
+    `${fromName} just gave you Mully Reserve: premium golf apparel and accessories, hand-picked by a Mully stylist every quarter. Size exchanges are always free.`,
     messageBlock.trimEnd(),
     `Before we ship your first Reserve, confirm your sizing. It takes about 2 minutes: shirt, pant, shoe, glove and a few fit preferences.`,
     "",

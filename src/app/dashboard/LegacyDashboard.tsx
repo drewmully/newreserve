@@ -398,7 +398,7 @@ const GATED_CONTENT = {
     description: "Curated golf products from the best brands at Reserve pricing. Sign up for free to browse the shop, or upgrade to unlock members-only pricing.",
     cta: "Sign Up Free",
     href: "/onboarding",
-    features: ["30+ products from top brands", "Reserve pricing for paid members", "Free 2-day shipping during launch"],
+    features: ["30+ products from top brands", "Reserve pricing for paid members", "Free size exchanges"],
   },
   club: {
     icon: (
@@ -431,10 +431,10 @@ const GATED_CONTENT = {
       </svg>
     ),
     title: "Member Benefits",
-    description: "V1+ coaching, travel credits, free shipping, concierge support, and priority drop access. Upgrade your membership to unlock the full experience.",
+    description: "V1+ coaching, travel credits, free size exchanges, concierge support, and priority drop access. Upgrade your membership to unlock the full experience.",
     cta: "Upgrade Membership",
     href: "/onboarding",
-    features: ["V1+ virtual coaching", "Far & Sure travel credit", "Free 2-day shipping"],
+    features: ["V1+ virtual coaching", "Far & Sure travel credit", "Free size exchanges"],
   },
   sponsorships: {
     icon: (
