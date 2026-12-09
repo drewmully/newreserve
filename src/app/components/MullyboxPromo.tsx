@@ -61,8 +61,8 @@ export function MullyboxNudge({ placement, className = "" }: { placement: "pdp" 
       data-testid={`mullybox-nudge-${placement}`}
       className={`not-prose group flex items-center gap-4 rounded-md border border-charcoal/10 bg-white px-4 py-4 text-charcoal no-underline transition hover:border-charcoal/30 md:px-5 ${className}`}
     >
-      <span className="flex shrink-0 -space-x-3" aria-hidden="true">
-        {MULLYBOX_PRIZES.map(p => <img key={p.src} src={p.src} alt="" width={56} height={56} loading="lazy" className="h-12 w-12 rounded-md border-2 border-white bg-white object-cover shadow-sm md:h-14 md:w-14" />)}
+      <span className="flex shrink-0 -space-x-4 md:-space-x-3" aria-hidden="true">
+        {MULLYBOX_PRIZES.map(p => <img key={p.src} src={p.src} alt="" width={56} height={56} loading="lazy" className="h-10 w-10 rounded-md border-2 border-white bg-white object-cover shadow-sm md:h-14 md:w-14" />)}
       </span>
       <span className="min-w-0 flex-1 font-sans">
         <span className="block text-[10px] font-semibold uppercase tracking-[.2em] text-charcoal/55">New from Mully</span>
