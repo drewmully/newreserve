@@ -7,6 +7,7 @@ import { getPostBySlug, getRelatedPosts } from "../posts";
 import { ShopPageShell } from "../../shop/components/ShopPageShell";
 import { applyAddenda, BLOG_POST_OVERRIDES } from "@/lib/blogAddenda";
 import { Mullybox2Panel } from "../Mullybox2Panel";
+import { MullyboxNudge } from "../../components/MullyboxPromo";
 import { InlineText } from "../InlineText";
 import { GiftSeasonLink } from "../GiftSeasonLink";
 import { canonical } from "@/lib/seo";
@@ -114,6 +115,8 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
         {endAfterRow && <EndPanel copy={endCopy} placement="end_after_row" />}
         {/* The seasonal gift guide link is dropped when the primary step is already a gift page. */}
         {(locked || !isGiftPage(moneyPage)) && <GiftSeasonLink force={forceGiftSeason} />}
+        {/* Quiet Mullybox 2.0 nudge at the end of every post that does not already carry the full panel. */}
+        {!sections.some(sec => sec.panel === "mullybox-2") && <MullyboxNudge placement="blog" className="mt-10" />}
       </article>
       {related.length > 0 && <section className="mt-16" aria-labelledby="more-stories">
         <h2 id="more-stories" className="font-serif text-3xl mb-8">More from the Journal</h2>

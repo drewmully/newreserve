@@ -53,7 +53,7 @@ export default function MullyboxComingSoon() {
               The mystery <span className="text-[#ff3ea5]">is back.</span>
             </h1>
             <p className="mt-4 text-[15px] leading-relaxed text-[#f5f1e8]/85 md:text-lg">
-              No subscription. Open your box live on your phone and see what you got, right there. Every open has a shot at the really high end stuff, like Breitling, Omega and Vessel.
+              No subscription. Open your box live on your phone and see what you got, right there. Every open has a shot at the really high end stuff, like Omega, TAG Heuer and Vessel.
             </p>
             <div className="mt-5 border-l-2 border-[#ecc767] pl-4 text-sm leading-relaxed text-[#f5f1e8]/80">
               <p className="font-semibold text-[#ecc767]">Coming soon. Estimated launch Monday, Dec. 7 at 9am ET.</p>
