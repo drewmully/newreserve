@@ -60,6 +60,12 @@ export const HOLIDAY_GIFT_HERO_ACTIVE = true;
 export function holidayGiftHeroLive(now: Date = new Date()): boolean {
   return HOLIDAY_GIFT_HERO_ACTIVE && !isPastGiftOrderBy(now);
 }
+/**
+ * Mullybox 2.0 hero (HomeMbHero) on "/" and "/shop" (Drew, 2026-12-08).
+ * Leads with Mullybox 2.0, Gift a Season is the second card. Wins over the
+ * holiday gift hero while true. Set false to bring back the gift hero.
+ */
+export const MULLYBOX_HERO_ACTIVE = true;
 /** Gift guide packshots for the hero card, in order (live photos from Shop All). */
 export const HOLIDAY_GIFT_HERO_PICKS = ["olydoe-merino-ponte-vest", "rhone-rise-quarter-zip", "winston-golf-tour-towel", "duckhead-stretch-belt", "olydoe-merino-ponte-quarter-zip", "rhone-voyage-down-vest"] as const;
 export const HOME_BF_LETTER_HREF = "/blog/why-were-skipping-black-friday-november-2026";

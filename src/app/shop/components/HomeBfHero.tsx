@@ -64,7 +64,7 @@ export function HomeBfHero({ giftSavings, backgroundDesktop, backgroundMobile }:
               <div className="hbf__body">
                 <p className="hbf__k">For deal hunters</p>
                 <h2>Mullybox 2.0</h2>
-                <p className="hbf__s">Every open has a shot at Omega, Breitling or Vessel.</p>
+                <p className="hbf__s">Every open has a shot at Omega, TAG Heuer or Vessel.</p>
                 <span className="hbf__btn">See Mullybox 2.0</span>
               </div>
             </a>

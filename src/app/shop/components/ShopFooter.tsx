@@ -41,6 +41,8 @@ export function ShopFooter({ accent }: { accent: string }) {
               <li><Link href="/blog" className="hover:text-charcoal">From the Journal</Link></li>
               <li><Link href="/blog/letters" className="hover:text-charcoal">The Mully Letter</Link></li>
               <li><Link href="/subscription" className="hover:text-charcoal">Explore Mully Reserve</Link></li>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <li><a href="/mullybox" className="hover:text-charcoal">Mullybox 2.0</a></li>
               <li>
                 <Link href="/shop/collection/shop-tops" className="hover:text-charcoal">
                   Tops
