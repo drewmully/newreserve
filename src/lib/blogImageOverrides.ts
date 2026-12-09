@@ -19,4 +19,10 @@ export const BLOG_IMAGE_OVERRIDES: Record<string, BlogImageOverride> = {
     image: "https://cdn.shopify.com/s/files/1/0561/0530/4256/files/DSC08168-2.jpg?width=1920&height=1280&crop=center",
     imageAlt: "A divot tool and its case on a packaged golf shirt and cap, on grass at golden hour",
   },
+  // 2026-12-09 (s25, CRO approved on #456): the AI render of boxes replaced by
+  // the real season-grid.webp photo, padded to the 3:2 hero frame.
+  "best-golf-subscription-boxes-2026-compared": {
+    image: "/real/season-grid-3x2.webp",
+    imageAlt: "Three golf polos and a quarter-zip from Quiet Golf, Olydoe and more",
+  },
 };

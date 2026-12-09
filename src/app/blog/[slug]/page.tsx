@@ -13,7 +13,8 @@ import { GiftSeasonLink } from "../GiftSeasonLink";
 import { canonical } from "@/lib/seo";
 import { BLOG_COMMERCE, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows } from "@/lib/blogCommerce";
 import { letterMoneyPage } from "@/lib/letterIssues";
-import { EndPanel, LetterEndCard, ProductRow, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
+import { ANSWER_BOX_ID, EndPanel, LetterEndCard, ProductRow, ReserveAnswerBox, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
+import { BlogStickyCta } from "../commerce/BlogStickyCta";
 import { BlogCommerceProvider } from "../commerce/BlogCommerceClient";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { faqPageJsonLd, faqsFor } from "@/lib/blogFaq";
@@ -61,6 +62,8 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   ]);
   const rows = splitRows(products);
   const sent = letter ? sentLine(post.publishedAt) : null;
+  // s20: answer box + sticky mobile bar, only where configured and the post has an answer.
+  const answer = !letter && commerce?.reserveAnswer ? post.answer : undefined;
   // One FAQPage per post: section Q&As (blog_posts.sections) plus the coded override FAQ.
   const faqLd = faqPageJsonLd([...faqsFor(sections), ...(post.faq?.items ?? []).map(f => ({ question: f.q, answer: f.a }))]);
   return <ShopPageShell>
@@ -80,6 +83,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
         <img className="shop-article-image" src={post.image} alt={post.imageAlt} width={960} height={640} fetchPriority="high" />
         <div className="shop-article-copy">
           <p>{post.intro}</p>
+          {answer && <ReserveAnswerBox heading={answer.heading} paragraphs={answer.paragraphs} />}
           {post.highlights.length > 0 && <aside className="shop-article-highlights" aria-label="Key points">
             <ul>{post.highlights.map(point => <li key={point}>{point}</li>)}</ul>
           </aside>}
@@ -118,6 +122,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
         {/* Quiet Mullybox 2.0 nudge at the end of every post that does not already carry the full panel. */}
         {!sections.some(sec => sec.panel === "mullybox-2") && <MullyboxNudge placement="blog" className="mt-10" />}
       </article>
+      {answer && <BlogStickyCta anchorId={ANSWER_BOX_ID} />}
       {related.length > 0 && <section className="mt-16" aria-labelledby="more-stories">
         <h2 id="more-stories" className="font-serif text-3xl mb-8">More from the Journal</h2>
         <div className="shop-journal-grid">{related.map(item => <Link className="shop-journal-card" href={`/blog/${item.slug}`} key={item.slug}>
