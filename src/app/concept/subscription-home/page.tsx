@@ -74,6 +74,7 @@ export default async function SubscriptionHomeConcept() {
       <style>{`
         .sf-wrap{max-width:1180px;margin:0 auto;padding:0 20px}
         @media(min-width:768px){.sf-wrap{padding:0 40px}}
+        .sf-hero{padding-top:16px}@media(min-width:768px){.sf-hero{padding-top:72px}}
         .sf-kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--color-sage);font-weight:500}
         .sf-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--color-forest);color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:18px 30px;border-radius:2px;transition:background .2s}
         .sf-btn:hover{background:var(--color-forest-dark)}
@@ -101,7 +102,7 @@ export default async function SubscriptionHomeConcept() {
       </header>
 
       {/* HERO: one offer, one action */}
-      <section className="sf-wrap pt-4 md:pt-16 pb-12 md:pb-20">
+      <section className="sf-wrap sf-hero pb-12 md:pb-20">
         <div className="grid md:grid-cols-[1fr_1.1fr] gap-5 md:gap-14 items-center">
           <div className="order-2 md:order-1">
             <div className="sf-kicker mb-4 hidden md:block">Mully Reserve</div>
@@ -112,11 +113,11 @@ export default async function SubscriptionHomeConcept() {
               A Mully stylist picks premium pieces from brands like Rhone, Olydoe, Duck Head and Quiet Golf, in your size, every 3 months.
             </p>
             <a href={QUIZ_HREF} className="sf-btn w-full md:w-auto" data-concept-cta="hero">
-              Take the style quiz
+              Take the 60-second quiz
             </a>
             <p className="mt-4 text-[13px] text-charcoal/60">
               {startFrom ? <>First Reserve from <strong className="text-obsidian">{startFrom}</strong> · </> : null}
-              60-second quiz · Fit confirmed before anything ships · Free size exchanges
+              Fit confirmed before anything ships · Free size exchanges
             </p>
           </div>
           <div className="order-1 md:order-2 relative aspect-[2/1] md:aspect-[5/4] overflow-hidden">
