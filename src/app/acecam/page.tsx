@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +7,7 @@ import { buildColorCards } from "@/lib/shopColorCards";
 import { inStockFirst, isCardInStock } from "@/lib/shopCategoryPages";
 import { ShopPageShell } from "../shop/components/ShopPageShell";
 import { ShopProductCard } from "../shop/components/ShopProductCard";
+import { MULLYBOX_HREF, MULLYBOX_PRIZES } from "@/lib/mullyboxPromo";
 import { ScrollToTop } from "../shop/components/ScrollToTop";
 import "./acecam.css";
 
@@ -22,28 +24,48 @@ export const metadata: Metadata = {
 /** Sample balance shown in the preview. The live page reads the player's real card. */
 const SAMPLE_BALANCE = 100;
 const MAX_PIECES = 24;
-const FEATURES = [
-  {
-    key: "mullybox",
-    href: "/mullybox",
-    img: "/home-bf/mullybox-art.webp",
-    alt: "Mullybox 2.0 game art: a sunset golf course with a city skyline",
-    kicker: "Mullybox 2.0",
-    title: "Open a mystery box",
-    copy: "Open a box on your phone and see what you got, right there. Your card works as box credit.",
-    cta: "Open a Mullybox",
-  },
-  {
-    key: "reserve",
-    href: "/subscription",
-    img: "/real/gift-season-card.webp",
-    alt: "Golf polos and a quarter zip, the kind of pieces a Reserve season brings",
-    kicker: "Mully Reserve",
-    title: "A stylist picks for you",
-    copy: "Golf apparel picked in your sizes each season. Your card covers your first box.",
-    cta: "Start Reserve",
-  },
-] as const;
+/** Feature cards mixed into the grid at these positions (0-based). */
+const FEATURE_SLOTS = { mullybox: 1, reserve: 3 } as const;
+const FEATURE_COUNT = Object.keys(FEATURE_SLOTS).length;
+
+/** Mullybox 2.0, same visual as the homepage hero card, at product-card size. */
+function MullyboxCard() {
+  return (
+    <div className="shop-product-card acecam-feature group flex flex-col" data-acecam-feature="mullybox">
+      <a href={MULLYBOX_HREF} className="shop-product-card__image acecam-feature__media acecam-feature__media--mb block" tabIndex={-1} aria-hidden="true">
+        <img className="acecam-feature__art" src="/real/tile-gear.webp" alt="" width={960} height={600} loading="lazy" />
+        <span className="acecam-feature__tag acecam-feature__tag--mb">New</span>
+        <span className="acecam-feature__fan">
+          {MULLYBOX_PRIZES.map((p) => <img key={p.src} src={p.src} alt="" width={400} height={400} loading="lazy" />)}
+        </span>
+      </a>
+      <a href={MULLYBOX_HREF} className="block">
+        <p className="shop-product-card__brand">Mullybox 2.0</p>
+        <h3>Mystery box, opened on your phone</h3>
+        <p className="shop-product-card__color">Prizes shown are examples</p>
+        <div className="shop-product-card__price"><span className="text-sm font-semibold acecam-feature__price">Use your card as box credit</span></div>
+      </a>
+    </div>
+  );
+}
+
+/** Mully Reserve, styled as a product card. */
+function ReserveCard() {
+  return (
+    <div className="shop-product-card acecam-feature group flex flex-col" data-acecam-feature="reserve">
+      <Link href="/subscription" className="shop-product-card__image acecam-feature__media block" tabIndex={-1} aria-hidden="true">
+        <Image src="/real/gift-season-card.webp" alt="" fill sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" className="shop-product-card__photo--cover object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+        <span className="acecam-feature__tag">Picked for you</span>
+      </Link>
+      <Link href="/subscription" className="block">
+        <p className="shop-product-card__brand">Mully Reserve</p>
+        <h3>A stylist picks each season, in your sizes</h3>
+        <p className="shop-product-card__color">Golf apparel, delivered each season</p>
+        <div className="shop-product-card__price"><span className="text-sm font-semibold acecam-feature__price">Your card covers the first box</span></div>
+      </Link>
+    </div>
+  );
+}
 
 const EXCLUDED_TYPES = new Set(["gift", "gift card", "subscription"]);
 
@@ -61,7 +83,7 @@ export default async function AceCamPage() {
   const products = await loadPicks();
   const cards = inStockFirst(buildColorCards(products), isCardInStock)
     .filter(isCardInStock)
-    .slice(0, MAX_PIECES - FEATURES.length);
+    .slice(0, MAX_PIECES - FEATURE_COUNT);
 
   return (
     <ShopPageShell className="acecam">
@@ -97,20 +119,12 @@ export default async function AceCamPage() {
         <h2 className="acecam-h2">Spend it your way</h2>
         {cards.length > 0 ? (
           <div className="shop-catalog-grid">
-            {FEATURES.map((f) => (
-              <Link key={f.key} href={f.href} className="acecam-feature" data-acecam-feature={f.key}>
-                <span className="acecam-feature__media">
-                  <Image src={f.img} alt={f.alt} fill sizes="(max-width: 900px) 50vw, 25vw" />
-                </span>
-                <span className="acecam-feature__body">
-                  <span className="acecam-feature__kicker">{f.kicker}</span>
-                  <span className="acecam-feature__title">{f.title}</span>
-                  <span className="acecam-feature__copy">{f.copy}</span>
-                  <span className="acecam-feature__cta">{f.cta} →</span>
-                </span>
-              </Link>
-            ))}
-            {cards.map((card) => <ShopProductCard key={card.displayKey} product={card} accent="#4A3528" />)}
+            {cards.flatMap((card, i) => {
+              const out = [<ShopProductCard key={card.displayKey} product={card} accent="#4A3528" />];
+              if (i + 1 === FEATURE_SLOTS.mullybox) out.push(<MullyboxCard key="feature-mullybox" />);
+              if (i + 2 === FEATURE_SLOTS.reserve) out.push(<ReserveCard key="feature-reserve" />);
+              return out;
+            })}
           </div>
         ) : (
           <p className="py-16">New pieces are on their way. <Link href="/shop" className="shop-text-link">Explore the shop</Link></p>
