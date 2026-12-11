@@ -11,7 +11,8 @@
  */
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getCollectionProducts, PRO_SHOP_COLLECTION_HANDLE, type ShopifyProduct } from "@/lib/shopify";
+import { getCollectionProducts, getReserveQuarterlyPrice, PRO_SHOP_COLLECTION_HANDLE, type ShopifyProduct } from "@/lib/shopify";
+import { SHOPIFY_MEMBERSHIP_PLANS } from "@/lib/membershipConfig";
 import { getLiveReserveTierValues } from "@/lib/reserveTierPricing.server";
 import { MULLYBOX_HREF } from "@/lib/mullyboxPromo";
 import { ConceptStickyCta } from "./ConceptStickyCta";
@@ -48,10 +49,15 @@ function pickShowcase(products: ShopifyProduct[]): ShopifyProduct[] {
 }
 
 export default async function SubscriptionHomeConcept() {
-  const [products, tiers] = await Promise.all([
+  const member = SHOPIFY_MEMBERSHIP_PLANS.member;
+  const [products, liveTiers, quarterly] = await Promise.all([
     getCollectionProducts(PRO_SHOP_COLLECTION_HANDLE).catch(() => [] as ShopifyProduct[]),
     getLiveReserveTierValues(),
+    getReserveQuarterlyPrice(member.merchandiseId, member.sellingPlanGid).catch(() => null),
   ]);
+  // Preview has no Admin token, so the live tier read can miss. Fall back to
+  // the same first-quarter values the reveal tier picker shows (TIER_META).
+  const tiers = liveTiers ?? { discovery: 50, signature: 125, reserve: Number(quarterly) > 0 ? Number(quarterly) : 250 };
   const showcase = pickShowcase(products);
   const brandCount = new Set(showcase.map((p) => p.brand)).size;
   const startFrom = tiers ? fmt(Math.min(tiers.discovery, tiers.signature, tiers.reserve)) : null;
@@ -96,7 +102,7 @@ export default async function SubscriptionHomeConcept() {
       </header>
 
       {/* HERO: one offer, one action */}
-      <section className="sf-wrap pt-8 md:pt-14 pb-12 md:pb-20">
+      <section className="sf-wrap pt-8 md:pt-16 pb-12 md:pb-20">
         <div className="grid md:grid-cols-[1fr_1.1fr] gap-7 md:gap-14 items-center">
           <div className="order-2 md:order-1">
             <div className="sf-kicker mb-4">Mully Reserve</div>
@@ -121,7 +127,7 @@ export default async function SubscriptionHomeConcept() {
               fill
               priority
               sizes="(min-width:768px) 600px, 100vw"
-              className="object-cover"
+              className="object-cover scale-[1.12]"
             />
           </div>
         </div>
