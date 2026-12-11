@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * CONCEPT: direct-join panel. Three quick picks (style, top size, waist),
+ * Homepage direct-join panel. Three quick picks (style, top size, waist),
  * then straight to Shopify checkout for quarterly Reserve. The picks ride on
  * the subscription line as the same properties the reveal flow writes
  * (Style, Fit, Top size, Waist), so fulfillment sees them. The full style
@@ -57,13 +57,19 @@ export function ReserveBuilder({ price }: { price: string | null }) {
     }
     setError(null);
     setLoading(true);
-    void trackEvent("concept_direct_join_clicked", { properties: { style, fit, top, waist } });
+    void trackEvent("home_direct_join_clicked", { properties: { style, fit, top, waist, price } });
     const styleLabel = STYLES.find((s) => s.value === style)?.label ?? style!;
     try {
       await createMembershipCheckout("member", {
         returnPath: "/auth/callback",
-        attributes: [{ key: "lp_source", value: "concept_direct_join" }],
+        attributes: [
+          { key: "lp_source", value: "home_direct_join" },
+          { key: "style_bucket", value: style! },
+          // Same key the reveal flow writes; the orders-paid webhook tags the first order with it.
+          { key: "discover_tier", value: "reserve" },
+        ],
         subscriptionLineAttributes: [
+          { key: "First Box Edition", value: "Reserve Collection" },
           { key: "Style", value: styleLabel },
           ...(fit ? [{ key: "Fit", value: fit }] : []),
           { key: "Top size", value: top! },
@@ -124,7 +130,7 @@ export function ReserveBuilder({ price }: { price: string | null }) {
         <Chips options={FITS} value={fit} onPick={setFit} label="Fit" />
       </div>
 
-      <button type="button" onClick={join} disabled={loading} className="sf-btn w-full disabled:opacity-60" data-concept-cta="join">
+      <button type="button" onClick={join} disabled={loading} className="sf-btn w-full disabled:opacity-60" data-home-cta="join">
         {loading ? "Opening checkout…" : price ? `Join Mully Reserve · ${price} / quarter` : "Join Mully Reserve"}
       </button>
       {error ? <p className="mt-3 text-[13px] text-red-700" role="alert">{error}</p> : null}

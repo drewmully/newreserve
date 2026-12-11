@@ -1,30 +1,21 @@
 /**
- * CONCEPT ONLY (preview, not linked, noindex). Subscription-forward homepage
- * for Drew's 12/11 review. Structure follows fabfitfun.com/get-the-box (one
- * offer, one path, product proof, how it works, reviews, FAQ). 12/11 v2:
- * single quarterly plan, no quiz gate: three picks on the page, then checkout,
- * in Mully's own design system. Every CTA goes to #build; the header
- * carries only Gift, Mullybox 2.0 and Log in. The shop stays at /shop but is
- * not linked from this page.
+ * Subscription-forward homepage (Drew, 12/11/2026). One offer, one path:
+ * hero, then an on-page builder (style, top size, waist, fit) that goes
+ * straight to Shopify checkout for quarterly Reserve. No quiz gate; the full
+ * style profile comes after payment. Header carries only Gift, Mullybox 2.0
+ * and Log in. The shop stays at /shop but is not linked from here.
  *
  * Prices and products are read live from Shopify. Imagery is real only:
- * Reserve flat lay, Loch-19 and catalog packshots.
+ * the open Reserve (Drew-confirmed photo, cut out), Loch-19 and packshots.
  */
-import type { Metadata } from "next";
 import Image from "next/image";
 import { getCollectionProducts, getReserveQuarterlyPrice, PRO_SHOP_COLLECTION_HANDLE, type ShopifyProduct } from "@/lib/shopify";
 import { SHOPIFY_MEMBERSHIP_PLANS } from "@/lib/membershipConfig";
 import { formatHeroPrice } from "@/lib/homeHero";
 import { MULLYBOX_HREF } from "@/lib/mullyboxPromo";
-import { ConceptStickyCta } from "./ConceptStickyCta";
+import { HomeStickyCta } from "./HomeStickyCta";
+import { HomeCtaTracker } from "./HomeCtaTracker";
 import { ReserveBuilder } from "./ReserveBuilder";
-
-export const revalidate = 300;
-
-export const metadata: Metadata = {
-  title: "Mully Reserve | Concept",
-  robots: { index: false, follow: false },
-};
 
 const JOIN_HREF = "#build";
 const GIFT_HREF = "/lp/gift-season";
@@ -50,9 +41,7 @@ function pickShowcase(products: ShopifyProduct[]): ShopifyProduct[] {
   return out;
 }
 
-export default async function SubscriptionHomeConcept({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
-  const heroParam = (await searchParams).hero;
-  const heroOpt = heroParam === "b" || heroParam === "c" ? heroParam : "a";
+export async function SubscriptionHome() {
   const member = SHOPIFY_MEMBERSHIP_PLANS.member;
   const [products, quarterly] = await Promise.all([
     getCollectionProducts(PRO_SHOP_COLLECTION_HANDLE).catch(() => [] as ShopifyProduct[]),
@@ -86,7 +75,7 @@ export default async function SubscriptionHomeConcept({ searchParams }: { search
       {/* Header: three exits only */}
       <header className="bg-cream/95 backdrop-blur border-b border-obsidian/10 sticky top-0 z-40">
         <div className="sf-wrap flex items-center justify-between h-16">
-          <a href="/concept/subscription-home" className="font-serif text-[26px] text-obsidian leading-none">mully.</a>
+          <a href="/" className="font-serif text-[26px] text-obsidian leading-none">mully.</a>
           <nav className="flex items-center gap-4 md:gap-8 text-[11px] md:text-[12px] tracking-[0.14em] md:tracking-[0.18em] uppercase text-obsidian">
             <a href={GIFT_HREF}>Gift</a>
             <a href={MULLYBOX_HREF}>Mullybox 2.0</a>
@@ -106,7 +95,7 @@ export default async function SubscriptionHomeConcept({ searchParams }: { search
             <p className="text-[15px] md:text-[18px] leading-relaxed text-charcoal/75 mb-5 md:mb-7 max-w-[30rem]">
               A Mully stylist picks premium pieces from brands like Rhone, Olydoe, Duck Head and Quiet Golf, in your size, every 3 months.
             </p>
-            <a href={JOIN_HREF} className="sf-btn w-full md:w-auto" data-concept-cta="hero">
+            <a href={JOIN_HREF} className="sf-btn w-full md:w-auto" data-home-cta="hero">
               Get your first Reserve
             </a>
             <p className="mt-4 text-[13px] text-charcoal/60">
@@ -114,27 +103,16 @@ export default async function SubscriptionHomeConcept({ searchParams }: { search
               4 to 6 pieces · Free size exchanges
             </p>
           </div>
-          {heroOpt === "a" && showcase.length >= 4 ? (
-            /* Option A: the wardrobe. Four live, in-stock pieces on cream tiles. */
-            <div className="order-1 md:order-2 grid grid-cols-4 md:grid-cols-2 gap-2 md:gap-3">
-              {showcase.slice(0, 4).map((p) => (
-                <div key={p.id} className="bg-[#f1ede4] relative aspect-[3/4] md:aspect-square">
-                  <Image src={p.images[0]} alt={p.name} fill priority sizes="(min-width:768px) 300px, 25vw" className="object-contain p-2 md:p-6 mix-blend-multiply" />
-                  <div className="hidden md:block absolute left-4 bottom-3 text-[10px] tracking-[0.2em] uppercase text-charcoal/55">{p.brand}</div>
-                </div>
-              ))}
-            </div>
-          ) : heroOpt === "b" ? (
-            /* Option B: the course. Loch-19 shoot. */
-            <div className="order-1 md:order-2 relative aspect-[4/3] md:aspect-[5/4] overflow-hidden">
-              <Image src="/shop-redesign/lifestyle/loch-green-1600.jpg" alt="A golfer on the green at Loch-19." fill priority sizes="(min-width:768px) 600px, 100vw" className="object-cover" />
-            </div>
-          ) : (
-            /* Option C: official season photography. */
-            <div className="order-1 md:order-2 relative aspect-[16/10] overflow-hidden bg-[#f1ede4]">
-              <Image src="/real/gift-season-card.webp" alt="A polo, quarter-zip and polo from a season of Mully Reserve." fill priority sizes="(min-width:768px) 600px, 100vw" className="object-cover" />
-            </div>
-          )}
+          <div className="order-1 md:order-2 relative aspect-[904/742] w-[86%] md:w-full max-w-[560px] mx-auto">
+            <Image
+              src="/real/reserve-open-box.webp"
+              alt="An open Mully Reserve with a Will Leather belt, striped polo, golf towel and accessories inside."
+              fill
+              priority
+              sizes="(min-width:768px) 560px, 86vw"
+              className="object-contain drop-shadow-[0_24px_30px_rgba(17,17,17,0.18)]"
+            />
+          </div>
         </div>
       </section>
 
@@ -266,7 +244,7 @@ export default async function SubscriptionHomeConcept({ searchParams }: { search
         <div className="sf-wrap">
           <h2 className="font-serif text-[30px] md:text-[44px] mb-4">Ready for your first Reserve?</h2>
           <p className="text-white/75 text-[15px] mb-8">{price ? `${price} every 3 months. ` : ""}Three picks and you're in.</p>
-          <a href={JOIN_HREF} className="sf-btn !bg-white !text-forest" data-concept-cta="final">Get your first Reserve</a>
+          <a href={JOIN_HREF} className="sf-btn !bg-white !text-forest" data-home-cta="final">Get your first Reserve</a>
         </div>
       </section>
 
@@ -283,7 +261,8 @@ export default async function SubscriptionHomeConcept({ searchParams }: { search
         </div>
       </footer>
 
-      <ConceptStickyCta href={JOIN_HREF} label={price ? `Get your first Reserve · ${price}` : "Get your first Reserve"} />
+      <HomeCtaTracker />
+      <HomeStickyCta href={JOIN_HREF} label={price ? `Get your first Reserve · ${price}` : "Get your first Reserve"} />
     </div>
   );
 }

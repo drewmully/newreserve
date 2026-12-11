@@ -6,3 +6,4 @@ https://kdyoxubutmwfpwlaweye.supabase.co/storage/v1/object/public/site-imagery/2
 - gift-season-card.webp and season-grid.webp are composites of the season squares.
 These replace the unverified or AI images (lp/discover/*, home-bf/*) per the CMO directive.
 - style-{classic,modern,bold,quiet}.webp: 4:3 quiz style cards built from the season squares and tile-apparel (white background toned to cream).
+- reserve-open-box.webp: cutout (transparent background) of lp/discover/Unboxing-7.jpg, an open Mully Reserve. Drew confirmed it is a real photo and chose it for the homepage hero on 12/11/2026.
