@@ -1,8 +1,9 @@
 /**
  * CONCEPT ONLY (preview, not linked, noindex). Subscription-forward homepage
  * for Drew's 12/11 review. Structure follows fabfitfun.com/get-the-box (one
- * offer, one path, product proof, how it works, plan choice, reviews, FAQ),
- * in Mully's own design system. Every CTA goes to the style quiz; the header
+ * offer, one path, product proof, how it works, reviews, FAQ). 12/11 v2:
+ * single quarterly plan, no quiz gate: three picks on the page, then checkout,
+ * in Mully's own design system. Every CTA goes to #build; the header
  * carries only Gift, Mullybox 2.0 and Log in. The shop stays at /shop but is
  * not linked from this page.
  *
@@ -13,9 +14,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getCollectionProducts, getReserveQuarterlyPrice, PRO_SHOP_COLLECTION_HANDLE, type ShopifyProduct } from "@/lib/shopify";
 import { SHOPIFY_MEMBERSHIP_PLANS } from "@/lib/membershipConfig";
-import { getLiveReserveTierValues } from "@/lib/reserveTierPricing.server";
+import { formatHeroPrice } from "@/lib/homeHero";
 import { MULLYBOX_HREF } from "@/lib/mullyboxPromo";
 import { ConceptStickyCta } from "./ConceptStickyCta";
+import { ReserveBuilder } from "./ReserveBuilder";
 
 export const revalidate = 300;
 
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const QUIZ_HREF = "/subscription";
+const JOIN_HREF = "#build";
 const GIFT_HREF = "/lp/gift-season";
 const FEATURED_BRANDS = ["Rhone", "Olydoe", "Duck Head", "Quiet Golf"];
 
@@ -50,24 +52,14 @@ function pickShowcase(products: ShopifyProduct[]): ShopifyProduct[] {
 
 export default async function SubscriptionHomeConcept() {
   const member = SHOPIFY_MEMBERSHIP_PLANS.member;
-  const [products, liveTiers, quarterly] = await Promise.all([
+  const [products, quarterly] = await Promise.all([
     getCollectionProducts(PRO_SHOP_COLLECTION_HANDLE).catch(() => [] as ShopifyProduct[]),
-    getLiveReserveTierValues(),
     getReserveQuarterlyPrice(member.merchandiseId, member.sellingPlanGid).catch(() => null),
   ]);
-  // Preview has no Admin token, so the live tier read can miss. Fall back to
-  // the same first-quarter values the reveal tier picker shows (TIER_META).
-  const tiers = liveTiers ?? { discovery: 50, signature: 125, reserve: Number(quarterly) > 0 ? Number(quarterly) : 250 };
   const showcase = pickShowcase(products);
   const brandCount = new Set(showcase.map((p) => p.brand)).size;
-  const startFrom = tiers ? fmt(Math.min(tiers.discovery, tiers.signature, tiers.reserve)) : null;
-  const renewal = tiers ? fmt(tiers.reserve) : null;
-
-  const plans = [
-    { key: "discovery", name: "Discovery", pieces: "2 to 4 pieces", note: "A lighter way to try it" },
-    { key: "signature", name: "Signature", pieces: "3 to 5 pieces", note: "The best first look", featured: true },
-    { key: "reserve", name: "Reserve", pieces: "4 to 6 pieces", note: "The full Reserve from day one" },
-  ] as const;
+  // Live quarterly Reserve price (Storefront selling plan). No fallback number.
+  const price = formatHeroPrice(quarterly);
 
   return (
     <div className="min-h-screen bg-cream text-charcoal">
@@ -112,12 +104,12 @@ export default async function SubscriptionHomeConcept() {
             <p className="text-[15px] md:text-[18px] leading-relaxed text-charcoal/75 mb-5 md:mb-7 max-w-[30rem]">
               A Mully stylist picks premium pieces from brands like Rhone, Olydoe, Duck Head and Quiet Golf, in your size, every 3 months.
             </p>
-            <a href={QUIZ_HREF} className="sf-btn w-full md:w-auto" data-concept-cta="hero">
-              Take the 60-second quiz
+            <a href={JOIN_HREF} className="sf-btn w-full md:w-auto" data-concept-cta="hero">
+              Get your first Reserve
             </a>
             <p className="mt-4 text-[13px] text-charcoal/60">
-              {startFrom ? <>First Reserve from <strong className="text-obsidian">{startFrom}</strong> · </> : null}
-              Fit confirmed before anything ships · Free size exchanges
+              {price ? <><strong className="text-obsidian">{price}</strong> every 3 months · </> : null}
+              4 to 6 pieces · Free size exchanges
             </p>
           </div>
           <div className="order-1 md:order-2 relative aspect-[2/1] md:aspect-[5/4] overflow-hidden">
@@ -129,6 +121,23 @@ export default async function SubscriptionHomeConcept() {
               sizes="(min-width:768px) 600px, 100vw"
               className="object-cover scale-[1.12]"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* BUILD: the one path. Three picks, then checkout. */}
+      <section id="build" className="bg-white py-12 md:py-20 border-y border-obsidian/5 scroll-mt-20">
+        <div className="sf-wrap grid md:grid-cols-[1.25fr_1fr] gap-8 md:gap-14 items-start">
+          <ReserveBuilder price={price} />
+          <div className="md:pt-4">
+            <div className="sf-kicker mb-3">What you get</div>
+            <h2 className="font-serif text-[26px] md:text-[34px] text-obsidian leading-tight mb-6">One plan. Everything included.</h2>
+            <ul className="space-y-4 text-[15px] text-charcoal/75">
+              <li><strong className="text-obsidian">4 to 6 pieces every 3 months.</strong> Apparel and accessories for the season ahead.</li>
+              <li><strong className="text-obsidian">A real Mully stylist.</strong> Picks every piece for your style and sizes.</li>
+              <li><strong className="text-obsidian">Fit confirmed first.</strong> Your stylist checks fit with you before anything ships.</li>
+              <li><strong className="text-obsidian">Free size exchanges.</strong> Returns within 30 days of delivery.</li>
+            </ul>
           </div>
         </div>
       </section>
@@ -173,7 +182,7 @@ export default async function SubscriptionHomeConcept() {
           </div>
           <div className="grid md:grid-cols-3 gap-4 md:gap-6">
             {[
-              { when: "Today", title: "Take the style quiz", body: "Tell us your style, sizes and the brands you like. It takes about a minute." },
+              { when: "Today", title: "Pick your style and sizes", body: "Three quick picks, then join. More about your style comes after checkout." },
               { when: "Before it ships", title: "Your stylist picks, you confirm fit", body: "A Mully stylist builds your Reserve. Nothing ships until your fit is confirmed." },
               { when: "Every 3 months", title: "A new Reserve arrives", body: "Fresh pieces each season. If a size misses, exchanges are free." },
             ].map((s, i) => (
@@ -190,32 +199,6 @@ export default async function SubscriptionHomeConcept() {
         </div>
       </section>
 
-      {/* PLANS: same-format cards, all lead to the quiz */}
-      <section className="bg-white py-14 md:py-20 border-y border-obsidian/5">
-        <div className="sf-wrap">
-          <div className="text-center mb-10">
-            <div className="sf-kicker mb-3">Choose how you start</div>
-            <h2 className="font-serif text-[28px] md:text-[40px] text-obsidian">Pick your first Reserve after the quiz</h2>
-            {renewal ? <p className="text-[14px] text-charcoal/60 mt-3">Every plan continues at {renewal} every 3 months.</p> : null}
-          </div>
-          <div className="grid md:grid-cols-3 gap-4 md:gap-6 max-w-5xl mx-auto">
-            {plans.map((pl) => (
-              <div key={pl.key} className={`sf-card p-6 md:p-8 flex flex-col ${"featured" in pl && pl.featured ? "ring-2 ring-forest" : ""}`}>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="sf-kicker">{pl.name}</span>
-                  {"featured" in pl && pl.featured ? <span className="text-[10px] tracking-[0.18em] uppercase bg-forest text-white px-2 py-1">Recommended</span> : null}
-                </div>
-                <div className="font-serif text-[40px] text-obsidian leading-none mb-1">{tiers ? fmt(tiers[pl.key]) : ""}</div>
-                <div className="text-[13px] text-charcoal/60 mb-5">first quarter</div>
-                <div className="text-[15px] text-obsidian mb-1">{pl.pieces}</div>
-                <div className="text-[14px] text-charcoal/60 mb-6">{pl.note}</div>
-                <a href={QUIZ_HREF} className="sf-btn mt-auto w-full" data-concept-cta={`plan_${pl.key}`}>Start with the quiz</a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* LIFESTYLE + reviews (real Junip reviews hydrate here) */}
       <section className="py-14 md:py-20">
         <div className="sf-wrap grid md:grid-cols-2 gap-8 md:gap-14 items-center">
@@ -226,9 +209,9 @@ export default async function SubscriptionHomeConcept() {
             <div className="sf-kicker mb-3">Why members stay</div>
             <h2 className="font-serif text-[28px] md:text-[40px] text-obsidian leading-tight mb-6">Less shopping. Better golf clothes.</h2>
             <ul className="space-y-4 text-[15px] text-charcoal/75">
-              <li><strong className="text-obsidian">A real stylist.</strong> A person picks every piece for your fit and style.</li>
+              <li><strong className="text-obsidian">No more searching.</strong> Your stylist shops the brands so you don&rsquo;t have to.</li>
               <li><strong className="text-obsidian">Premium brands only.</strong> Rhone, Olydoe, Duck Head, Quiet Golf and more.</li>
-              <li><strong className="text-obsidian">Free size exchanges.</strong> Returns within 30 days of delivery.</li>
+              <li><strong className="text-obsidian">Ready for the season.</strong> Each Reserve is picked for the months ahead.</li>
             </ul>
           </div>
         </div>
@@ -249,8 +232,8 @@ export default async function SubscriptionHomeConcept() {
         <div className="sf-wrap max-w-3xl">
           <h2 className="font-serif text-[28px] md:text-[36px] text-obsidian text-center mb-8">Questions</h2>
           {[
-            { q: "What comes in a Reserve?", a: "Apparel and accessories picked for your style and sizes. Discovery brings 2 to 4 pieces, Signature 3 to 5 and Reserve 4 to 6." },
-            { q: "How do you get my fit right?", a: "The quiz collects your sizes and fit. Your stylist confirms fit with you before anything ships, and size exchanges are free." },
+            { q: "What comes in a Reserve?", a: "4 to 6 pieces of apparel and accessories, picked for your style and sizes, every 3 months." },
+            { q: "Do I have to take a quiz?", a: "No. Pick a style and your sizes to join. After checkout you can tell your stylist more, and they confirm fit with you before anything ships." },
             { q: "What does shipping cost?", a: "Shipping for each Reserve is shown at checkout before you pay." },
             { q: "Can I give it as a gift?", a: "Yes. Gift a Season lets you give Reserve as a gift, and the recipient confirms their sizes." },
           ].map((f) => (
@@ -269,8 +252,8 @@ export default async function SubscriptionHomeConcept() {
       <section className="bg-forest text-white py-16 md:py-24 text-center">
         <div className="sf-wrap">
           <h2 className="font-serif text-[30px] md:text-[44px] mb-4">Ready for your first Reserve?</h2>
-          <p className="text-white/75 text-[15px] mb-8">{startFrom ? `From ${startFrom} for your first quarter. ` : ""}It starts with a one-minute quiz.</p>
-          <a href={QUIZ_HREF} className="sf-btn !bg-white !text-forest" data-concept-cta="final">Take the style quiz</a>
+          <p className="text-white/75 text-[15px] mb-8">{price ? `${price} every 3 months. ` : ""}Three picks and you're in.</p>
+          <a href={JOIN_HREF} className="sf-btn !bg-white !text-forest" data-concept-cta="final">Get your first Reserve</a>
         </div>
       </section>
 
@@ -287,7 +270,7 @@ export default async function SubscriptionHomeConcept() {
         </div>
       </footer>
 
-      <ConceptStickyCta href={QUIZ_HREF} label={startFrom ? `Take the quiz · from ${startFrom}` : "Take the style quiz"} />
+      <ConceptStickyCta href={JOIN_HREF} label={price ? `Get your first Reserve · ${price}` : "Get your first Reserve"} />
     </div>
   );
 }
