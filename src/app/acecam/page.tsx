@@ -26,8 +26,8 @@ const FEATURES = [
   {
     key: "mullybox",
     href: "/mullybox",
-    img: "/real/tile-gear.webp",
-    alt: "Golf gear from the Mullybox prize pool",
+    img: "/home-bf/mullybox-art.webp",
+    alt: "Mullybox 2.0 game art: a sunset golf course with a city skyline",
     kicker: "Mullybox 2.0",
     title: "Open a mystery box",
     copy: "Open a box on your phone and see what you got, right there. Your card works as box credit.",
