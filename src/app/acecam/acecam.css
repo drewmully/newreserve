@@ -19,3 +19,12 @@
 .acecam-faq summary{cursor:pointer;font-weight:500}
 .acecam-faq p{margin:8px 0 0;font-size:14px;line-height:1.55;color:rgba(42,42,42,.8)}
 @media (max-width:720px){.acecam-hero{padding:22px}.acecam-card{width:100%}.acecam-steps{grid-template-columns:1fr}}
+.acecam-feature{display:flex;flex-direction:column;background:#1f3a2f;color:#f7f3eb;text-decoration:none;min-width:0}
+.acecam-feature__media{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:#16291f}
+.acecam-feature__media img{object-fit:cover;transition:transform .4s ease}
+.acecam-feature:hover .acecam-feature__media img{transform:scale(1.03)}
+.acecam-feature__body{display:flex;flex-direction:column;gap:6px;padding:14px 14px 16px;flex:1}
+.acecam-feature__kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a8d9b9}
+.acecam-feature__title{font-family:var(--font-serif,"Playfair Display",Georgia,serif);font-size:20px;line-height:1.15;color:#fff}
+.acecam-feature__copy{font-size:13px;line-height:1.5;color:#e3dfd3}
+.acecam-feature__cta{margin-top:auto;padding-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#e9c45c}

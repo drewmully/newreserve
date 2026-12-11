@@ -22,6 +22,29 @@ export const metadata: Metadata = {
 /** Sample balance shown in the preview. The live page reads the player's real card. */
 const SAMPLE_BALANCE = 100;
 const MAX_PIECES = 24;
+const FEATURES = [
+  {
+    key: "mullybox",
+    href: "/mullybox",
+    img: "/real/tile-gear.webp",
+    alt: "Golf gear from the Mullybox prize pool",
+    kicker: "Mullybox 2.0",
+    title: "Open a mystery box",
+    copy: "Open a box on your phone and see what you got, right there. Your card works as box credit.",
+    cta: "Open a Mullybox",
+  },
+  {
+    key: "reserve",
+    href: "/subscription",
+    img: "/real/gift-season-card.webp",
+    alt: "Golf polos and a quarter zip, the kind of pieces a Reserve season brings",
+    kicker: "Mully Reserve",
+    title: "A stylist picks for you",
+    copy: "Golf apparel picked in your sizes each season. Your card covers your first box.",
+    cta: "Start Reserve",
+  },
+] as const;
+
 const EXCLUDED_TYPES = new Set(["gift", "gift card", "subscription"]);
 
 async function loadPicks(): Promise<ShopifyProduct[]> {
@@ -38,7 +61,7 @@ export default async function AceCamPage() {
   const products = await loadPicks();
   const cards = inStockFirst(buildColorCards(products), isCardInStock)
     .filter(isCardInStock)
-    .slice(0, MAX_PIECES);
+    .slice(0, MAX_PIECES - FEATURES.length);
 
   return (
     <ShopPageShell className="acecam">
@@ -71,9 +94,22 @@ export default async function AceCamPage() {
           <li><b>3</b><span>Check out. Whatever&apos;s left stays on the card.</span></li>
         </ol>
 
-        <h2 className="acecam-h2">In stock now</h2>
+        <h2 className="acecam-h2">Spend it your way</h2>
         {cards.length > 0 ? (
           <div className="shop-catalog-grid">
+            {FEATURES.map((f) => (
+              <Link key={f.key} href={f.href} className="acecam-feature" data-acecam-feature={f.key}>
+                <span className="acecam-feature__media">
+                  <Image src={f.img} alt={f.alt} fill sizes="(max-width: 900px) 50vw, 25vw" />
+                </span>
+                <span className="acecam-feature__body">
+                  <span className="acecam-feature__kicker">{f.kicker}</span>
+                  <span className="acecam-feature__title">{f.title}</span>
+                  <span className="acecam-feature__copy">{f.copy}</span>
+                  <span className="acecam-feature__cta">{f.cta} →</span>
+                </span>
+              </Link>
+            ))}
             {cards.map((card) => <ShopProductCard key={card.displayKey} product={card} accent="#4A3528" />)}
           </div>
         ) : (
