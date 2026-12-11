@@ -1,0 +1,21 @@
+.acecam-preview{margin:0 0 14px;background:#efe8dc;color:#4a3528;text-align:center;font-size:12px;letter-spacing:.02em;padding:8px 16px;border-radius:4px}
+
+.acecam-hero{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#1f3a2f;color:#f7f3eb;border-radius:4px;padding:32px}
+.acecam-hero__copy{flex:1 1 420px;min-width:0}
+.acecam-kicker{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8d9b9;margin:0}
+.acecam-kicker img{border-radius:5px;background:#fff}
+.acecam-hero h1{font-family:var(--font-serif,"Playfair Display",Georgia,serif);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:12px 0 10px;color:#fff}
+.acecam-lede{font-size:15px;line-height:1.55;opacity:.88;margin:0;max-width:52ch}
+.acecam-card{flex:0 0 auto;background:#f7f3eb;color:#1f3a2f;border-radius:6px;padding:18px 20px;min-width:230px;display:flex;flex-direction:column;gap:2px}
+.acecam-card__label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b665e}
+.acecam-card__amount{font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+.acecam-card__note{font-size:12px;color:#2f7a4e}
+.acecam-steps{list-style:none;padding:0;margin:20px 0 36px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.acecam-steps li{display:flex;gap:12px;align-items:center;border:1px solid rgba(42,42,42,.12);padding:14px 16px;font-size:14px;background:#fff}
+.acecam-steps b{flex:none;width:28px;height:28px;border-radius:50%;background:#1f3a2f;color:#fff;display:grid;place-items:center;font-size:13px}
+.acecam-h2{font-family:var(--font-serif,"Playfair Display",Georgia,serif);font-weight:400;font-size:28px;margin:0 0 20px}
+.acecam-faq{margin:56px 0 24px;max-width:760px}
+.acecam-faq details{border-top:1px solid rgba(42,42,42,.12);padding:14px 0}
+.acecam-faq summary{cursor:pointer;font-weight:500}
+.acecam-faq p{margin:8px 0 0;font-size:14px;line-height:1.55;color:rgba(42,42,42,.8)}
+@media (max-width:720px){.acecam-hero{padding:22px}.acecam-card{width:100%}.acecam-steps{grid-template-columns:1fr}}
