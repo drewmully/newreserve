@@ -50,7 +50,9 @@ function pickShowcase(products: ShopifyProduct[]): ShopifyProduct[] {
   return out;
 }
 
-export default async function SubscriptionHomeConcept() {
+export default async function SubscriptionHomeConcept({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
+  const heroParam = (await searchParams).hero;
+  const heroOpt = heroParam === "b" || heroParam === "c" ? heroParam : "a";
   const member = SHOPIFY_MEMBERSHIP_PLANS.member;
   const [products, quarterly] = await Promise.all([
     getCollectionProducts(PRO_SHOP_COLLECTION_HANDLE).catch(() => [] as ShopifyProduct[]),
@@ -112,16 +114,27 @@ export default async function SubscriptionHomeConcept() {
               4 to 6 pieces · Free size exchanges
             </p>
           </div>
-          <div className="order-1 md:order-2 relative aspect-[2/1] md:aspect-[5/4] overflow-hidden">
-            <Image
-              src="/reserve-flatlay-hero.webp"
-              alt="A Mully Reserve laid out on turf: Rhone quarter-zip, Greyson towel, striped polo, leather bag and accessories."
-              fill
-              priority
-              sizes="(min-width:768px) 600px, 100vw"
-              className="object-cover scale-[1.12]"
-            />
-          </div>
+          {heroOpt === "a" && showcase.length >= 4 ? (
+            /* Option A: the wardrobe. Four live, in-stock pieces on cream tiles. */
+            <div className="order-1 md:order-2 grid grid-cols-4 md:grid-cols-2 gap-2 md:gap-3">
+              {showcase.slice(0, 4).map((p) => (
+                <div key={p.id} className="bg-[#f1ede4] relative aspect-[3/4] md:aspect-square">
+                  <Image src={p.images[0]} alt={p.name} fill priority sizes="(min-width:768px) 300px, 25vw" className="object-contain p-2 md:p-6 mix-blend-multiply" />
+                  <div className="hidden md:block absolute left-4 bottom-3 text-[10px] tracking-[0.2em] uppercase text-charcoal/55">{p.brand}</div>
+                </div>
+              ))}
+            </div>
+          ) : heroOpt === "b" ? (
+            /* Option B: the course. Loch-19 shoot. */
+            <div className="order-1 md:order-2 relative aspect-[4/3] md:aspect-[5/4] overflow-hidden">
+              <Image src="/shop-redesign/lifestyle/loch-green-1600.jpg" alt="A golfer on the green at Loch-19." fill priority sizes="(min-width:768px) 600px, 100vw" className="object-cover" />
+            </div>
+          ) : (
+            /* Option C: official season photography. */
+            <div className="order-1 md:order-2 relative aspect-[16/10] overflow-hidden bg-[#f1ede4]">
+              <Image src="/real/gift-season-card.webp" alt="A polo, quarter-zip and polo from a season of Mully Reserve." fill priority sizes="(min-width:768px) 600px, 100vw" className="object-cover" />
+            </div>
+          )}
         </div>
       </section>
 
