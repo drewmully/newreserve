@@ -64,7 +64,7 @@ export default async function SubscriptionHomeConcept() {
   const renewal = tiers ? fmt(tiers.reserve) : null;
 
   const plans = [
-    { key: "discovery", name: "Discovery", pieces: "2 to 4 pieces", note: "A lighter first look" },
+    { key: "discovery", name: "Discovery", pieces: "2 to 4 pieces", note: "A lighter way to try it" },
     { key: "signature", name: "Signature", pieces: "3 to 5 pieces", note: "The best first look", featured: true },
     { key: "reserve", name: "Reserve", pieces: "4 to 6 pieces", note: "The full Reserve from day one" },
   ] as const;
