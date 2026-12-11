@@ -2,11 +2,16 @@
 
 import { useEffect, useState } from "react";
 
-/** Mobile-only sticky quiz CTA that appears after the hero scrolls away. */
+/** Mobile-only sticky CTA that appears after the hero scrolls away. */
 export function ConceptStickyCta({ href, label }: { href: string; label: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 620);
+    // Hide while the builder is on screen so the bar never covers its Join button.
+    const onScroll = () => {
+      const r = document.getElementById("build")?.getBoundingClientRect();
+      const builderVisible = !!r && r.top < window.innerHeight && r.bottom > 0;
+      setShow(window.scrollY > 620 && !builderVisible);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
