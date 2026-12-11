@@ -259,6 +259,16 @@ export async function SubscriptionHome() {
           <a href="/policies/refund">Returns</a>
           <a href="/contact">Contact</a>
         </div>
+        {/* Crawl and merchant-policy links (SEO, 12/11). The shop stays off the homepage per Drew. */}
+        <div className="sf-wrap flex flex-wrap gap-x-6 gap-y-3 justify-center mt-4 text-charcoal/45">
+          <a href="/subscription">About Reserve</a>
+          <a href="/blog">Journal</a>
+          <a href="/blog/letters">The Mully Letter</a>
+          <a href="/guides/dress-code">Golf dress codes</a>
+          <a href="/about">About</a>
+          <a href="/policies/terms">Terms</a>
+          <a href="/policies/privacy">Privacy</a>
+        </div>
       </footer>
 
       <HomeCtaTracker />
