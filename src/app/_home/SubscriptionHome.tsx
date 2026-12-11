@@ -78,7 +78,17 @@ export async function SubscriptionHome() {
           <a href="/" className="font-serif text-[26px] text-obsidian leading-none">mully.</a>
           <nav className="flex items-center gap-4 md:gap-8 text-[11px] md:text-[12px] tracking-[0.14em] md:tracking-[0.18em] uppercase text-obsidian">
             <a href={GIFT_HREF}>Gift</a>
-            <a href={MULLYBOX_HREF}>Mullybox 2.0</a>
+            <a
+              href={MULLYBOX_HREF}
+              data-home-cta="nav_mullybox"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ecc560] text-[#16112b] font-semibold px-3 md:px-4 py-1.5 md:py-2 hover:bg-[#e3b84a] transition-colors"
+            >
+              <span aria-hidden className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#16112b] opacity-60 animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#16112b]" />
+              </span>
+              Mullybox 2.0
+            </a>
             <a href="/login">Log in</a>
           </nav>
         </div>
