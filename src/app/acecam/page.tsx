@@ -61,7 +61,7 @@ function ReserveCard() {
         <p className="shop-product-card__brand">Mully Reserve</p>
         <h3>A stylist picks each season, in your sizes</h3>
         <p className="shop-product-card__color">Golf apparel, delivered each season</p>
-        <div className="shop-product-card__price"><span className="text-sm font-semibold acecam-feature__price">Your card covers the first box</span></div>
+        <div className="shop-product-card__price"><span className="text-sm font-semibold acecam-feature__price">Your card goes toward your first box</span></div>
       </Link>
     </div>
   );
