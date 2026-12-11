@@ -65,8 +65,8 @@ export default async function SubscriptionHomeConcept() {
 
   const plans = [
     { key: "discovery", name: "Discovery", pieces: "2 to 4 pieces", note: "A lighter first look" },
-    { key: "signature", name: "Signature", pieces: "3 to 5 pieces", note: "Our recommended start", featured: true },
-    { key: "reserve", name: "Reserve", pieces: "4 to 6 pieces", note: "The full Reserve, first quarter" },
+    { key: "signature", name: "Signature", pieces: "3 to 5 pieces", note: "The best first look", featured: true },
+    { key: "reserve", name: "Reserve", pieces: "4 to 6 pieces", note: "The full Reserve from day one" },
   ] as const;
 
   return (
@@ -92,35 +92,34 @@ export default async function SubscriptionHomeConcept() {
       <header className="bg-cream/95 backdrop-blur border-b border-obsidian/10 sticky top-0 z-40">
         <div className="sf-wrap flex items-center justify-between h-16">
           <a href="/concept/subscription-home" className="font-serif text-[26px] text-obsidian leading-none">mully.</a>
-          <nav className="flex items-center gap-5 md:gap-8 text-[11px] md:text-[12px] tracking-[0.18em] uppercase text-obsidian">
+          <nav className="flex items-center gap-4 md:gap-8 text-[11px] md:text-[12px] tracking-[0.14em] md:tracking-[0.18em] uppercase text-obsidian">
             <a href={GIFT_HREF}>Gift</a>
-            <a href={MULLYBOX_HREF} className="hidden sm:inline">Mullybox 2.0</a>
-            <a href={MULLYBOX_HREF} className="sm:hidden">Mullybox</a>
+            <a href={MULLYBOX_HREF}>Mullybox 2.0</a>
             <a href="/login">Log in</a>
           </nav>
         </div>
       </header>
 
       {/* HERO: one offer, one action */}
-      <section className="sf-wrap pt-8 md:pt-16 pb-12 md:pb-20">
-        <div className="grid md:grid-cols-[1fr_1.1fr] gap-7 md:gap-14 items-center">
+      <section className="sf-wrap pt-4 md:pt-16 pb-12 md:pb-20">
+        <div className="grid md:grid-cols-[1fr_1.1fr] gap-5 md:gap-14 items-center">
           <div className="order-2 md:order-1">
-            <div className="sf-kicker mb-4">Mully Reserve</div>
-            <h1 className="font-serif text-[38px] leading-[1.05] md:text-[60px] text-obsidian mb-5">
+            <div className="sf-kicker mb-4 hidden md:block">Mully Reserve</div>
+            <h1 className="font-serif text-[34px] leading-[1.06] md:text-[60px] text-obsidian mb-4 md:mb-5">
               Your golf wardrobe, picked for you every season.
             </h1>
-            <p className="text-[16px] md:text-[18px] leading-relaxed text-charcoal/75 mb-7 max-w-[30rem]">
+            <p className="text-[15px] md:text-[18px] leading-relaxed text-charcoal/75 mb-5 md:mb-7 max-w-[30rem]">
               A Mully stylist picks premium pieces from brands like Rhone, Olydoe, Duck Head and Quiet Golf, in your size, every 3 months.
             </p>
             <a href={QUIZ_HREF} className="sf-btn w-full md:w-auto" data-concept-cta="hero">
-              Take the 60-second style quiz
+              Take the style quiz
             </a>
             <p className="mt-4 text-[13px] text-charcoal/60">
               {startFrom ? <>First Reserve from <strong className="text-obsidian">{startFrom}</strong> · </> : null}
-              Fit confirmed before anything ships · Free size exchanges
+              60-second quiz · Fit confirmed before anything ships · Free size exchanges
             </p>
           </div>
-          <div className="order-1 md:order-2 relative aspect-[4/3] md:aspect-[5/4] overflow-hidden">
+          <div className="order-1 md:order-2 relative aspect-[2/1] md:aspect-[5/4] overflow-hidden">
             <Image
               src="/reserve-flatlay-hero.webp"
               alt="A Mully Reserve laid out on turf: Rhone quarter-zip, Greyson towel, striped polo, leather bag and accessories."
