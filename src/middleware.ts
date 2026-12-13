@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { recoverShopifyPath } from "@/lib/shopifyPathRecovery";
+import { vercelClientIp } from "@/lib/vercelClientIp";
 
 const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE === "true";
 
@@ -52,14 +53,17 @@ const RETIRED_PATH_REDIRECTS: Record<string, string> = {
 };
 
 /** Mullybox is proxied to its own app (next.config rewrites). The proxy hop loses the visitor's Vercel geo headers,
- *  so pass country and region on, signed with MULLYBOX_PROXY_KEY so the app only trusts them from this site. */
+ *  so pass country, region and the visitor's IP on, signed with MULLYBOX_PROXY_KEY so the app only trusts them from this site. */
 function mullyboxForward(request: NextRequest) {
   const h = new Headers(request.headers);
-  h.delete("x-mb-geo-country"); h.delete("x-mb-geo-region"); h.delete("x-mb-proxy-key");
+  // Never forward these from the browser: only this hop sets them, and only alongside the proxy key.
+  h.delete("x-mb-geo-country"); h.delete("x-mb-geo-region"); h.delete("x-mb-client-ip"); h.delete("x-mb-proxy-key");
   const key = process.env.MULLYBOX_PROXY_KEY;
   if (key) {
     h.set("x-mb-geo-country", request.headers.get("x-vercel-ip-country") ?? "");
     h.set("x-mb-geo-region", request.headers.get("x-vercel-ip-country-region") ?? "");
+    const ip = vercelClientIp(request);
+    if (ip) h.set("x-mb-client-ip", ip);
     h.set("x-mb-proxy-key", key);
   }
   return NextResponse.next({ request: { headers: h } });
