@@ -332,6 +332,19 @@ export async function getUnsentRecipientNotices(): Promise<
 }
 
 /**
+ * Open gifts flagged sizes_incomplete (any size blank), across the whole
+ * collection, for the /admin/gifts count. Single-field equality, so no
+ * composite index. Cancelled and completed gifts are left out: nothing is
+ * left to ship.
+ */
+export async function getSizesIncompleteGifts(): Promise<Array<{ id: string; data: GiftOrderDoc }>> {
+  const snap = await adminDb.collection(COLLECTION).where("sizes_incomplete", "==", true).get();
+  return snap.docs
+    .map((d) => ({ id: d.id, data: d.data() as GiftOrderDoc }))
+    .filter(({ data }) => data.status !== "cancelled" && data.status !== "completed");
+}
+
+/**
  * Gift orders that have shipped their first box but the Loop sub hasn't been
  * cancelled yet — picked up by the post-first-shipment cron.
  */

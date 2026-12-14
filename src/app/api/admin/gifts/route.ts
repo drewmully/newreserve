@@ -12,7 +12,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { isAdminIdToken } from "@/lib/adminTokenPolicy";
-import { getUnsentRecipientNotices, type GiftOrderDoc } from "@/lib/gifts/giftOrder";
+import { getSizesIncompleteGifts, getUnsentRecipientNotices, type GiftOrderDoc } from "@/lib/gifts/giftOrder";
+import { allMissingSizing } from "@/lib/gifts/giftSizing";
 import { findOverdueRecipientNotices, recipientNoticeOverdueReason } from "@/lib/gifts/giftRecipientNotice";
 import { formatGiftAddress, needsNextAddress, seasonProgress } from "@/lib/gifts/giftSeason";
 
@@ -61,6 +62,13 @@ export async function GET(request: NextRequest) {
     noticeOverdue = findOverdueRecipientNotices(await getUnsentRecipientNotices(), now);
   } catch (err) {
     console.error("[admin/gifts] notice overdue query failed", err);
+  }
+  // Open gifts with blank sizes, whole collection (read-only).
+  let sizesIncompleteCount: number | null = null;
+  try {
+    sizesIncompleteCount = (await getSizesIncompleteGifts()).length;
+  } catch (err) {
+    console.error("[admin/gifts] sizes incomplete query failed", err);
   }
   const orders = snap.docs.map((d) => {
     const data = d.data() as GiftOrderDoc;
@@ -112,6 +120,9 @@ export async function GET(request: NextRequest) {
       recipient_notice_sent_at: data.recipient_notice_sent_at ?? null,
       recipient_notice_attempts: data.recipient_notice_attempts ?? 0,
       recipient_notice_overdue: recipientNoticeOverdueReason(data, now),
+      // Ops flag (mirrors the gift-sizes-incomplete order tag).
+      sizes_incomplete: data.sizes_incomplete === true,
+      missing_sizes: data.sizes_incomplete === true ? allMissingSizing(data.sizing) : [],
     };
   });
 
@@ -120,5 +131,6 @@ export async function GET(request: NextRequest) {
     count: orders.length,
     notice_overdue_count: noticeOverdue ? noticeOverdue.length : null,
     notice_overdue: noticeOverdue ?? [],
+    sizes_incomplete_count: sizesIncompleteCount,
   });
 }

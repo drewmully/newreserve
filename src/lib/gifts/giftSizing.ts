@@ -96,6 +96,12 @@ export function isSizingFullyComplete(s: GiftSizing): boolean {
   return isSizingComplete(s) && missingOptionalSizing(s).length === 0;
 }
 
+/** Every blank size (required first, then optional), as display labels. */
+export function allMissingSizing(sizing: unknown): string[] {
+  const s = sanitizeSizing(sizing ?? {});
+  return [...missingSizing(s), ...missingOptionalSizing(s)];
+}
+
 /** Shopify order tag for gift orders with any size blank (ops flag). */
 export const GIFT_SIZES_INCOMPLETE_TAG = "gift-sizes-incomplete";
 
