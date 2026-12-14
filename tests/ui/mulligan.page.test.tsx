@@ -137,7 +137,7 @@ describe("mulligan re-activation flow", () => {
     await advanceToPlanStep(user);
     await user.click(screen.getByRole("button", { name: /Reserve Member/i }));
     await user.click(screen.getByRole("button", { name: /Reserve Access/i }));
-    await user.click(screen.getByRole("button", { name: /Not Right Now/i }));
+    expect(screen.queryByRole("button", { name: /Not Right Now/i })).not.toBeInTheDocument();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
