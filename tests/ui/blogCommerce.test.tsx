@@ -150,7 +150,7 @@ describe("blog commerce config", () => {
     expect(gift.href).toBe("/lp/gift-season");
     expect(gift.body).toMatch(/Mully stylist/);
     expect(gift.body).toMatch(/You pay once, it never renews/);
-    expect(gift.body).toMatch(/update his sizes before each season/);
+    expect(gift.body).toMatch(/size exchanges are free/);
     expect(gift.body.toLowerCase()).not.toMatch(/reveal|ship|arriv|christmas/);
   });
 

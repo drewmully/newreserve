@@ -20,6 +20,7 @@
 import type { BlogCategory, BlogSection } from "@/app/blog/posts";
 import { isGiftSeason } from "./giftSeason";
 import { GIFT_SEASON_ORDER_BY_RAW, giftSeasonCutoffEndsAt, isPastGiftSeasonCutoff } from "./gifts/giftSeasonConfig";
+import { GIFT_POST_CUTOFF_NOTIFY_LINE, isPastGiftOrderBy } from "./giftGuideDates";
 
 /** Event `variant` value now that the blocks are the default. */
 export const BLOG_COMMERCE_VARIANT = "live";
@@ -359,12 +360,12 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
     body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
   },
   // Gift a Season claims, matching /lp/gift-season: stylist-picked in the
-  // sizes the giver picks, paid once, never renews, sizes can be updated
+  // sizes the giver picks, paid once, never renews, free size exchanges (matches LP)
   // before each season. No shipping timelines.
   "gift-season": {
     eyebrow: "Gift a Season",
     heading: "Give him a season of Mully Reserve.",
-    body: "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and he can update his sizes before each season.",
+    body: "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and size exchanges are free.",
     cta: "Give a season",
     href: "/lp/gift-season",
   },
@@ -446,8 +447,22 @@ export const LOCKED_RESERVE_END_COPY: CtaCopy = {
 };
 
 /** End-block copy for a resolved primary money page. */
-export function endCopyFor(page: MoneyPage, locked = false): CtaCopy {
-  return locked && page === "reserve" ? LOCKED_RESERVE_END_COPY : END_COPY[page];
+/**
+ * Gift a Season panel body with the opt-in gift note line appended once the
+ * gift guide's order-by date has passed (s36, evaluated at render time; both
+ * blog routes are force-dynamic). Before the cutoff the body is unchanged.
+ * Never appended twice, whatever the base body says.
+ */
+export function giftSeasonPanelBody(body: string, now: Date = new Date()): string {
+  if (!isPastGiftOrderBy(now) || body.includes(GIFT_POST_CUTOFF_NOTIFY_LINE)) return body;
+  return `${body} ${GIFT_POST_CUTOFF_NOTIFY_LINE}`;
+}
+
+export function endCopyFor(page: MoneyPage, locked = false, now: Date = new Date()): CtaCopy {
+  if (locked && page === "reserve") return LOCKED_RESERVE_END_COPY;
+  const copy = END_COPY[page];
+  if (page !== "gift-season") return copy;
+  return { ...copy, body: giftSeasonPanelBody(copy.body, now) };
 }
 
 export const RESERVE_MID_COPY: CtaCopy = {
