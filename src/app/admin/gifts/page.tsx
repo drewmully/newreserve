@@ -138,8 +138,8 @@ export default function AdminGiftsPage() {
         /api/gifts/season-dispatch cron creates each $0 Reserve order when due and
         fulfillments-create counts shipments down. The daily /api/gifts/notice-health cron
         alerts ops when an opt-in gift note is past its date and unsent (count above).
-        &quot;Blank sizes&quot; counts open gifts flagged sizes_incomplete (any size blank); the toggle
-        filters the loaded rows.
+        &quot;Blank sizes&quot; counts open gifts flagged sizes_incomplete, plus loaded rows whose
+        stored sizes have blanks (gifts from before the flag); the toggle filters the loaded rows.
       </p>
     </div>
   );

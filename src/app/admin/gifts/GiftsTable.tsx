@@ -65,7 +65,10 @@ export interface GiftRow {
   missing_sizes?: string[];
 }
 
-/** "Sizes incomplete: shoe size, glove hand", or null when not flagged. */
+/**
+ * "Sizes incomplete: shoe size, glove hand", or null. The API sets
+ * sizes_incomplete = stored flag || any blank size in the row's sizing.
+ */
 export function sizesIncompleteText(o: Pick<GiftRow, "sizes_incomplete" | "missing_sizes" | "sizing">): string | null {
   if (!o.sizes_incomplete) return null;
   const list = o.missing_sizes?.length ? o.missing_sizes : allMissingSizing(o.sizing);

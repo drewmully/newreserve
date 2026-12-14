@@ -9,7 +9,7 @@ import {
   sizesIncompleteText,
   type GiftRow,
 } from "@/app/admin/gifts/GiftsTable";
-import { allMissingSizing } from "@/lib/gifts/giftSizing";
+import { allMissingSizing, countSizesIncomplete } from "@/lib/gifts/giftSizing";
 
 const FULL = { shirt: "L", waist: "34", inseam: '32"', shoe: "10", glove_size: "ML", glove_hand: "Left", notes: "" };
 const PARTIAL = { ...FULL, shoe: "", glove_hand: "" };
@@ -109,10 +109,26 @@ describe("admin/gifts sizes incomplete", () => {
     expect(allMissingSizing(FULL)).toEqual([]);
   });
 
-  it("admin API is read-only and returns the flag, list and count", () => {
+  it("count unions flagged gifts with unflagged open page rows that have blanks", () => {
+    const rows = [
+      { shopify_order_id: "1", status: "season_active", sizes_incomplete: true }, // flagged and on page
+      { shopify_order_id: "2", status: "season_active", sizes_incomplete: true }, // legacy, computed only
+      { shopify_order_id: "3", status: "season_active", sizes_incomplete: false },
+      { shopify_order_id: "4", status: "cancelled", sizes_incomplete: true },
+      { shopify_order_id: "5", status: "completed", sizes_incomplete: true },
+    ];
+    expect(countSizesIncomplete(["1", "9"], rows)).toBe(3); // 1, 9 (off page), 2
+    expect(countSizesIncomplete([], rows)).toBe(2);
+    expect(countSizesIncomplete([], [])).toBe(0);
+  });
+
+  it("admin API computes blanks from sizing for every row, read-only", () => {
     const src = readFileSync(path.resolve(__dirname, "../..", "src/app/api/admin/gifts/route.ts"), "utf8");
+    expect(src).toContain("const missingSizes = allMissingSizing(data.sizing)");
+    expect(src).toContain('sizes_incomplete: data.sizes_incomplete === true || missingSizes.length > 0');
+    expect(src).toContain("missing_sizes: missingSizes");
+    expect(src).toContain("countSizesIncomplete(flaggedIds, orders)");
     expect(src).toContain("sizes_incomplete_count: sizesIncompleteCount");
-    expect(src).toContain("missing_sizes:");
     expect(src).not.toMatch(/shopifyGraphQL|tagsAdd|tagsRemove|\.update\(|\.set\(/);
     const page = readFileSync(path.resolve(__dirname, "../..", "src/app/admin/gifts/page.tsx"), "utf8");
     expect(page).toContain("<SizesIncompleteBanner");

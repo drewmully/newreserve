@@ -13,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { isAdminIdToken } from "@/lib/adminTokenPolicy";
 import { getSizesIncompleteGifts, getUnsentRecipientNotices, type GiftOrderDoc } from "@/lib/gifts/giftOrder";
-import { allMissingSizing } from "@/lib/gifts/giftSizing";
+import { allMissingSizing, countSizesIncomplete } from "@/lib/gifts/giftSizing";
 import { findOverdueRecipientNotices, recipientNoticeOverdueReason } from "@/lib/gifts/giftRecipientNotice";
 import { formatGiftAddress, needsNextAddress, seasonProgress } from "@/lib/gifts/giftSeason";
 
@@ -63,10 +63,10 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     console.error("[admin/gifts] notice overdue query failed", err);
   }
-  // Open gifts with blank sizes, whole collection (read-only).
-  let sizesIncompleteCount: number | null = null;
+  // Open gifts flagged sizes_incomplete, whole collection (read-only).
+  let flaggedIds: Set<string> | null = null;
   try {
-    sizesIncompleteCount = (await getSizesIncompleteGifts()).length;
+    flaggedIds = new Set((await getSizesIncompleteGifts()).map((g) => g.id));
   } catch (err) {
     console.error("[admin/gifts] sizes incomplete query failed", err);
   }
@@ -74,6 +74,9 @@ export async function GET(request: NextRequest) {
     const data = d.data() as GiftOrderDoc;
     const isSeason = data.gift_kind === "season";
     const progress = isSeason ? seasonProgress(data) : null;
+    // Computed from the stored sizing, so gifts from before the flag
+    // existed (#519) show blank sizes too. No backfill, no writes.
+    const missingSizes = allMissingSizing(data.sizing);
     return {
       shopify_order_id: d.id,
       shopify_order_number: data.shopify_order_number,
@@ -121,10 +124,14 @@ export async function GET(request: NextRequest) {
       recipient_notice_attempts: data.recipient_notice_attempts ?? 0,
       recipient_notice_overdue: recipientNoticeOverdueReason(data, now),
       // Ops flag (mirrors the gift-sizes-incomplete order tag).
-      sizes_incomplete: data.sizes_incomplete === true,
-      missing_sizes: data.sizes_incomplete === true ? allMissingSizing(data.sizing) : [],
+      sizes_incomplete: data.sizes_incomplete === true || missingSizes.length > 0,
+      missing_sizes: missingSizes,
     };
   });
+
+  // Count = flagged open gifts (whole collection) plus open rows on this
+  // page with blank sizes that predate the flag.
+  const sizesIncompleteCount = flaggedIds ? countSizesIncomplete(flaggedIds, orders) : null;
 
   return NextResponse.json({
     orders,

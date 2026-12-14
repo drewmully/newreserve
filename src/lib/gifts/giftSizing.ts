@@ -102,6 +102,22 @@ export function allMissingSizing(sizing: unknown): string[] {
   return [...missingSizing(s), ...missingOptionalSizing(s)];
 }
 
+/**
+ * Admin "N gifts with blank sizes": flagged open gift ids (whole collection)
+ * unioned with open rows on the current page whose sizing has blanks.
+ * Cancelled and completed gifts are left out.
+ */
+export function countSizesIncomplete(
+  flaggedIds: Iterable<string>,
+  rows: Array<{ shopify_order_id: string; status: string; sizes_incomplete: boolean }>
+): number {
+  const ids = new Set(flaggedIds);
+  for (const r of rows) {
+    if (r.sizes_incomplete && r.status !== "cancelled" && r.status !== "completed") ids.add(r.shopify_order_id);
+  }
+  return ids.size;
+}
+
 /** Shopify order tag for gift orders with any size blank (ops flag). */
 export const GIFT_SIZES_INCOMPLETE_TAG = "gift-sizes-incomplete";
 
