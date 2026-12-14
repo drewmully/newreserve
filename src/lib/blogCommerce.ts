@@ -19,7 +19,10 @@
  */
 import type { BlogCategory, BlogSection } from "@/app/blog/posts";
 import { isGiftSeason } from "./giftSeason";
+import { isPostCutoffGiftWindow } from "./giftGuideDates";
 import { GIFT_SEASON_ORDER_BY_RAW, giftSeasonCutoffEndsAt, isPastGiftSeasonCutoff } from "./gifts/giftSeasonConfig";
+import { GIFT_POST_CUTOFF_NOTIFY_LINE, isPastGiftOrderBy } from "./giftGuideDates";
+import { isRestockOnly } from "./restock";
 
 /** Event `variant` value now that the blocks are the default. */
 export const BLOG_COMMERCE_VARIANT = "live";
@@ -46,6 +49,11 @@ export interface BlogCommerceEntry {
   /** The post's money page. Overrides the gift keyword and category defaults. */
   intent?: MoneyPage;
   /**
+   * s33: money page from the gift guide's order-by date through Christmas Day
+   * (isPostCutoffGiftWindow), when the Gift a Season lead has stopped.
+   */
+  intentAfterGiftCutoff?: MoneyPage;
+  /**
    * Render exactly as before and skip the money-page rules (Dec 17 gift
    * lead included). Used for the subscription comparison post, whose CTAs
    * the CRO owns in the Reserve quiz funnel work.
@@ -66,6 +74,8 @@ export const BLOG_COMMERCE: Record<string, BlogCommerceEntry> = {
   // Gift post: Gift a Season while the gift lead runs, then /shop/gifts; rows come from the inline links.
   "last-minute-golf-gifts": {
     intent: "gifts",
+    // s33: after the order-by date, Gift a Season stays the one next step through Christmas.
+    intentAfterGiftCutoff: "gift-season",
     products: ["olydoe-merino-ponte-vest", "olydoe-merino-ponte-quarter-zip", "technically-golf-nio-half-zip", "olydoe-pima-long-sleeve-polo"],
   },
   // Spring layering guide: Reserve is the sell (one end panel, no mid card); rows come from the inline links.
@@ -247,7 +257,8 @@ const CATEGORY_INTENT: Record<BlogCategory, MoneyPage> = {
 const GIFT_SLUG = /(^|-)gifts?(-|$)/;
 
 /** A post's own money page: explicit config, then gift keywords, then category. */
-export function endIntentFor(slug: string, category: BlogCategory | null, entry?: BlogCommerceEntry): MoneyPage {
+export function endIntentFor(slug: string, category: BlogCategory | null, entry?: BlogCommerceEntry, now: Date = new Date()): MoneyPage {
+  if (entry?.intentAfterGiftCutoff && isPostCutoffGiftWindow(now)) return entry.intentAfterGiftCutoff;
   if (entry?.intent) return entry.intent;
   if (GIFT_SLUG.test(slug)) return "gifts";
   return (category && CATEGORY_INTENT[category]) || "shop-all";
@@ -291,6 +302,23 @@ export function isGiftPage(page: MoneyPage): boolean {
 export function primaryMoneyPage(page: MoneyPage, opts: { giftLead: boolean; locked?: boolean }): MoneyPage {
   if (opts.locked) return page;
   return opts.giftLead ? GIFT_LEAD_PAGE : page;
+}
+
+/**
+ * Gift posts (own money page is a gift page) drop Restocking cards from their
+ * product rows after the gift guide's order-by date, through Dec 24 ET, so a
+ * restock ship timeline never sits on a last-minute gift read. A row left
+ * empty is hidden (ProductRow renders nothing for []). `now` defaults to the
+ * render time; /blog/<slug>?gift_cutoff=1 previews it.
+ */
+export function dropsRestockingCards(ownPage: MoneyPage, now: Date = new Date(), forcePastCutoff = false): boolean {
+  if (!isGiftPage(ownPage)) return false;
+  return forcePastCutoff || (isPastGiftOrderBy(now) && isGiftSeason(now));
+}
+
+/** The products left once Restocking cards drop (same check the card uses for its label). */
+export function withoutRestocking<T extends { variants: Parameters<typeof isRestockOnly>[0] }>(products: T[], drop: boolean): T[] {
+  return drop ? products.filter(p => !isRestockOnly(p.variants)) : products;
 }
 
 /** Shop category targets render after the bottom product row; Reserve and gift panels sit before it. */
@@ -359,12 +387,12 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
     body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
   },
   // Gift a Season claims, matching /lp/gift-season: stylist-picked in the
-  // sizes the giver picks, paid once, never renews, sizes can be updated
+  // sizes the giver picks, paid once, never renews, free size exchanges (matches LP)
   // before each season. No shipping timelines.
   "gift-season": {
     eyebrow: "Gift a Season",
     heading: "Give him a season of Mully Reserve.",
-    body: "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and he can update his sizes before each season.",
+    body: "A Mully stylist picks for their fit, and size exchanges are free. You pay once, and it never renews.",
     cta: "Give a season",
     href: "/lp/gift-season",
   },
@@ -446,8 +474,22 @@ export const LOCKED_RESERVE_END_COPY: CtaCopy = {
 };
 
 /** End-block copy for a resolved primary money page. */
-export function endCopyFor(page: MoneyPage, locked = false): CtaCopy {
-  return locked && page === "reserve" ? LOCKED_RESERVE_END_COPY : END_COPY[page];
+/**
+ * Gift a Season panel body with the opt-in gift note line appended once the
+ * gift guide's order-by date has passed (s36, evaluated at render time; both
+ * blog routes are force-dynamic). Before the cutoff the body is unchanged.
+ * Never appended twice, whatever the base body says.
+ */
+export function giftSeasonPanelBody(body: string, now: Date = new Date()): string {
+  if (!isPastGiftOrderBy(now) || body.includes(GIFT_POST_CUTOFF_NOTIFY_LINE)) return body;
+  return `${body} ${GIFT_POST_CUTOFF_NOTIFY_LINE}`;
+}
+
+export function endCopyFor(page: MoneyPage, locked = false, now: Date = new Date()): CtaCopy {
+  if (locked && page === "reserve") return LOCKED_RESERVE_END_COPY;
+  const copy = END_COPY[page];
+  if (page !== "gift-season") return copy;
+  return { ...copy, body: giftSeasonPanelBody(copy.body, now) };
 }
 
 export const RESERVE_MID_COPY: CtaCopy = {

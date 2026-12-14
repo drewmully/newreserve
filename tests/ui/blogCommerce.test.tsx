@@ -73,7 +73,7 @@ describe("blog commerce config", () => {
   });
 
   it("maps the last-minute gifts and spring layering posts", () => {
-    expect(endIntentFor("last-minute-golf-gifts", "Guides", BLOG_COMMERCE["last-minute-golf-gifts"])).toBe("gifts");
+    expect(endIntentFor("last-minute-golf-gifts", "Guides", BLOG_COMMERCE["last-minute-golf-gifts"], new Date("2026-12-04T17:00:00Z"))).toBe("gifts");
     expect(primaryMoneyPage("gifts", { giftLead: true })).toBe("gift-season");
     expect(primaryMoneyPage("gifts", { giftLead: false })).toBe("gifts");
     expect(endIntentFor("what-to-wear-golfing-in-spring", "Guides", BLOG_COMMERCE["what-to-wear-golfing-in-spring"])).toBe("reserve");
@@ -149,8 +149,9 @@ describe("blog commerce config", () => {
     const gift = END_COPY["gift-season"];
     expect(gift.href).toBe("/lp/gift-season");
     expect(gift.body).toMatch(/Mully stylist/);
-    expect(gift.body).toMatch(/You pay once, it never renews/);
-    expect(gift.body).toMatch(/update his sizes before each season/);
+    expect(gift.body).toMatch(/You pay once, and it never renews/);
+    expect(gift.body).toContain("A Mully stylist picks for their fit, and size exchanges are free.");
+    expect(gift.body).not.toMatch(/update (his|their) sizes/);
     expect(gift.body.toLowerCase()).not.toMatch(/reveal|ship|arriv|christmas/);
   });
 
