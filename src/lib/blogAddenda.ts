@@ -6,7 +6,7 @@
  * Paragraph text supports one inline syntax: [label](/internal-path).
  * Only same-site paths starting with "/" become links.
  */
-import type { BlogSection } from "@/app/blog/posts";
+import type { BlogFaq, BlogSection } from "@/app/blog/posts";
 import { isPastGiftOrderBy, isPostCutoffGiftWindow } from "@/lib/giftGuideDates";
 
 export type BlogAddendum =
@@ -17,7 +17,9 @@ export type BlogAddendum =
   /** Replace every paragraph of an existing section, matched by heading. */
   | { kind: "replace"; heading: string; paragraphs: string[] }
   /** Insert paragraphs at the start of an existing section, matched by heading. */
-  | { kind: "prepend"; heading: string; paragraphs: string[] };
+  | { kind: "prepend"; heading: string; paragraphs: string[] }
+  /** Append Q&As to an existing section's FAQ (also emitted as FAQPage JSON-LD). */
+  | { kind: "faq"; heading: string; items: BlogFaq[] };
 
 /**
  * Swap one exact phrase inside a section's paragraphs (live row text stays
@@ -78,6 +80,19 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "append",
       heading: "Fast picks from the gift guide",
       paragraphs: ["Need something small that needs no size? Start with the [golf stocking stuffers](/shop/gifts/under-100#stocking-stuffers) in our gifts under $100."],
+    },
+    // 2026-12-14: last-minute path (#506 gift note). Claims match /lp/gift-season:
+    // the note is emailed on the date the buyer picks; stylist picks for fit,
+    // free size exchanges (CRO wording, #510). No delivery or shipping timing.
+    {
+      kind: "faq",
+      heading: "Last-minute golf gift questions",
+      items: [
+        {
+          question: "Can I still give Mully Reserve if Christmas is tomorrow?",
+          answer: "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for their fit, and size exchanges are free.",
+        },
+      ],
     },
   ],
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.
@@ -605,7 +620,8 @@ export function applyAddenda(slug: string, sections: BlogSection[], now: Date = 
     : [];
   const adds: Array<BlogAddendum | BlogRewrite> = [...(BLOG_ADDENDA[slug] ?? []), ...cutoff];
   if (!adds.length) return sections;
-  let out = sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs] }));
+  // Copy paragraphs and faq so no addendum mutates the cached post data.
+  let out = sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs], ...(s.faq ? { faq: [...s.faq] } : {}) }));
   for (const a of adds) {
     if (a.kind === "append") {
       const target = out.find((s) => s.heading === a.heading);
@@ -619,6 +635,9 @@ export function applyAddenda(slug: string, sections: BlogSection[], now: Date = 
     } else if (a.kind === "rewrite") {
       const target = out.find((s) => s.heading === a.heading);
       if (target) target.paragraphs = target.paragraphs.map((p) => p.split(a.from).join(a.to)).filter((p) => p.trim());
+    } else if (a.kind === "faq") {
+      const target = out.find((s) => s.heading === a.heading);
+      if (target) target.faq = [...(target.faq ?? []), ...a.items];
     } else {
       // Copy the coded section so a later "append" never mutates BLOG_ADDENDA
       // (it would grow the shared constant on every server render).
