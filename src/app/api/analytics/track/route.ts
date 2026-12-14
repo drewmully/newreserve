@@ -131,6 +131,11 @@ const VALID_EVENTS = new Set([
   // Mully 100 affiliate grid card tap. Was dropped with a 400 because it was
   // never added here; trackEvent swallows the error, so nothing surfaced.
   "mully100_card_click",
+  // Subscription-forward homepage (#493). Missed in that PR, so these were
+  // dropped with a 400 from 12/11 to 12/14.
+  "home_view",
+  "home_cta_click",
+  "home_direct_join_clicked",
   // Cart BOGO15 nudge (control arm of pdp_complete_look). Same silent miss.
   "bogo_nudge_viewed",
   "bogo_pick_opened",
