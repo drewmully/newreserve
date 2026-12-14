@@ -288,7 +288,7 @@ export function giftGuideFaqs(now: Date = new Date()): GiftFaq[] {
     shipping,
     {
       q: "What if I am not sure of his size?",
-      a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. With Gift a Season you pick his usual sizes, and he can update them before each season. For single pieces, unworn items with tags attached can be returned within 30 days of delivery.",
+      a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. With Gift a Season you pick his usual sizes. A Mully stylist picks for his fit, and size exchanges are free. For single pieces, unworn items with tags attached can be returned within 30 days of delivery.",
     },
     returns,
   ].filter((f): f is GiftFaq => f !== null);

@@ -398,8 +398,8 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
     body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
   },
   // Gift a Season claims, matching /lp/gift-season: stylist-picked in the
-  // sizes the giver picks, paid once, never renews, free size exchanges (matches LP)
-  // before each season. No shipping timelines.
+  // sizes the giver picks, paid once, never renews, free size exchanges
+  // (matches LP). No shipping timelines.
   "gift-season": {
     eyebrow: "Gift a Season",
     heading: "Give him a season of Mully Reserve.",
