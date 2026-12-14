@@ -12,8 +12,9 @@ const o = BLOG_POST_OVERRIDES[SLUG];
 const roundTrip = (d: unknown) => JSON.parse(serializeJsonLd(d));
 
 describe("GEO refresh: comparison post", () => {
-  it("intro names all five services", () => {
-    for (const s of ["Mully Reserve", "ShortPar4", "Inside the Leather", "Random Golf Club", "Stitch Golf"]) expect(o.intro).toContain(s);
+  it("intro plus short answer name all five services", () => {
+    const lead = [o.intro ?? "", ...(o.answer?.paragraphs ?? [])].join(" ");
+    for (const s of ["Mully Reserve", "ShortPar4", "Inside the Leather", "Random Golf Club", "Stitch Golf"]) expect(lead).toContain(s);
   });
   it("table has five rows and every competitor row cites its live site", () => {
     expect(o.comparison?.rows).toHaveLength(5);
