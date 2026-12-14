@@ -73,7 +73,7 @@ describe("blog commerce config", () => {
   });
 
   it("maps the last-minute gifts and spring layering posts", () => {
-    expect(endIntentFor("last-minute-golf-gifts", "Guides", BLOG_COMMERCE["last-minute-golf-gifts"])).toBe("gifts");
+    expect(endIntentFor("last-minute-golf-gifts", "Guides", BLOG_COMMERCE["last-minute-golf-gifts"], new Date("2026-12-04T17:00:00Z"))).toBe("gifts");
     expect(primaryMoneyPage("gifts", { giftLead: true })).toBe("gift-season");
     expect(primaryMoneyPage("gifts", { giftLead: false })).toBe("gifts");
     expect(endIntentFor("what-to-wear-golfing-in-spring", "Guides", BLOG_COMMERCE["what-to-wear-golfing-in-spring"])).toBe("reserve");
