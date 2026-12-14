@@ -4,11 +4,13 @@ import { dispatchAnalyticsEvent } from "@/app/api/_lib/analytics";
 const posthogMock = vi.hoisted(() => {
   const capture = vi.fn();
   const identify = vi.fn();
+  const alias = vi.fn();
   const shutdown = vi.fn().mockResolvedValue(undefined);
   const PostHog = vi.fn(function PostHog() {
     return {
       capture,
       identify,
+      alias,
       shutdown,
     };
   });
@@ -16,6 +18,7 @@ const posthogMock = vi.hoisted(() => {
   return {
     capture,
     identify,
+    alias,
     shutdown,
     PostHog,
   };
@@ -41,6 +44,7 @@ describe("dispatchAnalyticsEvent PostHog identity", () => {
     posthogMock.PostHog.mockClear();
     posthogMock.capture.mockClear();
     posthogMock.identify.mockClear();
+    posthogMock.alias.mockClear();
     posthogMock.shutdown.mockClear();
     posthogMock.shutdown.mockResolvedValue(undefined);
   });

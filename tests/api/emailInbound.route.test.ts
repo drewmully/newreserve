@@ -40,10 +40,12 @@ vi.mock("@/lib/firebase-admin", () => ({
 
 vi.mock("@/lib/email/sequences", () => ({
   pauseForReply: pauseForReplyMock,
+  getSentEmailText: vi.fn().mockReturnValue(null),
 }));
 
 vi.mock("@/lib/email/ai-reply", () => ({
   generateReplyDraft: generateReplyDraftMock,
+  loadMemberKnowledge: vi.fn().mockResolvedValue([]),
 }));
 
 function makeRequest(body: string, url = "http://localhost/api/email/inbound") {
@@ -183,6 +185,8 @@ describe("POST /api/email/inbound", () => {
     expect(replyRef.update).toHaveBeenCalledWith({
       draft: "Thanks for reaching out.",
       toolCalls: [],
+      firstName: null,
+      drewEmailText: null,
       status: "pending_approval",
       draftedAt: "server-ts",
     });
