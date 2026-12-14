@@ -588,7 +588,8 @@ describe("customer copy rules", () => {
     const base = { recipientFirstName: "Sam", seasonNumber: 2, seasonsTotal: 4, dueOn: "2027-03-01", shipToLine: "x", updateUrl: "U" };
     expect(buildSeasonNoticeText(base)).toMatch(/Moved or sizes changed\?/);
     const t = buildSeasonNoticeText({ ...base, missingSizes: ["Pant inseam", "Shoe size (US)"] });
-    expect(t).toMatch(/A few sizes are still blank \(pant inseam, shoe size \(us\)\)/);
+    expect(t).toMatch(/A few sizes are still blank \(pant inseam, shoe size\)/);
+    expect(t).not.toMatch(/\(us\)/i);
     expect(t).not.toMatch(/\u2014|--|\bbox\b/);
   });
   it("legacy gift email: no $300+, em dashes, box or Mullybox", () => {

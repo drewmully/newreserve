@@ -27,7 +27,7 @@ const FULL = { shirt: "L", waist: "34", inseam: '32"', shoe: "10", glove_size: "
 const PARTIAL = { shirt: "L", waist: "34", inseam: '32"', glove_size: "ML" }; // shoe + glove hand blank
 
 const EXACT =
-  "A few of their sizes are blank (shoe size (us), glove hand). Reply with any you know and we'll pass them to the stylist.";
+  "A few of their sizes are blank (shoe size, glove hand). Reply with any you know and we'll pass them to the stylist.";
 
 function args(over: Partial<GifterConfirmationArgs> = {}): GifterConfirmationArgs {
   return {
@@ -48,7 +48,11 @@ describe("gifter confirmation blank-sizes line", () => {
 
   it("uses the exact copy and the season-notice list format", () => {
     expect(gifterMissingSizesLine(missing)).toBe(EXACT);
-    expect(formatMissingSizesList(missing)).toBe("shoe size (us), glove hand");
+    expect(formatMissingSizesList(missing)).toBe("shoe size, glove hand");
+    expect(formatMissingSizesList(["Pant waist", "Pant inseam", "Shoe size (US)", "Glove size", "Glove hand"])).toBe(
+      "pant waist, pant inseam, shoe size, glove size, glove hand"
+    );
+    expect(formatMissingSizesList(missing)).not.toMatch(/\(|\bus\b/);
     // Same list text as the season notice.
     const notice = buildSeasonNoticeText({
       recipientFirstName: "Sam",
@@ -59,7 +63,7 @@ describe("gifter confirmation blank-sizes line", () => {
       sizingUrl: "https://mymully.com/gift-sizing/tok",
       missingSizes: missing,
     } as Parameters<typeof buildSeasonNoticeText>[0]);
-    expect(notice).toContain("(shoe size (us), glove hand)");
+    expect(notice).toContain("(shoe size, glove hand)");
   });
 
   for (const shipMode of ["to_recipient", "to_purchaser"] as const) {

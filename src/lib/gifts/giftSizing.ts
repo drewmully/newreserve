@@ -107,9 +107,15 @@ export function isGiftSizesIncomplete(sizing: unknown): boolean {
   return !isSizingFullyComplete(sanitizeSizing(sizing ?? {}));
 }
 
-/** "pant waist, glove hand": the blank-sizes list format used in emails. */
+/**
+ * "shoe size, glove hand": the blank-sizes list format used in emails.
+ * Parentheticals like "(US)" are dropped so lowercasing never yields "(us)".
+ */
 export function formatMissingSizesList(labels: string[]): string {
-  return labels.join(", ").toLowerCase();
+  return labels
+    .map((l) => l.replace(/\s*\([^)]*\)/g, "").trim().toLowerCase())
+    .filter(Boolean)
+    .join(", ");
 }
 
 export function requiredSizingCount(s: GiftSizing): { done: number; total: number } {
