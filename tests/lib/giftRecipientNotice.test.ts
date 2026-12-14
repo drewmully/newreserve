@@ -10,6 +10,8 @@ import {
   isValidGiftNoticeDate,
   newYorkParts,
   readGiftNoticeOn,
+  recipientNoticeOverdueReason,
+  findOverdueRecipientNotices,
   type GiftNoticeDocLike,
 } from "@/lib/gifts/giftRecipientNotice";
 import { buildGiftSeasonCart, validateGiftSeasonInput, type GiftSeasonCheckoutInput } from "@/lib/giftSeasonCheckout";
@@ -294,5 +296,48 @@ describe("sender override", () => {
     expect(fromHeader("  ")).toBe(FROM);
     expect(fromHeader("Drew, CEO @ Mully")).toBe('"Drew, CEO @ Mully" <info@mymully.com>');
     expect(fromHeader('a"b\r\nc')).toBe('"abc" <info@mymully.com>');
+  });
+});
+
+describe("recipientNoticeOverdueReason (daily health check)", () => {
+  const doc = { gift_kind: "season", status: "sizing_collected", recipient_notice_sent_at: null };
+  const ny = (s: string) => Date.parse(`${s}-05:00`);
+
+  it("flags a note dated before today in New York", () => {
+    expect(recipientNoticeOverdueReason({ ...doc, recipient_notice_on: "2026-12-16" }, ny("2026-12-17T00:30:00"))).toBe("past_date");
+  });
+
+  it("flags a note dated today only from noon New York", () => {
+    const d = { ...doc, recipient_notice_on: "2026-12-17" };
+    expect(recipientNoticeOverdueReason(d, ny("2026-12-17T11:59:00"))).toBeNull();
+    expect(recipientNoticeOverdueReason(d, ny("2026-12-17T12:00:00"))).toBe("today_after_noon");
+    // 4:30am UTC Dec 18 is still Dec 17 in New York.
+    expect(recipientNoticeOverdueReason(d, Date.parse("2026-12-18T04:30:00Z"))).toBe("today_after_noon");
+  });
+
+  it("ignores future, sent, cancelled, non-season and dateless gifts; counts errored", () => {
+    const now = ny("2026-12-17T15:00:00");
+    expect(recipientNoticeOverdueReason({ ...doc, recipient_notice_on: "2026-12-18" }, now)).toBeNull();
+    expect(recipientNoticeOverdueReason({ ...doc, recipient_notice_on: "2026-12-16", recipient_notice_sent_at: 1 }, now)).toBeNull();
+    expect(recipientNoticeOverdueReason({ ...doc, recipient_notice_on: "2026-12-16", status: "cancelled" }, now)).toBeNull();
+    expect(recipientNoticeOverdueReason({ ...doc, recipient_notice_on: "2026-12-16", gift_kind: "subscription" }, now)).toBeNull();
+    expect(recipientNoticeOverdueReason({ ...doc, recipient_notice_on: null }, now)).toBeNull();
+    expect(recipientNoticeOverdueReason({ ...doc, recipient_notice_on: "2026-12-16", status: "errored" }, now)).toBe("past_date");
+  });
+
+  it("findOverdueRecipientNotices lists ids, dates and attempts only, oldest first", () => {
+    const now = ny("2026-12-17T15:00:00");
+    const out = findOverdueRecipientNotices(
+      [
+        { id: "x", data: { ...doc, recipient_notice_on: "2026-12-17", recipient_email: "a@b.co" } },
+        { id: "y", data: { ...doc, recipient_notice_on: "2026-12-15", recipient_notice_attempts: 3, recipient_notice_last_error: "e" } },
+        { id: "z", data: { ...doc, recipient_notice_on: "2026-12-20" } },
+      ],
+      now
+    );
+    expect(out).toEqual([
+      { id: "y", recipient_notice_on: "2026-12-15", reason: "past_date", status: "sizing_collected", attempts: 3, last_error: "e" },
+      { id: "x", recipient_notice_on: "2026-12-17", reason: "today_after_noon", status: "sizing_collected", attempts: 0, last_error: null },
+    ]);
   });
 });

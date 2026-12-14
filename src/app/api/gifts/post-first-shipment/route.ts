@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { sendPlainText } from "@/lib/email/resend";
+import { GIFT_SIGN_OFF } from "@/lib/email/templates/giftSeasonEmails";
 import {
   cancelLoopSubscription,
   getLoopRawSubscriptions,
@@ -105,7 +106,7 @@ export async function GET(request: NextRequest) {
           "",
           `Hope ${fromName} hit the mark.`,
           "",
-          `Drew · Founder, Mully`,
+          GIFT_SIGN_OFF,
         ].join("\n"),
         idempotencyKey: `gift-postship:${id}`,
         sendClass: "transactional",

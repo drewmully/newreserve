@@ -58,7 +58,8 @@ describe("GEO refresh: gift FAQ", () => {
   it("drops the unconfirmed member question and names only free size exchanges", () => {
     const all = JSON.stringify(giftFaq("Order by X."));
     expect(all).not.toMatch(/already a member/i);
-    expect(all).toContain("free size exchanges");
+    expect(all).toContain("size exchanges are free");
+    expect(all).not.toMatch(/update (their )?sizes/i);
     expect(all).not.toMatch(/refund|store credit|30.day/i);
   });
 });

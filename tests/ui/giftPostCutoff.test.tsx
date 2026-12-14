@@ -53,6 +53,7 @@ describe("gift guide (/shop/gifts)", () => {
     expect(after).not.toMatch(STALE);
     expect(after).toContain("Give a season of Mully Reserve.");
     expect(after).toContain("A Mully stylist picks for their fit, and size exchanges are free.");
+    expect(after).not.toMatch(/update (their|his) sizes/);
     expect(after).not.toMatch(/business days|ships? in/i);
   });
   it("hero strip: dated before, Gift a Season after", () => {

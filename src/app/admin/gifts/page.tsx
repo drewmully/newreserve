@@ -10,7 +10,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useMembership } from "@/app/context/MembershipContext";
-import { GiftsTable, type GiftRow } from "./GiftsTable";
+import { GiftsTable, NoticeOverdueBanner, type GiftRow } from "./GiftsTable";
 
 const STATUS_FILTERS = [
   { label: "All", value: "" },
@@ -29,6 +29,7 @@ export default function AdminGiftsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [noticeOverdue, setNoticeOverdue] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     if (authLoading || !user) return;
@@ -46,6 +47,7 @@ export default function AdminGiftsPage() {
       }
       const data = await res.json();
       setOrders(data.orders);
+      setNoticeOverdue(typeof data.notice_overdue_count === "number" ? data.notice_overdue_count : null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load gifts");
     } finally {
@@ -65,6 +67,8 @@ export default function AdminGiftsPage() {
           {orders.length} {orders.length === 1 ? "order" : "orders"} loaded
         </p>
       </div>
+
+      <NoticeOverdueBanner count={noticeOverdue} />
 
       {/* Filter pills */}
       <div className="flex flex-wrap gap-2 mb-5">
@@ -105,7 +109,8 @@ export default function AdminGiftsPage() {
         /api/gifts/post-first-shipment auto-cancels the Loop subscription after the
         first box ships. Season gifts (gift_kind=season) never touch Loop: the daily
         /api/gifts/season-dispatch cron creates each $0 Reserve order when due and
-        fulfillments-create counts shipments down.
+        fulfillments-create counts shipments down. The daily /api/gifts/notice-health cron
+        alerts ops when an opt-in gift note is past its date and unsent (count above).
       </p>
     </div>
   );
