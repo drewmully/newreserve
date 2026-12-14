@@ -19,6 +19,7 @@
  */
 import type { BlogCategory, BlogSection } from "@/app/blog/posts";
 import { isGiftSeason } from "./giftSeason";
+import { isPostCutoffGiftWindow } from "./giftGuideDates";
 import { GIFT_SEASON_ORDER_BY_RAW, giftSeasonCutoffEndsAt, isPastGiftSeasonCutoff } from "./gifts/giftSeasonConfig";
 import { GIFT_POST_CUTOFF_NOTIFY_LINE, isPastGiftOrderBy } from "./giftGuideDates";
 
@@ -47,6 +48,11 @@ export interface BlogCommerceEntry {
   /** The post's money page. Overrides the gift keyword and category defaults. */
   intent?: MoneyPage;
   /**
+   * s33: money page from the gift guide's order-by date through Christmas Day
+   * (isPostCutoffGiftWindow), when the Gift a Season lead has stopped.
+   */
+  intentAfterGiftCutoff?: MoneyPage;
+  /**
    * Render exactly as before and skip the money-page rules (Dec 17 gift
    * lead included). Used for the subscription comparison post, whose CTAs
    * the CRO owns in the Reserve quiz funnel work.
@@ -67,6 +73,8 @@ export const BLOG_COMMERCE: Record<string, BlogCommerceEntry> = {
   // Gift post: Gift a Season while the gift lead runs, then /shop/gifts; rows come from the inline links.
   "last-minute-golf-gifts": {
     intent: "gifts",
+    // s33: after the order-by date, Gift a Season stays the one next step through Christmas.
+    intentAfterGiftCutoff: "gift-season",
     products: ["olydoe-merino-ponte-vest", "olydoe-merino-ponte-quarter-zip", "technically-golf-nio-half-zip", "olydoe-pima-long-sleeve-polo"],
   },
   // Spring layering guide: Reserve is the sell (one end panel, no mid card); rows come from the inline links.
@@ -248,7 +256,8 @@ const CATEGORY_INTENT: Record<BlogCategory, MoneyPage> = {
 const GIFT_SLUG = /(^|-)gifts?(-|$)/;
 
 /** A post's own money page: explicit config, then gift keywords, then category. */
-export function endIntentFor(slug: string, category: BlogCategory | null, entry?: BlogCommerceEntry): MoneyPage {
+export function endIntentFor(slug: string, category: BlogCategory | null, entry?: BlogCommerceEntry, now: Date = new Date()): MoneyPage {
+  if (entry?.intentAfterGiftCutoff && isPostCutoffGiftWindow(now)) return entry.intentAfterGiftCutoff;
   if (entry?.intent) return entry.intent;
   if (GIFT_SLUG.test(slug)) return "gifts";
   return (category && CATEGORY_INTENT[category]) || "shop-all";
