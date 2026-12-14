@@ -17,7 +17,7 @@ import { isRestockOnly } from "@/lib/restock";
 
 // Christmas cutoff lives in giftGuideDates.ts (client-safe). Re-exported here.
 export { GIFT_SHIP_BY, GIFT_ORDER_BY, GIFT_RESTOCK_WEEKS, giftOrderByLabel, giftOrderByShort, giftRestockCutoffLabel, giftRestockCutoffShortDay, giftOrderByCopy, giftRestockCopy, giftRestockLine, isPastGiftOrderBy, isPastGiftRestockCutoff } from "@/lib/giftGuideDates";
-import { giftOrderByShort, giftRestockLine } from "@/lib/giftGuideDates";
+import { giftOrderByShort, giftRestockLine, isPastGiftOrderBy } from "@/lib/giftGuideDates";
 
 // ─── Gift a Season ──────────────────────────────────────────────────────────
 
@@ -245,12 +245,19 @@ export interface GiftFaq {
   a: string;
 }
 
-export function giftGuideFaqs(): GiftFaq[] {
+/**
+ * Gift guide FAQ (visible block and FAQPage JSON-LD). Evaluated at render
+ * time: once the order-by date passes, the dated shipping question drops out
+ * so neither the page nor the schema promises Christmas delivery.
+ */
+export function giftGuideFaqs(now: Date = new Date()): GiftFaq[] {
   const orderBy = giftOrderByShort();
-  const shipping: GiftFaq = {
-    q: "When do I need to order for Christmas delivery?",
-    a: `Order in-stock pieces by ${orderBy} for Christmas delivery with standard shipping. ${giftRestockLine()}`,
-  };
+  const shipping: GiftFaq | null = isPastGiftOrderBy(now)
+    ? null
+    : {
+        q: "When do I need to order for Christmas delivery?",
+        a: `Order in-stock pieces by ${orderBy} for Christmas delivery with standard shipping. ${giftRestockLine(now)}`,
+      };
   const returns: GiftFaq = {
     q: "Can gifts be returned or exchanged?",
     a: "Unworn, unwashed pieces with tags attached can be returned within 30 days of delivery, and the refund goes to the original payment method. Size exchanges are free: start one on the Returns page with the order number and email.",
@@ -267,7 +274,7 @@ export function giftGuideFaqs(): GiftFaq[] {
         a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. Unworn items with tags attached can be returned within 30 days of delivery.",
       },
       returns,
-    ];
+    ].filter((f): f is GiftFaq => f !== null);
   }
   return [
     {
@@ -284,7 +291,7 @@ export function giftGuideFaqs(): GiftFaq[] {
       a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. With Gift a Season you pick his usual sizes, and he can update them before each season. For single pieces, unworn items with tags attached can be returned within 30 days of delivery.",
     },
     returns,
-  ];
+  ].filter((f): f is GiftFaq => f !== null);
 }
 
 // ─── Live data ──────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { GIFT_ORDER_BY, isPastGiftOrderBy } from "@/lib/giftGuideDates";
 import { getShopPresentation } from "../seasonalTheme";
 
@@ -27,9 +28,19 @@ export function ShopAnnouncementBar({
   /** Clock override for tests. */
   now?: Date;
 } = {}) {
-  const presentation = getShopPresentation(now);
+  // Cached or static HTML can carry the order-by line past the cutoff, and
+  // suppressHydrationWarning keeps server text on hydrate. Re-check on the
+  // shopper's clock after mount and remount the labels so they swap on time.
+  const [clientNow, setClientNow] = useState<Date | null>(null);
+  useEffect(() => {
+    if (now) return;
+    const t = setTimeout(() => setClientNow(new Date()), 0);
+    return () => clearTimeout(t);
+  }, [now]);
+  const at = now ?? clientNow ?? undefined;
+  const presentation = getShopPresentation(at);
   // Until the Christmas order-by date, the shipping slot carries the cutoff.
-  const holidayCutoff = presentation.editName === "holiday" && !isPastGiftOrderBy(now);
+  const holidayCutoff = presentation.editName === "holiday" && !isPastGiftOrderBy(at);
   const items = [
     holidayCutoff
       ? { icon: TruckIcon, text: `Order by ${orderByShort()} for Christmas`, short: `Order by ${orderByShort()}` }
@@ -40,7 +51,7 @@ export function ShopAnnouncementBar({
 
   return (
     <div data-testid="shop-announcement" className="fixed left-0 right-0 top-0 z-50 text-[#FAF9F6]" style={{ backgroundColor: presentation.barColor }} data-season={presentation.editName}>
-      <div className="mx-auto flex h-8 max-w-7xl items-center justify-center gap-3 whitespace-nowrap px-3 font-sans text-[10px] font-medium tracking-[0.01em] sm:gap-6 sm:text-[11px] md:gap-10">
+      <div key={clientNow ? "client" : "server"} className="mx-auto flex h-8 max-w-7xl items-center justify-center gap-3 whitespace-nowrap px-3 font-sans text-[10px] font-medium tracking-[0.01em] sm:gap-6 sm:text-[11px] md:gap-10">
         {items.map((item, i) => (
           <div key={i} className="flex items-center gap-1.5 sm:gap-2">
             <item.icon />
