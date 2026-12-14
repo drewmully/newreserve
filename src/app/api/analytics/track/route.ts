@@ -136,6 +136,10 @@ const VALID_EVENTS = new Set([
   "home_view",
   "home_cta_click",
   "home_direct_join_clicked",
+  // Same silent miss: Mullybox 2.0 link clicks (#491, 12/8) and the Gift a
+  // Season tier step (#423, 11/30).
+  "mullybox_promo_click",
+  "gift_season_tier_selected",
   // Cart BOGO15 nudge (control arm of pdp_complete_look). Same silent miss.
   "bogo_nudge_viewed",
   "bogo_pick_opened",
