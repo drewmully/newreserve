@@ -18,7 +18,7 @@ export function giftFaq(timingLine: string): GiftFaqItem[] {
     },
     {
       q: "What if I don't know their size?",
-      a: "Pick their usual size. Before each season we email a link to update sizes, and we offer free size exchanges.",
+      a: "Pick their usual size. A Mully stylist picks for their fit, and size exchanges are free.",
     },
     {
       q: "Who enters the shipping address?",
