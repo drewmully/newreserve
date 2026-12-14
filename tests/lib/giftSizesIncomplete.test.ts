@@ -8,6 +8,7 @@ vi.mock("@/app/api/_lib/supabaseService", () => ({ getSupabaseService: () => nul
 vi.mock("posthog-node", () => ({ PostHog: vi.fn() }));
 
 import {
+  GIFT_SIGN_OFF,
   buildGifterConfirmationText,
   buildSeasonNoticeText,
   gifterMissingSizesLine,
@@ -56,13 +57,13 @@ describe("gifter confirmation blank-sizes line", () => {
     // Same list text as the season notice.
     const notice = buildSeasonNoticeText({
       recipientFirstName: "Sam",
-      purchaserFirstName: "Pat",
-      boxNumber: 2,
+      seasonNumber: 2,
       seasonsTotal: 2,
-      shipMode: "to_recipient",
-      sizingUrl: "https://mymully.com/gift-sizing/tok",
+      dueOn: "2027-03-15",
+      shipToLine: "Sam Lee, 1 Main St, Detroit, MI 48201",
+      updateUrl: "https://mymully.com/gift-sizing/tok",
       missingSizes: missing,
-    } as Parameters<typeof buildSeasonNoticeText>[0]);
+    });
     expect(notice).toContain("(shoe size, glove hand)");
   });
 
@@ -78,6 +79,9 @@ describe("gifter confirmation blank-sizes line", () => {
         expect(at).toBeLessThan(text.indexOf("Paid once. It never renews."));
         if (seasonsTotal > 1) expect(at).toBeGreaterThan(text.indexOf("Update them any time"));
         if (shipMode === "to_purchaser") expect(at).toBeLessThan(text.indexOf("Want a card"));
+        expect(text.trimEnd().endsWith(`\n${GIFT_SIGN_OFF}`)).toBe(true);
+        expect(GIFT_SIGN_OFF).toBe("Drew / CEO, Mully");
+        expect(text).not.toContain("Founder");
         expect(text).not.toMatch(/\bbox(es)?\b/i);
         expect(text).not.toContain("\u2014");
       });

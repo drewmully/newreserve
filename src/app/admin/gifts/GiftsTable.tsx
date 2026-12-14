@@ -55,6 +55,32 @@ export interface GiftRow {
   address_request_sent_at?: number | null;
   address_reminder_sent_at?: number | null;
   gifter_confirmation_sent_at?: number | null;
+  recipient_notice_on?: string | null;
+  recipient_notice_sent_at?: number | null;
+  recipient_notice_attempts?: number;
+  recipient_notice_overdue?: "past_date" | "today_after_noon" | null;
+}
+
+/**
+ * Count of opt-in gift notes past their date (or dated today and unsent
+ * after noon ET). Same rule as the daily /api/gifts/notice-health alert.
+ */
+export function NoticeOverdueBanner({ count }: { count: number | null }) {
+  if (count === null) return null;
+  return count > 0 ? (
+    <div
+      data-testid="gift-notice-overdue"
+      data-count={count}
+      className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded mb-4"
+    >
+      {count} gift {count === 1 ? "note is" : "notes are"} overdue: past the date the buyer picked and not sent.
+      Open the row for the error.
+    </div>
+  ) : (
+    <p data-testid="gift-notice-overdue" data-count={0} className="text-xs text-charcoal/55 mb-4">
+      Gift notes: none overdue.
+    </p>
+  );
 }
 
 const STATUS_COLOR: Record<string, string> = {
@@ -309,6 +335,22 @@ export function GiftsTable({
                                   Continue offer: {o.continue_offer_sent_at ? `sent ${fmt(o.continue_offer_sent_at)}` : "not sent"}
                                   {" · "}
                                   Converted: {o.converted_at ? `${fmt(o.converted_at)} (order ${o.converted_order_id ?? "?"})` : "no"}
+                                  {o.recipient_notice_on ? (
+                                    <>
+                                      {" · "}
+                                      <span
+                                        data-testid="gift-notice-status"
+                                        className={o.recipient_notice_overdue ? "text-red-700 font-medium" : undefined}
+                                      >
+                                        Gift note for {o.recipient_notice_on}:{" "}
+                                        {o.recipient_notice_sent_at
+                                          ? `sent ${fmt(o.recipient_notice_sent_at)}`
+                                          : o.recipient_notice_overdue
+                                            ? `OVERDUE, not sent (${o.recipient_notice_attempts ?? 0} tries)`
+                                            : "scheduled"}
+                                      </span>
+                                    </>
+                                  ) : null}
                                 </div>
                               </div>
                             ) : null}

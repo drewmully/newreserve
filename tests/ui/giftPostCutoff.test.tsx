@@ -52,7 +52,8 @@ describe("gift guide (/shop/gifts)", () => {
     const after = renderToStaticMarkup(<GiftOrderByNote now={AFTER} />);
     expect(after).not.toMatch(STALE);
     expect(after).toContain("Give a season of Mully Reserve.");
-    expect(after).toContain("A Mully stylist picks for their fit, and they can update their sizes before each season.");
+    expect(after).toContain("A Mully stylist picks for their fit, and size exchanges are free.");
+    expect(after).not.toMatch(/update (their|his) sizes/);
     expect(after).not.toMatch(/business days|ships? in/i);
   });
   it("hero strip: dated before, Gift a Season after", () => {
@@ -110,8 +111,9 @@ describe("Gift a Season (/lp/gift-season) and blog gift lead", () => {
   it("FAQ JSON-LD never carries the timing answer", () => {
     expect(JSON.stringify(giftFaqJsonLd())).not.toMatch(STALE);
   });
-  it("blog gift lead stops after the cutoff", () => {
+  it("blog gift lead stops after the cutoff unless last-minute is ready, and keeps leading now that it is", () => {
     expect(isGiftLead(BEFORE, raw)).toBe(true);
-    expect(isGiftLead(AFTER, raw)).toBe(false);
+    expect(isGiftLead(AFTER, raw, false)).toBe(false);
+    expect(isGiftLead(AFTER, raw)).toBe(true);
   });
 });

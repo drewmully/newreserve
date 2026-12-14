@@ -77,7 +77,7 @@ describe("s10 gift guide links", () => {
     // Only the s10 sentences (the ones linking the gift guide).
     const paragraphs = [
       ...Object.values(ARCHIVE_ADDENDA).flat(),
-      ...posts.flatMap((s) => BLOG_ADDENDA[s].flatMap((a) => (a.kind === "section" ? a.section.paragraphs : a.paragraphs))),
+      ...posts.flatMap((s) => BLOG_ADDENDA[s].flatMap((a) => (a.kind === "section" ? a.section.paragraphs : a.kind === "faq" ? a.items.map((f) => f.answer) : a.paragraphs))),
     ].filter((p) => p.includes("](/shop/gifts"));
     expect(paragraphs.length).toBe(posts.length + Object.keys(ARCHIVE_ADDENDA).length);
     const all = [...paragraphs, GIFT_SEASON_LINK.label].join(" ");

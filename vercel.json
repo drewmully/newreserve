@@ -85,6 +85,10 @@
       "schedule": "15 * * * *"
     },
     {
+      "path": "/api/gifts/notice-health",
+      "schedule": "30 17 * * *"
+    },
+    {
       "path": "/api/gifts/post-first-shipment",
       "schedule": "45 * * * *"
     },

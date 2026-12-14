@@ -58,7 +58,7 @@ import { SHIP_MODE_COPY, type GiftShipMode } from "@/lib/gifts/giftSeason";
 import { EMPTY_SIZING, requiredSizingCount, type GiftSizing } from "@/lib/gifts/giftSizing";
 import { GiftSizingFields } from "@/app/components/gifts/GiftSizingFields";
 import { giftNoticeDateBounds, newYorkToday } from "@/lib/gifts/giftRecipientNotice";
-import { GIFT_POST_CUTOFF_NOTIFY_LINE, isPastGiftOrderBy } from "@/lib/giftGuideDates";
+import { GIFT_POST_CUTOFF_NOTIFY_LINE, GIFT_UNIVERSAL_FIT_LINE, isPastGiftOrderBy } from "@/lib/giftGuideDates";
 import { ShopFooter } from "@/app/shop/components/ShopFooter";
 
 const LP_SOURCE = "lp_gift_season";
@@ -89,10 +89,39 @@ export const GIFT_STEPS = [
   {
     title: "The next seasons ship every 3 months",
     body: GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES
-      ? "Hand-picked by a Mully stylist, with free shipping and free exchanges. They can update sizes or address before each one."
-      : "Hand-picked by a Mully stylist. They can update sizes or address before each one.",
+      ? "Hand-picked by a Mully stylist, with free shipping and free exchanges."
+      : GIFT_UNIVERSAL_FIT_LINE,
   },
 ];
+
+/**
+ * Update-sizes claim only when the picked length has later seasons
+ * (/gift-address takes sizes for seasons 2..N until each one is ordered; a
+ * 1-season gift has nothing left to change). Otherwise the universal line.
+ */
+export const GIFT_MULTI_UPDATE_LINE = "They can update their sizes and address before each season.";
+export function giftUpdateLine(seasons: number | null | undefined): string {
+  return seasons && seasons >= 2 ? GIFT_MULTI_UPDATE_LINE : GIFT_UNIVERSAL_FIT_LINE;
+}
+
+/** How-it-works steps for the picked length (null = unknown). */
+export function giftSteps(seasons: number | null | undefined): typeof GIFT_STEPS {
+  // A 1-season gift has no "next seasons": retitle the last step.
+  if (seasons === 1) {
+    return GIFT_STEPS.map((s, i) => (i === GIFT_STEPS.length - 1 ? { ...s, title: "Picked for their fit" } : s));
+  }
+  if (!seasons || seasons < 2) return GIFT_STEPS;
+  return GIFT_STEPS.map((s, i) =>
+    i === GIFT_STEPS.length - 1
+      ? {
+          ...s,
+          body: GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES
+            ? "Hand-picked by a Mully stylist, with free shipping and free exchanges. They can update sizes or address before each one."
+            : "Hand-picked by a Mully stylist. They can update sizes or address before each one.",
+        }
+      : s
+  );
+}
 
 /** Struck-through original plus the sale price, or just the price. */
 function SalePrice({
@@ -919,7 +948,7 @@ export default function GiftSeasonLPClient({
                 Something new to open every season.
               </h2>
               <p className="mt-4 text-sm sm:text-base text-bone/75 leading-relaxed">
-                Each Reserve arrives packed and styled to them, in the sizes you pick. They can update their sizes and address before each season.
+                Each Reserve arrives packed and styled to them, in the sizes you pick. {giftUpdateLine(seasons)}
               </p>
               <button
                 type="button"
@@ -937,7 +966,7 @@ export default function GiftSeasonLPClient({
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
             <h2 className="font-serif text-2xl text-forest mb-6">How the gift works</h2>
             <ol className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              {GIFT_STEPS.map((s, i) => (
+              {giftSteps(seasons).map((s, i) => (
                 <li key={s.title} className="bg-bone rounded-lg border border-forest/10 p-5">
                   <div className="text-[11px] tracking-[0.2em] uppercase text-ember/80">
                     Step {i + 1}

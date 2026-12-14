@@ -6,7 +6,8 @@
  * Paragraph text supports one inline syntax: [label](/internal-path).
  * Only same-site paths starting with "/" become links.
  */
-import type { BlogSection } from "@/app/blog/posts";
+import type { BlogFaq, BlogSection } from "@/app/blog/posts";
+import { isPastGiftOrderBy, isPostCutoffGiftWindow } from "@/lib/giftGuideDates";
 
 export type BlogAddendum =
   /** Append paragraphs to the end of an existing section, matched by heading. */
@@ -14,7 +15,17 @@ export type BlogAddendum =
   /** Insert a new section after an existing heading (or at the end if null). */
   | { kind: "section"; after: string | null; section: BlogSection }
   /** Replace every paragraph of an existing section, matched by heading. */
-  | { kind: "replace"; heading: string; paragraphs: string[] };
+  | { kind: "replace"; heading: string; paragraphs: string[] }
+  /** Insert paragraphs at the start of an existing section, matched by heading. */
+  | { kind: "prepend"; heading: string; paragraphs: string[] }
+  /** Append Q&As to an existing section's FAQ (also emitted as FAQPage JSON-LD). */
+  | { kind: "faq"; heading: string; items: BlogFaq[] };
+
+/**
+ * Swap one exact phrase inside a section's paragraphs (live row text stays
+ * as is otherwise). `to: ""` removes it; a no-op when the phrase is absent.
+ */
+export type BlogRewrite = { kind: "rewrite"; heading: string; from: string; to: string };
 
 /** One row of a scannable comparison table. Cells support [label](url) links. */
 export interface BlogComparisonRow {
@@ -69,6 +80,19 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "append",
       heading: "Fast picks from the gift guide",
       paragraphs: ["Need something small that needs no size? Start with the [golf stocking stuffers](/shop/gifts/under-100#stocking-stuffers) in our gifts under $100."],
+    },
+    // 2026-12-14: last-minute path (#506 gift note). Claims match /lp/gift-season:
+    // the note is emailed on the date the buyer picks; stylist picks for fit,
+    // free size exchanges (CRO wording, #510). No delivery or shipping timing.
+    {
+      kind: "faq",
+      heading: "Last-minute golf gift questions",
+      items: [
+        {
+          question: "Can I still give Mully Reserve if Christmas is tomorrow?",
+          answer: "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for his fit, and size exchanges are free.",
+        },
+      ],
     },
   ],
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.
@@ -392,6 +416,39 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
  * whose body is Shopify HTML. Each paragraph renders after the body and
  * supports the same [label](/internal-path) syntax.
  */
+/**
+ * s33: addenda applied only after the gift guide's Christmas order-by date
+ * (isPastGiftOrderBy, giftGuideDates.ts), checked on every render (/blog/[slug]
+ * is force-dynamic). They run after BLOG_ADDENDA. The "give it now" lead
+ * stops after Christmas Day; the dated lines stay removed. No dates, no delivery
+ * promise for the Reserve itself: the copy says only what checkout does (the
+ * giver adds sizes and a gift message, and can opt in to "Email them a gift
+ * note" (#506), which emails the recipient on the date they pick).
+ */
+export type GiftCutoffAddendum = (BlogAddendum | BlogRewrite) & {
+  /** Only through Christmas Day (isPostCutoffGiftWindow); otherwise from the cutoff on. */
+  throughChristmas?: boolean;
+};
+
+export const GIFT_CUTOFF_ADDENDA: Record<string, GiftCutoffAddendum[]> = {
+  "last-minute-golf-gifts": [
+    {
+      kind: "prepend",
+      throughChristmas: true,
+      heading: "The gift that isn't one package",
+      paragraphs: [
+        "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, then choose Email them a gift note and we email him on the day you pick.",
+      ],
+    },
+    {
+      kind: "rewrite",
+      heading: "Fast picks from the gift guide",
+      from: " Pieces marked Restocking may not arrive by Christmas, so skip those if timing matters. Check the order-by date at the top of the gift guide before you order a piece for under the tree.",
+      to: "",
+    },
+  ],
+};
+
 export const ARCHIVE_ADDENDA: Record<string, string[]> = {
   // s10: gift guide links.
   "the-fix-heres-how-to-finally-stop-hitting-the-ball-off-the-hosel": [
@@ -402,7 +459,54 @@ export const ARCHIVE_ADDENDA: Record<string, string[]> = {
   ],
 };
 
+/**
+ * Always-on phrase swaps in stored Supabase rows (insert-only), applied after
+ * BLOG_ADDENDA. Each also rewrites matching FAQ answers in the section, so the
+ * FAQPage JSON-LD follows. 2026-12-14 CRO gift copy standard: a gift can be a
+ * single season, so never promise "update his sizes before each season"; say
+ * "A Mully stylist picks for his fit, and size exchanges are free." instead.
+ */
+export const BLOG_REWRITES: Record<string, BlogRewrite[]> = {
+  "last-minute-golf-gifts": [
+    {
+      kind: "rewrite",
+      heading: "The gift that isn't one package",
+      from: " He can update his sizes and address before each season, so a guess today isn't locked in.",
+      to: " A Mully stylist picks for his fit, and size exchanges are free.",
+    },
+    {
+      kind: "rewrite",
+      heading: "How to guess his size",
+      from: " With Gift a Season, sizing is even simpler: he can update his sizes before each season.",
+      to: " With Gift a Season, a Mully stylist picks for his fit, and size exchanges are free too.",
+    },
+    {
+      kind: "rewrite",
+      heading: "Last-minute golf gift questions",
+      from: " He can update his sizes before each season.",
+      to: " A Mully stylist picks for his fit, and size exchanges are free.",
+    },
+  ],
+  "gift-a-season-golf-gifts-augusta-thanksgiving-november-2026": [
+    {
+      kind: "rewrite",
+      heading: "The gift that keeps showing up",
+      from: " You choose his usual sizes when you order, and he can update them before each season after that.",
+      to: " You choose his usual sizes when you order. A Mully stylist picks for his fit, and size exchanges are free.",
+    },
+  ],
+};
+
 export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
+  // 2026-12-14 CRO gift copy standard: the stored second key point promised
+  // size updates before each season. Points 1 and 3 kept verbatim.
+  "last-minute-golf-gifts": {
+    highlights: [
+      "Gift a Season: 1, 2 or 4 seasons of Mully Reserve, paid once, never renews",
+      "A Mully stylist picks for his fit, and size exchanges are free",
+      "Fast picks from the gift guide, plus how to guess his size",
+    ],
+  },
   // 2026-12 money pages: the end panel is the one next step, so the
   // closings drop the mymully.com/onboarding pitch.
   "greyson-vs-peter-millar-golf-comparison": {
@@ -485,7 +589,7 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
         },
         {
           q: "What is the best golf gift subscription?",
-          a: "One that does not renew on his card. [Gift a Season](/lp/gift-season) is a one-time prepaid gift of Mully Reserve for 1, 2 or 4 seasons. You pick his usual sizes, he can update them before each season, and it never renews. By comparison, ShortPar4's [1-month gift card](https://shortpar4.com/products/short-par-4-gift-card-1-month) covers the first month, and normal monthly billing begins with month 2.",
+          a: "One that does not renew on his card. [Gift a Season](/lp/gift-season) is a one-time prepaid gift of Mully Reserve for 1, 2 or 4 seasons. You pick his usual sizes. A Mully stylist picks for his fit, size exchanges are free, and it never renews. By comparison, ShortPar4's [1-month gift card](https://shortpar4.com/products/short-par-4-gift-card-1-month) covers the first month, and normal monthly billing begins with month 2.",
         },
         {
           q: "How often does Mully Reserve ship?",
@@ -557,10 +661,14 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
   },
 };
 
-export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection[] {
-  const adds = BLOG_ADDENDA[slug];
-  if (!adds?.length) return sections;
-  let out = sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs] }));
+export function applyAddenda(slug: string, sections: BlogSection[], now: Date = new Date()): BlogSection[] {
+  const cutoff = isPastGiftOrderBy(now)
+    ? (GIFT_CUTOFF_ADDENDA[slug] ?? []).filter((a) => !a.throughChristmas || isPostCutoffGiftWindow(now))
+    : [];
+  const adds: Array<BlogAddendum | BlogRewrite> = [...(BLOG_ADDENDA[slug] ?? []), ...(BLOG_REWRITES[slug] ?? []), ...cutoff];
+  if (!adds.length) return sections;
+  // Copy paragraphs and faq so no addendum mutates the cached post data.
+  let out = sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs], ...(s.faq ? { faq: [...s.faq] } : {}) }));
   for (const a of adds) {
     if (a.kind === "append") {
       const target = out.find((s) => s.heading === a.heading);
@@ -568,6 +676,19 @@ export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection
     } else if (a.kind === "replace") {
       const target = out.find((s) => s.heading === a.heading);
       if (target) target.paragraphs = [...a.paragraphs];
+    } else if (a.kind === "prepend") {
+      const target = out.find((s) => s.heading === a.heading);
+      if (target) target.paragraphs.unshift(...a.paragraphs);
+    } else if (a.kind === "rewrite") {
+      const target = out.find((s) => s.heading === a.heading);
+      if (target) {
+        target.paragraphs = target.paragraphs.map((p) => p.split(a.from).join(a.to)).filter((p) => p.trim());
+        // Also the section's FAQ answers (and so its FAQPage JSON-LD).
+        if (target.faq) target.faq = target.faq.map((f) => (f.answer.includes(a.from) ? { ...f, answer: f.answer.split(a.from).join(a.to) } : f));
+      }
+    } else if (a.kind === "faq") {
+      const target = out.find((s) => s.heading === a.heading);
+      if (target) target.faq = [...(target.faq ?? []), ...a.items];
     } else {
       // Copy the coded section so a later "append" never mutates BLOG_ADDENDA
       // (it would grow the shared constant on every server render).

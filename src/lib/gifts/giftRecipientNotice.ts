@@ -147,3 +147,60 @@ export function noticeDateLabel(iso: string): string {
   const d = new Date(`${iso}T00:00:00Z`);
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
+
+/** New York hour after which a note dated today and still unsent is late. */
+export const GIFT_NOTICE_OVERDUE_HOUR = 12;
+
+export type GiftNoticeOverdueReason = "past_date" | "today_after_noon";
+
+/**
+ * A promised gift note that should have gone out and has not: a season gift
+ * that is not cancelled, recipient_notice_sent_at unset, and either
+ *   - recipient_notice_on before today in New York, or
+ *   - recipient_notice_on today and it is noon or later in New York.
+ * Errored gifts and notes that used up their retries still count (the buyer
+ * was promised a note either way). Returns null when not overdue.
+ */
+export function recipientNoticeOverdueReason(
+  doc: Pick<GiftNoticeDocLike, "gift_kind" | "status" | "recipient_notice_on" | "recipient_notice_sent_at">,
+  nowMs: number
+): GiftNoticeOverdueReason | null {
+  if (doc.gift_kind !== "season") return null;
+  if (doc.status === "cancelled") return null;
+  if (doc.recipient_notice_sent_at) return null;
+  if (!isIsoDate(doc.recipient_notice_on)) return null;
+  const ny = newYorkParts(nowMs);
+  if (doc.recipient_notice_on < ny.date) return "past_date";
+  if (doc.recipient_notice_on === ny.date && ny.hour >= GIFT_NOTICE_OVERDUE_HOUR) return "today_after_noon";
+  return null;
+}
+
+export interface OverdueGiftNotice {
+  id: string;
+  recipient_notice_on: string;
+  reason: GiftNoticeOverdueReason;
+  status: string | null;
+  attempts: number;
+  last_error: string | null;
+}
+
+/** Overdue notes from a list of gift docs, oldest date first. No PII. */
+export function findOverdueRecipientNotices(
+  docs: Array<{ id: string; data: GiftNoticeDocLike & { recipient_notice_last_error?: string | null } }>,
+  nowMs: number
+): OverdueGiftNotice[] {
+  const out: OverdueGiftNotice[] = [];
+  for (const { id, data } of docs) {
+    const reason = recipientNoticeOverdueReason(data, nowMs);
+    if (!reason) continue;
+    out.push({
+      id,
+      recipient_notice_on: data.recipient_notice_on as string,
+      reason,
+      status: data.status ?? null,
+      attempts: data.recipient_notice_attempts ?? 0,
+      last_error: data.recipient_notice_last_error ? data.recipient_notice_last_error.slice(0, 200) : null,
+    });
+  }
+  return out.sort((a, b) => a.recipient_notice_on.localeCompare(b.recipient_notice_on) || a.id.localeCompare(b.id));
+}

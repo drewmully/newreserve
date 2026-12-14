@@ -283,12 +283,12 @@ export function giftGuideFaqs(now: Date = new Date()): GiftFaq[] {
     },
     {
       q: "Is a gift subscription better than a single item?",
-      a: "A single piece is something to open on the day. Gift a Season keeps arriving long after the holidays, a new edit each season. If you are unsure of his size, pick his usual one: he can update his sizes before each season.",
+      a: "A single piece is something to open on the day. Gift a Season keeps arriving long after the holidays, a new edit each season. If you are unsure of his size, pick his usual one. A Mully stylist picks for their fit, and size exchanges are free.",
     },
     shipping,
     {
       q: "What if I am not sure of his size?",
-      a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. With Gift a Season you pick his usual sizes, and he can update them before each season. For single pieces, unworn items with tags attached can be returned within 30 days of delivery.",
+      a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. With Gift a Season you pick his usual sizes. A Mully stylist picks for his fit, and size exchanges are free. For single pieces, unworn items with tags attached can be returned within 30 days of delivery.",
     },
     returns,
   ].filter((f): f is GiftFaq => f !== null);

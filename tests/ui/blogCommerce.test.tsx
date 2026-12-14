@@ -73,7 +73,7 @@ describe("blog commerce config", () => {
   });
 
   it("maps the last-minute gifts and spring layering posts", () => {
-    expect(endIntentFor("last-minute-golf-gifts", "Guides", BLOG_COMMERCE["last-minute-golf-gifts"])).toBe("gifts");
+    expect(endIntentFor("last-minute-golf-gifts", "Guides", BLOG_COMMERCE["last-minute-golf-gifts"], new Date("2026-12-04T17:00:00Z"))).toBe("gifts");
     expect(primaryMoneyPage("gifts", { giftLead: true })).toBe("gift-season");
     expect(primaryMoneyPage("gifts", { giftLead: false })).toBe("gifts");
     expect(endIntentFor("what-to-wear-golfing-in-spring", "Guides", BLOG_COMMERCE["what-to-wear-golfing-in-spring"])).toBe("reserve");
@@ -95,11 +95,12 @@ describe("blog commerce config", () => {
 
   it("leads with Gift a Season until the order-by cutoff, then only when last-minute is ready", () => {
     const cutoff = "2026-12-14";
-    expect(GIFT_SEASON_LAST_MINUTE_READY).toBe(false);
+    expect(GIFT_SEASON_LAST_MINUTE_READY).toBe(true);
     expect(isGiftLead(new Date("2026-12-04T17:00:00Z"), cutoff)).toBe(true);
     expect(isGiftLead(new Date("2026-12-15T04:59:00Z"), cutoff)).toBe(true); // 23:59 ET Dec 14
-    expect(isGiftLead(new Date("2026-12-15T05:00:00Z"), cutoff)).toBe(false); // 00:00 ET Dec 15
-    expect(isGiftLead(new Date("2026-12-20T17:00:00Z"), cutoff)).toBe(false);
+    expect(isGiftLead(new Date("2026-12-15T05:00:00Z"), cutoff, false)).toBe(false); // 00:00 ET Dec 15
+    expect(isGiftLead(new Date("2026-12-15T05:00:00Z"), cutoff)).toBe(true); // last-minute path live (#506)
+    expect(isGiftLead(new Date("2026-12-20T17:00:00Z"), cutoff, false)).toBe(false);
     expect(isGiftLead(new Date("2026-12-20T17:00:00Z"), cutoff, true)).toBe(true);
     expect(isGiftLead(new Date("2026-12-26T17:00:00Z"), cutoff, true)).toBe(false); // seasonal window over
     expect(isGiftLead(new Date("2026-11-10T17:00:00Z"), cutoff)).toBe(false); // before Nov 15
@@ -148,8 +149,9 @@ describe("blog commerce config", () => {
     const gift = END_COPY["gift-season"];
     expect(gift.href).toBe("/lp/gift-season");
     expect(gift.body).toMatch(/Mully stylist/);
-    expect(gift.body).toMatch(/You pay once, it never renews/);
-    expect(gift.body).toMatch(/update his sizes before each season/);
+    expect(gift.body).toMatch(/You pay once, and it never renews/);
+    expect(gift.body).toContain("A Mully stylist picks for their fit, and size exchanges are free.");
+    expect(gift.body).not.toMatch(/update (his|their) sizes/);
     expect(gift.body.toLowerCase()).not.toMatch(/reveal|ship|arriv|christmas/);
   });
 

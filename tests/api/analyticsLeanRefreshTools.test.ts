@@ -182,4 +182,4 @@ it("extracts an explicitly approved source snapshot and prepares its bundle with
     await expect(readSourceFile(input, output, env, request)).rejects.toThrow("file_budget");
     expect(request).toHaveBeenCalledTimes(1);
   } finally { rmSync(dir, { recursive: true, force: true }); }
-}, 30000);
+}, 60000); // heaviest PGlite flow here; timed out at 30s on a loaded runner

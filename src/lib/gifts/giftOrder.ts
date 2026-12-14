@@ -314,6 +314,24 @@ export async function getDueRecipientNotices(nowMs: number): Promise<
 }
 
 /**
+ * Season gifts with an opted-in gift note that has not been sent yet, for the
+ * daily notice health check (recipientNoticeOverdueReason does the filtering).
+ * Same equality query as getDueRecipientNotices: orders-paid writes
+ * recipient_notice_sent_at null for every season gift.
+ */
+export async function getUnsentRecipientNotices(): Promise<
+  Array<{ id: string; data: GiftOrderDoc }>
+> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("recipient_notice_sent_at", "==", null)
+    .get();
+  return snap.docs
+    .map((d) => ({ id: d.id, data: d.data() as GiftOrderDoc }))
+    .filter(({ data }) => data.gift_kind === "season" && !!data.recipient_notice_on);
+}
+
+/**
  * Gift orders that have shipped their first box but the Loop sub hasn't been
  * cancelled yet — picked up by the post-first-shipment cron.
  */

@@ -152,7 +152,8 @@ describe("POST /api/mulligan", () => {
     );
   });
 
-  it("marks not_now choices with declined status", async () => {
+  it("rejects not_now now that the decline option is retired", async () => {
+    // "Not Right Now" was removed from the Mulligan flow on purpose (ee76cfbd).
     const { POST } = await loadRoute();
     const res = await POST(
       makeRequest({
@@ -163,13 +164,8 @@ describe("POST /api/mulligan", () => {
       })
     );
 
-    expect(res.status).toBe(200);
-    expect(setMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        reactivation_choice: "not_now",
-        status: "declined",
-      }),
-      { merge: true }
-    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "A re-activation choice is required" });
+    expect(setMock).not.toHaveBeenCalled();
   });
 });
