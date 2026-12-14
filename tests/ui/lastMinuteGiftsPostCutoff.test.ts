@@ -64,7 +64,7 @@ describe("last-minute golf gifts post", () => {
       "If you want something he can open, go straight to our [golf gifts for men](/shop/gifts). The guide puts in-stock pieces first and lists the sizes available on every card.",
     );
     expect(section(out, PACKAGE).paragraphs[0]).toBe(
-      "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, and season 1 ships once your order is placed. Choose Email them a gift note and we email him on the day you pick.",
+      "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, then choose Email them a gift note and we email him on the day you pick.",
     );
     // Email-the-gift is live (#506); still no instant, printable or e-gift delivery promise.
     expect(text(out)).not.toMatch(/instant|printable|e-?gift|deliver(ed|s) (today|instantly)/i);

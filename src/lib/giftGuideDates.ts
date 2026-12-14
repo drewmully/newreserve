@@ -109,7 +109,7 @@ export const GIFT_POST_CUTOFF_SEASON_LINE = "Give a season of Mully Reserve.";
  */
 export const GIFT_POST_CUTOFF_NOTIFY_LINE = "Giving it last minute? Email them a gift note on the day you pick.";
 export const GIFT_POST_CUTOFF_SEASON_SUB =
-  "A Mully stylist picks for their fit, and they can update their sizes before each season.";
+  "A Mully stylist picks for their fit, and size exchanges are free.";
 
 /** End of Christmas Day 2026, US Eastern (midnight ET Dec 26). Internal only, never shown. */
 export const GIFT_CHRISTMAS_END = "2026-12-26T05:00:00Z";

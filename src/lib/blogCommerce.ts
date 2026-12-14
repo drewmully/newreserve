@@ -392,7 +392,7 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
   "gift-season": {
     eyebrow: "Gift a Season",
     heading: "Give him a season of Mully Reserve.",
-    body: "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and size exchanges are free.",
+    body: "A Mully stylist picks for their fit, and size exchanges are free. You pay once, and it never renews.",
     cta: "Give a season",
     href: "/lp/gift-season",
   },
