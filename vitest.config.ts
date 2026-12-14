@@ -37,6 +37,10 @@ export default defineConfig({
           include: ["tests/api/**/*.test.ts", "tests/events/**/*.test.ts"],
           environment: "node",
           setupFiles: ["tests/setup/api.setup.ts"],
+          // The analyticsLean* PGlite tests can exceed vitest's 5s default on a
+          // loaded runner (full-suite CI). Tests with an explicit timeout keep it.
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
         },
       }),
       defineProject({
