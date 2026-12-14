@@ -92,3 +92,13 @@ export function giftRestockLine(now: Date = new Date(), weeks: number = GIFT_RES
 export function giftRestockCopy(weeks: number = GIFT_RESTOCK_WEEKS): string {
   return `Order Restocking pieces by ${giftRestockCutoffShortDay(weeks)} for the best chance by Christmas.`;
 }
+
+/**
+ * After the order-by date: a gift you can give now, with no timing promise.
+ * Gift a Season has no recipient email or printable card at purchase
+ * (orders-paid sets deliver_on null, status sizing_collected), so this adds
+ * no delivery claim.
+ */
+export const GIFT_POST_CUTOFF_SEASON_LINE = "Give a season of Mully Reserve.";
+export const GIFT_POST_CUTOFF_SEASON_SUB =
+  "A Mully stylist picks for their fit, and they can update their sizes before each season.";
