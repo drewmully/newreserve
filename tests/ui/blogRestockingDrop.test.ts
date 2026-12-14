@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dropsRestockingCards, splitRows, withoutRestocking } from "@/lib/blogCommerce";
+import { dropsRestockingCards, splitRows, splitRowsNoRepeat, withoutRestocking } from "@/lib/blogCommerce";
 
 const inStock = { slug: "vest", variants: [{ availableForSale: true, currentlyNotInStock: false }] };
 const restock = { slug: "towel", variants: [{ availableForSale: true, currentlyNotInStock: true }] };
@@ -43,5 +43,16 @@ describe("gift posts drop Restocking cards after the gift cutoff", () => {
     const list = [inStock, restock];
     withoutRestocking(list, true);
     expect(list).toHaveLength(2);
+  });
+
+  it("gift-cutoff rows: the bottom row never repeats top-row cards, and is empty when nothing new is left", () => {
+    const mk = (n: number) => Array.from({ length: n }, (_, i) => ({ slug: `p${i}` }));
+    expect(splitRowsNoRepeat(mk(1))).toEqual({ top: [{ slug: "p0" }], bottom: [] });
+    expect(splitRowsNoRepeat(mk(4)).bottom).toEqual([]);
+    expect(splitRowsNoRepeat(mk(5)).bottom.map(p => p.slug)).toEqual(["p4"]);
+    expect(splitRowsNoRepeat(mk(10)).bottom.map(p => p.slug)).toEqual(["p4", "p5", "p6", "p7"]);
+    expect(splitRowsNoRepeat(mk(6)).top).toEqual(splitRows(mk(6)).top);
+    // splitRows itself still refills the bottom row from the top elsewhere.
+    expect(splitRows(mk(1)).bottom).toEqual([{ slug: "p0" }]);
   });
 });
