@@ -66,8 +66,8 @@ describe("last-minute golf gifts post", () => {
     expect(section(out, PACKAGE).paragraphs[0]).toBe(
       "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, and season 1 ships once your order is placed. Choose Email them a gift note and we email him on the day you pick.",
     );
-    // No digital-delivery promise: checkout sends nothing to the recipient at purchase.
-    expect(text(out)).not.toMatch(/email (him|them|the recipient)|instant|printable|e-?gift|deliver(ed|s) (today|instantly)/i);
+    // Email-the-gift is live (#506); still no instant, printable or e-gift delivery promise.
+    expect(text(out)).not.toMatch(/instant|printable|e-?gift|deliver(ed|s) (today|instantly)/i);
     expect(text(out)).not.toMatch(/\bbox\b|\u2014/i);
     // Real product and price-tier links stay, so the live in-stock rows keep their handles.
     expect(productHandlesFor(out, BLOG_COMMERCE[SLUG])).toContain("olydoe-merino-ponte-vest");
