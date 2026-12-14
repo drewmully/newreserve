@@ -21,6 +21,7 @@
 import { adminDb } from "@/lib/firebase-admin";
 import { randomBytes } from "crypto";
 import type { GiftShipAddress } from "@/lib/gifts/giftSeason";
+import { isRecipientNoticeDue } from "@/lib/gifts/giftRecipientNotice";
 
 export type GiftOrderStatus =
   | "pending_recipient_email"
@@ -123,6 +124,12 @@ export interface GiftOrderDoc {
   season_notices_sent?: number[];
   sizing_updated_at?: number | null;
   gifter_confirmation_sent_at?: number | null;
+  /** Opt-in gift note to the recipient: send date (YYYY-MM-DD, New York). */
+  recipient_notice_on?: string | null;
+  /** Stamped only after the gift note email is sent. */
+  recipient_notice_sent_at?: number | null;
+  recipient_notice_attempts?: number;
+  recipient_notice_last_error?: string | null;
 }
 
 export function createSizingToken(): string {
@@ -188,6 +195,8 @@ export async function createGiftOrderDoc(
         | "address_collected_at"
         | "sizing"
         | "sizing_collected_at"
+        | "recipient_notice_on"
+        | "recipient_notice_sent_at"
       >
     >
 ): Promise<void> {
@@ -272,6 +281,24 @@ export async function getDueGiftOrders(nowMs: number): Promise<
       // Send when the deliver_on date is today or earlier (UTC).
       return data.deliver_on <= todayIso;
     });
+}
+
+/**
+ * Season gifts whose opt-in recipient gift note is due now (see
+ * isRecipientNoticeDue: New York date and 7am hour). Only docs with
+ * recipient_notice_sent_at explicitly null are read; orders-paid writes that
+ * null for every season gift, so older docs and legacy gifts are skipped.
+ */
+export async function getDueRecipientNotices(nowMs: number): Promise<
+  Array<{ id: string; data: GiftOrderDoc }>
+> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("recipient_notice_sent_at", "==", null)
+    .get();
+  return snap.docs
+    .map((d) => ({ id: d.id, data: d.data() as GiftOrderDoc }))
+    .filter(({ data }) => isRecipientNoticeDue(data, nowMs));
 }
 
 /**

@@ -80,6 +80,7 @@ const VALID_EVENTS = new Set([
   "gift_season_form_started",
   "gift_season_form_error",
   "gift_season_ship_mode_selected",
+  "gift_season_notify_toggled",
   "gift_season_summary_change_clicked",
   "gift_season_checkout_clicked",
   "gift_season_checkout_error",

@@ -228,3 +228,53 @@ export function buildSeasonNoticeText(a: SeasonNoticeArgs): string {
     SIGN_OFF,
   ].join("\n");
 }
+
+// ── Recipient gift note (opt-in on the LP, sent on the picked date) ─────────
+
+export interface RecipientNoticeArgs {
+  recipientFirstName: string | null;
+  purchaserFirstName: string | null;
+  giftMessage: string | null;
+  seasonsTotal: number;
+  shipMode: GiftShipMode;
+  /** /gift-address/[token] link, or null when there is nothing to update. */
+  updateUrl: string | null;
+}
+
+export function buildRecipientNoticeSubject(a: Pick<RecipientNoticeArgs, "purchaserFirstName">): string {
+  const from = a.purchaserFirstName?.trim();
+  return from ? `${from} sent you a gift from Mully` : "You have a gift from Mully";
+}
+
+/**
+ * Plain, warm note to the recipient. Only true claims: who it is from, their
+ * note, how many seasons of Mully Reserve, and where the first one ships
+ * (the address entered at checkout). No timelines, prices or offers.
+ */
+export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
+  const name = a.recipientFirstName?.trim() || "there";
+  const from = a.purchaserFirstName?.trim();
+  const giver = from || "Someone";
+  const note = a.giftMessage?.trim();
+  const shipLine =
+    a.shipMode === "to_purchaser"
+      ? from
+        ? `The first one ships to ${from}, who will give it to you.`
+        : "The first one ships to the person who gave it, so they can give it to you."
+      : "The first one ships to the address entered at checkout.";
+  const out = [
+    `Hi ${name},`,
+    "",
+    `${giver} gave you ${seasonsPhrase(a.seasonsTotal)} of Mully Reserve.`,
+    "Each Reserve is hand-picked for you by a Mully stylist.",
+  ];
+  if (note) {
+    out.push("", from ? `A note from ${from}:` : "Their note:", "", note);
+  }
+  out.push("", shipLine);
+  if (a.updateUrl) {
+    out.push("", "Want to check your sizes or update your address for the next seasons? You can do that here:", a.updateUrl);
+  }
+  out.push("", "Questions? Just reply to this email.", "", SIGN_OFF);
+  return out.join("\n");
+}

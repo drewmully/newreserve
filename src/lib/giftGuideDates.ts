@@ -95,9 +95,11 @@ export function giftRestockCopy(weeks: number = GIFT_RESTOCK_WEEKS): string {
 
 /**
  * After the order-by date: a gift you can give now, with no timing promise.
- * Gift a Season has no recipient email or printable card at purchase
- * (orders-paid sets deliver_on null, status sizing_collected), so this adds
- * no delivery claim.
+ * Gift a Season sends nothing to the recipient at purchase by default
+ * (orders-paid sets deliver_on null, status sizing_collected). The opt-in
+ * "Email them a gift note" on the LP emails the recipient on a date the
+ * purchaser picks (recipient_notice_on, sent by /api/gifts/scheduled-send),
+ * which is not a delivery claim either, so this line adds none.
  */
 export const GIFT_POST_CUTOFF_SEASON_LINE = "Give a season of Mully Reserve.";
 export const GIFT_POST_CUTOFF_SEASON_SUB =

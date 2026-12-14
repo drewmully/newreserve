@@ -1,0 +1,235 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "fs";
+import path from "path";
+import {
+  GIFT_NOTICE_MAX_DAYS,
+  addDaysIso,
+  giftNoticeDateBounds,
+  isIsoDate,
+  isRecipientNoticeDue,
+  isValidGiftNoticeDate,
+  newYorkParts,
+  readGiftNoticeOn,
+  type GiftNoticeDocLike,
+} from "@/lib/gifts/giftRecipientNotice";
+import { buildGiftSeasonCart, validateGiftSeasonInput, type GiftSeasonCheckoutInput } from "@/lib/giftSeasonCheckout";
+import { readGiftSeasonOrderData } from "@/lib/gifts/giftSeasonOrderData";
+import { EMPTY_SIZING } from "@/lib/gifts/giftSizing";
+import { buildRecipientNoticeSubject, buildRecipientNoticeText } from "@/lib/email/templates/giftSeasonEmails";
+import { giftConfirmedSteps } from "@/app/lp/gift-season/confirmed/GiftSeasonConfirmedClient";
+
+// Eastern standard time (UTC-05:00) in December; EDT (UTC-04:00) in summer.
+const est = (iso: string) => Date.parse(`${iso}-05:00`);
+const edt = (iso: string) => Date.parse(`${iso}-04:00`);
+
+describe("newYorkParts", () => {
+  it("uses the New York calendar date, not UTC", () => {
+    // 03:30Z on Dec 17 is still 10:30pm Dec 16 in New York.
+    expect(newYorkParts(Date.parse("2026-12-17T03:30:00Z"))).toEqual({ date: "2026-12-16", hour: 22 });
+    expect(newYorkParts(est("2026-12-17T00:00:00"))).toEqual({ date: "2026-12-17", hour: 0 });
+    expect(newYorkParts(est("2026-12-17T23:59:59"))).toEqual({ date: "2026-12-17", hour: 23 });
+  });
+  it("handles daylight time", () => {
+    expect(newYorkParts(edt("2027-07-04T07:00:00"))).toEqual({ date: "2027-07-04", hour: 7 });
+    expect(newYorkParts(Date.parse("2027-07-04T10:59:00Z"))).toEqual({ date: "2027-07-04", hour: 6 });
+  });
+});
+
+describe("date bounds", () => {
+  it("min is today in New York, max is +60 days", () => {
+    const at = Date.parse("2026-12-17T02:00:00Z"); // Dec 16, 9pm ET
+    expect(giftNoticeDateBounds(at)).toEqual({ min: "2026-12-16", max: addDaysIso("2026-12-16", GIFT_NOTICE_MAX_DAYS) });
+    expect(GIFT_NOTICE_MAX_DAYS).toBe(60);
+    expect(addDaysIso("2026-12-16", 60)).toBe("2027-02-14");
+  });
+  it("validates shape and range", () => {
+    const at = est("2026-12-16T12:00:00");
+    expect(isValidGiftNoticeDate("2026-12-16", at)).toBe(true);
+    expect(isValidGiftNoticeDate("2027-02-14", at)).toBe(true);
+    expect(isValidGiftNoticeDate("2027-02-15", at)).toBe(false);
+    expect(isValidGiftNoticeDate("2026-12-15", at)).toBe(false);
+    expect(isValidGiftNoticeDate("2026-02-30", at)).toBe(false);
+    expect(isIsoDate("12/16/2026")).toBe(false);
+  });
+});
+
+describe("isRecipientNoticeDue", () => {
+  const doc: GiftNoticeDocLike = {
+    gift_kind: "season",
+    status: "sizing_collected",
+    recipient_email: "sam@example.com",
+    recipient_notice_on: "2026-12-17",
+    recipient_notice_sent_at: null,
+  };
+  it("waits until 7am New York on the date", () => {
+    expect(isRecipientNoticeDue(doc, est("2026-12-17T06:59:59"))).toBe(false);
+    expect(isRecipientNoticeDue(doc, est("2026-12-17T07:00:00"))).toBe(true);
+    expect(isRecipientNoticeDue(doc, est("2026-12-17T23:15:00"))).toBe(true);
+  });
+  it("is not due the evening before, even when UTC has rolled over", () => {
+    // 2026-12-17T04:15Z = Dec 16, 11:15pm ET.
+    expect(isRecipientNoticeDue(doc, Date.parse("2026-12-17T04:15:00Z"))).toBe(false);
+    // 2026-12-17T12:15Z = Dec 17, 7:15am ET.
+    expect(isRecipientNoticeDue(doc, Date.parse("2026-12-17T12:15:00Z"))).toBe(true);
+  });
+  it("past dates are due after 7am, not before", () => {
+    expect(isRecipientNoticeDue(doc, est("2026-12-20T03:00:00"))).toBe(false);
+    expect(isRecipientNoticeDue(doc, est("2026-12-20T09:00:00"))).toBe(true);
+  });
+  it("skips sent, cancelled, errored, no-email, non-season and exhausted docs", () => {
+    const at = est("2026-12-17T08:00:00");
+    expect(isRecipientNoticeDue({ ...doc, recipient_notice_sent_at: 1 }, at)).toBe(false);
+    expect(isRecipientNoticeDue({ ...doc, status: "cancelled" }, at)).toBe(false);
+    expect(isRecipientNoticeDue({ ...doc, status: "errored" }, at)).toBe(false);
+    expect(isRecipientNoticeDue({ ...doc, recipient_email: "" }, at)).toBe(false);
+    expect(isRecipientNoticeDue({ ...doc, gift_kind: "subscription" }, at)).toBe(false);
+    expect(isRecipientNoticeDue({ ...doc, recipient_notice_on: null }, at)).toBe(false);
+    expect(isRecipientNoticeDue({ ...doc, recipient_notice_attempts: 3 }, at)).toBe(false);
+    expect(isRecipientNoticeDue({ ...doc, status: "season_active", recipient_notice_attempts: 2 }, at)).toBe(true);
+  });
+});
+
+const SIZES = { ...EMPTY_SIZING, shirt: "L", pants: "32", shorts: "32", shoe: "10" };
+const base: GiftSeasonCheckoutInput = {
+  seasons: 4,
+  recipientName: "Sam",
+  recipientEmail: "Sam@Example.com",
+  message: "Merry Christmas",
+  sizing: SIZES as GiftSeasonCheckoutInput["sizing"],
+  shipMode: "to_recipient",
+  giftToken: "abcdefghijklmnopqrstuvwxyz012345",
+  lpSource: "lp_gift_season",
+};
+
+describe("checkout: gift note", () => {
+  const at = est("2026-12-16T12:00:00");
+  it("off by default: no notify attributes, email still optional", () => {
+    const sizedOk = validateGiftSeasonInput({ ...base, recipientEmail: "" }, at);
+    const cart = buildGiftSeasonCart(base);
+    expect(cart.attributes.find((a) => a.key.startsWith("gift_notify"))).toBeUndefined();
+    expect(cart.lineAttributes.find((a) => a.key === "Gift note")).toBeUndefined();
+    // Whatever else validation says, it is not about the gift note.
+    expect(sizedOk ?? "").not.toMatch(/gift note|send date/);
+  });
+  it("on: email required and valid, date within today..+60 in New York", () => {
+    const on = { ...base, notifyRecipient: true, notifyOn: "2026-12-17" };
+    const baseline = validateGiftSeasonInput(base, at);
+    expect(validateGiftSeasonInput(on, at)).toBe(baseline);
+    expect(validateGiftSeasonInput({ ...on, recipientEmail: " " }, at)).toBe("Add their email so we can send the gift note.");
+    expect(validateGiftSeasonInput({ ...on, recipientEmail: "sam@" }, at)).toBe("Check the recipient's email.");
+    expect(validateGiftSeasonInput({ ...on, notifyOn: "" }, at)).toMatch(/send date/);
+    expect(validateGiftSeasonInput({ ...on, notifyOn: "2026-12-15" }, at)).toMatch(/send date/);
+    expect(validateGiftSeasonInput({ ...on, notifyOn: "2027-02-15" }, at)).toMatch(/60 days/);
+    expect(validateGiftSeasonInput({ ...on, notifyOn: "2027-02-14" }, at)).toBe(baseline);
+    // 9pm ET Dec 16 is Dec 17 UTC: today (Dec 16) is still allowed.
+    expect(validateGiftSeasonInput({ ...on, notifyOn: "2026-12-16" }, Date.parse("2026-12-17T02:00:00Z"))).toBe(baseline);
+  });
+  it("on: cart attributes and a readable line property", () => {
+    const cart = buildGiftSeasonCart({ ...base, notifyRecipient: true, notifyOn: "2026-12-17" });
+    const attrs = Object.fromEntries(cart.attributes.map((a) => [a.key, a.value]));
+    expect(attrs.gift_notify_recipient).toBe("true");
+    expect(attrs.gift_notify_on).toBe("2026-12-17");
+    expect(attrs.gift_recipient_email).toBe("sam@example.com");
+    expect(cart.lineAttributes).toContainEqual({ key: "Gift note", value: "Emailed to recipient December 17" });
+  });
+  it("on without an email or date adds nothing", () => {
+    for (const extra of [{ recipientEmail: "" }, { notifyOn: "" }, { notifyOn: "bad" }]) {
+      const cart = buildGiftSeasonCart({ ...base, notifyRecipient: true, notifyOn: "2026-12-17", ...extra });
+      expect(cart.attributes.find((a) => a.key.startsWith("gift_notify"))).toBeUndefined();
+    }
+  });
+});
+
+describe("orders-paid: recipient_notice_on", () => {
+  const notes = (extra: Array<{ name: string; value: string }>) => [
+    { name: "gift_recipient_email", value: "sam@example.com" },
+    ...extra,
+  ];
+  const orderAt = "2026-12-16T21:00:00-05:00";
+  it("reads the opt-in date", () => {
+    const g = readGiftSeasonOrderData({
+      created_at: orderAt,
+      note_attributes: notes([
+        { name: "gift_notify_recipient", value: "true" },
+        { name: "gift_notify_on", value: "2026-12-20" },
+      ]),
+      line_items: [],
+    });
+    expect(g.recipientNoticeOn).toBe("2026-12-20");
+  });
+  it("null when not opted in or no email; order day (NY) when the date is bad; capped at +60", () => {
+    const at = Date.parse(orderAt);
+    expect(readGiftNoticeOn(notes([]), "sam@example.com", at)).toBeNull();
+    expect(readGiftNoticeOn(notes([{ name: "gift_notify_recipient", value: "true" }]), "", at)).toBeNull();
+    expect(readGiftNoticeOn(notes([{ name: "gift_notify_recipient", value: "true" }]), "sam@example.com", at)).toBe("2026-12-16");
+    expect(
+      readGiftNoticeOn(
+        notes([
+          { name: "gift_notify_recipient", value: "true" },
+          { name: "gift_notify_on", value: "2027-06-01" },
+        ]),
+        "sam@example.com",
+        at
+      )
+    ).toBe("2027-02-14");
+  });
+  it("orders-paid stores recipient_notice_on and a null sent_at", () => {
+    const src = readFileSync(path.resolve(__dirname, "../..", "src/app/api/webhooks/shopify/orders-paid/route.ts"), "utf8");
+    expect(src).toMatch(/recipient_notice_on: g\.recipientNoticeOn,/);
+    expect(src).toMatch(/recipient_notice_sent_at: null,/);
+  });
+});
+
+describe("recipient gift note email", () => {
+  const args = {
+    recipientFirstName: "Sam",
+    purchaserFirstName: "Alex",
+    giftMessage: "Merry Christmas, see you on the course.",
+    seasonsTotal: 4,
+    shipMode: "to_recipient" as const,
+    updateUrl: "https://mymully.com/gift-address/tok",
+  };
+  it("plain and warm, from the purchaser, with the note and season count from data", () => {
+    expect(buildRecipientNoticeSubject(args)).toBe("Alex sent you a gift from Mully");
+    expect(buildRecipientNoticeSubject({ purchaserFirstName: null })).toBe("You have a gift from Mully");
+    const t = buildRecipientNoticeText(args);
+    expect(t).toMatch(/^Hi Sam,/);
+    expect(t).toMatch(/Alex gave you 4 seasons of Mully Reserve\./);
+    expect(t).toMatch(/A note from Alex:\n\nMerry Christmas, see you on the course\./);
+    expect(t).toMatch(/ships to the address entered at checkout/);
+    expect(t).toMatch(/https:\/\/mymully\.com\/gift-address\/tok/);
+    expect(buildRecipientNoticeText({ ...args, seasonsTotal: 1, updateUrl: null })).toMatch(/gave you a season of Mully Reserve\./);
+    expect(buildRecipientNoticeText({ ...args, shipMode: "to_purchaser" })).toMatch(/ships to Alex, who will give it to you/);
+  });
+  it("copy rules: no em dashes, no box, no prices, no timelines", () => {
+    for (const t of [
+      buildRecipientNoticeText(args),
+      buildRecipientNoticeText({ ...args, purchaserFirstName: null, giftMessage: null, shipMode: "to_purchaser" }),
+      buildRecipientNoticeSubject(args),
+    ]) {
+      expect(t).not.toMatch(/\u2014|--|\bbox(es)?\b|\$\d|\d+ ?(business )?days|arrive|deliver/i);
+    }
+  });
+});
+
+describe("confirmation page step", () => {
+  it("mentions the gift note date only when opted in", () => {
+    const off = giftConfirmedSteps({ shipMode: "to_recipient", seasons: 2, hasRecipientEmail: true });
+    const on = giftConfirmedSteps({ shipMode: "to_recipient", seasons: 2, hasRecipientEmail: true, notifyOn: "2026-12-17", recipientName: "Sam" });
+    expect(on[0]).toBe("We email Sam your gift note on December 17.");
+    expect(on.slice(1)).toEqual(off);
+  });
+});
+
+describe("LP copy", () => {
+  const lp = readFileSync(path.resolve(__dirname, "../..", "src/app/lp/gift-season/GiftSeasonLPClient.tsx"), "utf8");
+  it("has the opt-in, a New York date input and truthful copy", () => {
+    expect(lp).toMatch(/Email them a gift note/);
+    expect(lp).toMatch(/type="date"/);
+    expect(lp).toMatch(/min=\{giftNoticeDateBounds\(now\)\.min\}/);
+    expect(lp).toMatch(/max=\{giftNoticeDateBounds\(now\)\.max\}/);
+    expect(lp).toMatch(/a note on the date you pick/);
+    expect(lp).toMatch(/ships to the address you enter at checkout/);
+    expect(lp).toMatch(/validateGiftSeasonInput\(input\)/);
+  });
+});

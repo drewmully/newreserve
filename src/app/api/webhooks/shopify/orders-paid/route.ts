@@ -523,6 +523,10 @@ async function persistGiftSeasonOrder(
     boxes_shipped: 0,
     boxes_remaining: input.seasons,
     next_box_due_on: null,
+    // Opt-in gift note; the hourly scheduled-send cron emails it on this
+    // New York date (7am or later) and stamps recipient_notice_sent_at.
+    recipient_notice_on: g.recipientNoticeOn,
+    recipient_notice_sent_at: null,
   };
   await createGiftOrderDoc(doc);
   if (!sizingComplete) {
@@ -537,6 +541,8 @@ async function persistGiftSeasonOrder(
     ...giftEventProps(id, doc),
     has_message: !!doc.gift_message,
     has_recipient_email: !!g.recipientEmail,
+    recipient_notice: !!g.recipientNoticeOn,
+    recipient_notice_on: g.recipientNoticeOn,
     ship_mode: g.shipMode,
     sizing_complete: sizingComplete,
     lp_source: readGiftAttribute(order.note_attributes, "lp_source"),
