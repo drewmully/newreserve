@@ -11,7 +11,7 @@ import { MullyboxNudge } from "../../components/MullyboxPromo";
 import { InlineText } from "../InlineText";
 import { GiftSeasonLink } from "../GiftSeasonLink";
 import { canonical } from "@/lib/seo";
-import { BLOG_COMMERCE, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows } from "@/lib/blogCommerce";
+import { BLOG_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows, withoutRestocking } from "@/lib/blogCommerce";
 import { letterMoneyPage } from "@/lib/letterIssues";
 import { ANSWER_BOX_ID, EndPanel, LetterEndCard, ProductRow, ReserveAnswerBox, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
 import { BlogStickyCta } from "../commerce/BlogStickyCta";
@@ -53,14 +53,16 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   const letter = isLetter(post);
   const locked = Boolean(commerce?.locked);
   const leading = giftLead && !locked;
-  const moneyPage = primaryMoneyPage(letter ? letterMoneyPage(post.slug) : endIntentFor(post.slug, post.category, commerce), { giftLead, locked });
+  const ownPage = letter ? letterMoneyPage(post.slug) : endIntentFor(post.slug, post.category, commerce);
+  const moneyPage = primaryMoneyPage(ownPage, { giftLead, locked });
   const endCopy = endCopyFor(moneyPage, locked);
   const endAfterRow = !letter && isShopPage(moneyPage);
   const [related, products] = await Promise.all([
     getRelatedPosts(slug),
     getBlogCommerceProducts(productHandlesFor(sections, commerce)),
   ]);
-  const rows = splitRows(products);
+  // ?gift_cutoff=1 previews the post-cutoff gift-post rows (no Restocking cards).
+  const rows = splitRows(withoutRestocking(products, dropsRestockingCards(ownPage, new Date(), query?.gift_cutoff === "1")));
   const sent = letter ? sentLine(post.publishedAt) : null;
   // s20: answer box + sticky mobile bar, only where configured and the post has an answer.
   const answer = !letter && commerce?.reserveAnswer ? post.answer : undefined;

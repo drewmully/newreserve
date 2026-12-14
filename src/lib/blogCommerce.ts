@@ -21,6 +21,7 @@ import type { BlogCategory, BlogSection } from "@/app/blog/posts";
 import { isGiftSeason } from "./giftSeason";
 import { GIFT_SEASON_ORDER_BY_RAW, giftSeasonCutoffEndsAt, isPastGiftSeasonCutoff } from "./gifts/giftSeasonConfig";
 import { GIFT_POST_CUTOFF_NOTIFY_LINE, isPastGiftOrderBy } from "./giftGuideDates";
+import { isRestockOnly } from "./restock";
 
 /** Event `variant` value now that the blocks are the default. */
 export const BLOG_COMMERCE_VARIANT = "live";
@@ -292,6 +293,23 @@ export function isGiftPage(page: MoneyPage): boolean {
 export function primaryMoneyPage(page: MoneyPage, opts: { giftLead: boolean; locked?: boolean }): MoneyPage {
   if (opts.locked) return page;
   return opts.giftLead ? GIFT_LEAD_PAGE : page;
+}
+
+/**
+ * Gift posts (own money page is a gift page) drop Restocking cards from their
+ * product rows after the gift guide's order-by date, through Dec 24 ET, so a
+ * restock ship timeline never sits on a last-minute gift read. A row left
+ * empty is hidden (ProductRow renders nothing for []). `now` defaults to the
+ * render time; /blog/<slug>?gift_cutoff=1 previews it.
+ */
+export function dropsRestockingCards(ownPage: MoneyPage, now: Date = new Date(), forcePastCutoff = false): boolean {
+  if (!isGiftPage(ownPage)) return false;
+  return forcePastCutoff || (isPastGiftOrderBy(now) && isGiftSeason(now));
+}
+
+/** The products left once Restocking cards drop (same check the card uses for its label). */
+export function withoutRestocking<T extends { variants: Parameters<typeof isRestockOnly>[0] }>(products: T[], drop: boolean): T[] {
+  return drop ? products.filter(p => !isRestockOnly(p.variants)) : products;
 }
 
 /** Shop category targets render after the bottom product row; Reserve and gift panels sit before it. */
