@@ -72,8 +72,10 @@ describe("last-minute golf gifts post", () => {
     // Real product and price-tier links stay, so the live in-stock rows keep their handles.
     expect(productHandlesFor(out, BLOG_COMMERCE[SLUG])).toContain("olydoe-merino-ponte-vest");
     for (const href of ["/shop/gifts)", "/shop/gifts/under-100)", "/shop/gifts/100-to-150)", "/shop/gifts/150-to-250)"]) expect(text(out)).toContain(href);
-    // One next step: Gift a Season, even though the gift lead has ended.
-    expect(isGiftLead(AFTER, "2026-12-14")).toBe(false);
+    // One next step: Gift a Season, from the gift lead (s35, last-minute ready)
+    // and, if that is ever switched off, from intentAfterGiftCutoff.
+    expect(isGiftLead(AFTER, "2026-12-14")).toBe(true);
+    expect(isGiftLead(AFTER, "2026-12-14", false)).toBe(false);
     const page = primaryMoneyPage(endIntentFor(SLUG, "Guides", BLOG_COMMERCE[SLUG], AFTER), { giftLead: false });
     expect(page).toBe("gift-season");
     expect(endCopyFor(page).href).toBe("/lp/gift-season");
