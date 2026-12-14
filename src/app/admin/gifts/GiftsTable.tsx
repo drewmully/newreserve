@@ -6,6 +6,7 @@
  */
 
 import { Fragment, useState } from "react";
+import { allMissingSizing, formatMissingSizesList } from "@/lib/gifts/giftSizing";
 
 export interface GiftRow {
   shopify_order_id: string;
@@ -59,6 +60,42 @@ export interface GiftRow {
   recipient_notice_sent_at?: number | null;
   recipient_notice_attempts?: number;
   recipient_notice_overdue?: "past_date" | "today_after_noon" | null;
+  /** Ops flag: any size blank. missing_sizes are display labels. */
+  sizes_incomplete?: boolean;
+  missing_sizes?: string[];
+}
+
+/**
+ * "Sizes incomplete: shoe size, glove hand", or null. The API sets
+ * sizes_incomplete = stored flag || any blank size in the row's sizing.
+ */
+export function sizesIncompleteText(o: Pick<GiftRow, "sizes_incomplete" | "missing_sizes" | "sizing">): string | null {
+  if (!o.sizes_incomplete) return null;
+  const list = o.missing_sizes?.length ? o.missing_sizes : allMissingSizing(o.sizing);
+  return list.length ? `Sizes incomplete: ${formatMissingSizesList(list)}` : "Sizes incomplete";
+}
+
+/** Rows for the "Blank sizes only" toggle. */
+export function filterSizesIncomplete<T extends Pick<GiftRow, "sizes_incomplete">>(orders: T[], only: boolean): T[] {
+  return only ? orders.filter((o) => o.sizes_incomplete) : orders;
+}
+
+/** Count of open gifts with any size blank (whole collection). */
+export function SizesIncompleteBanner({ count }: { count: number | null }) {
+  if (count === null) return null;
+  return (
+    <p
+      data-testid="gift-sizes-incomplete-count"
+      data-count={count}
+      className={
+        count > 0
+          ? "inline-block bg-amber-50 border border-amber-200 text-amber-800 text-sm px-3 py-2 rounded mb-4"
+          : "text-xs text-charcoal/55 mb-4"
+      }
+    >
+      {count > 0 ? `${count} ${count === 1 ? "gift" : "gifts"} with blank sizes` : "Blank sizes: none."}
+    </p>
+  );
 }
 
 /**
@@ -151,6 +188,14 @@ export function GiftsTable({
                         >
                           {o.status.replace(/_/g, " ")}
                         </span>
+                        {sizesIncompleteText(o) ? (
+                          <div
+                            data-testid="sizes-incomplete-badge"
+                            className="mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-800"
+                          >
+                            {sizesIncompleteText(o)}
+                          </div>
+                        ) : null}
                       </td>
                       <td className="px-3 py-2 text-charcoal/80">
                         <div>{o.recipient_first_name ?? "—"}</div>

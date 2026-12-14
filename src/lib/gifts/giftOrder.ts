@@ -22,6 +22,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { randomBytes } from "crypto";
 import type { GiftShipAddress } from "@/lib/gifts/giftSeason";
 import { isRecipientNoticeDue } from "@/lib/gifts/giftRecipientNotice";
+import { awaitingRecipientSizing } from "@/lib/gifts/giftSizing";
 
 export type GiftOrderStatus =
   | "pending_recipient_email"
@@ -329,6 +330,21 @@ export async function getUnsentRecipientNotices(): Promise<
   return snap.docs
     .map((d) => ({ id: d.id, data: d.data() as GiftOrderDoc }))
     .filter(({ data }) => data.gift_kind === "season" && !!data.recipient_notice_on);
+}
+
+/**
+ * Open gifts flagged sizes_incomplete (any size blank), across the whole
+ * collection, for the /admin/gifts count. Single-field equality, so no
+ * composite index. Cancelled and completed gifts are left out: nothing is
+ * left to ship.
+ */
+export async function getSizesIncompleteGifts(): Promise<Array<{ id: string; data: GiftOrderDoc }>> {
+  const snap = await adminDb.collection(COLLECTION).where("sizes_incomplete", "==", true).get();
+  return snap.docs
+    .map((d) => ({ id: d.id, data: d.data() as GiftOrderDoc }))
+    .filter(
+      ({ data }) => data.status !== "cancelled" && data.status !== "completed" && !awaitingRecipientSizing(data)
+    );
 }
 
 /**

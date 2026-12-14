@@ -12,7 +12,12 @@ import type { Metadata } from "next";
 import GiftAddressClient from "@/app/gift-address/[token]/GiftAddressClient";
 import GiftCardView from "@/app/gift-card/[token]/GiftCardView";
 import GiftContinueClient from "@/app/gift-continue/[token]/GiftContinueClient";
-import { GiftsTable, type GiftRow } from "@/app/admin/gifts/GiftsTable";
+import {
+  GiftsTable,
+  NoticeOverdueBanner,
+  SizesIncompleteBanner,
+  type GiftRow,
+} from "@/app/admin/gifts/GiftsTable";
 import { seasonProgress } from "@/lib/gifts/giftSeason";
 import { giftContinueLead } from "@/lib/email/templates/giftRecipient";
 
@@ -146,12 +151,24 @@ export default async function GiftSeasonFixturesPage({
         recipient_first_name: "Jordan",
       }),
       seasonRow("6100000000003", 1, 299, 0, 1, { ship_mode: "to_purchaser", recipient_email: "" }),
+      seasonRow("6100000000004", 2, 550, 0, 1, {
+        ship_mode: "to_recipient",
+        recipient_first_name: "Chris",
+        next_address_line: "Chris Park, 4 Pine Rd, Denver, CO 80202",
+        sizing: { shirt: "M", waist: "32", inseam: '30"', shoe: "", glove_size: "M", glove_hand: "", notes: "" },
+        sizes_incomplete: true,
+        missing_sizes: ["Shoe size (US)", "Glove hand"],
+      }),
     ];
     return (
       <div className="min-h-screen bg-cream">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <h1 className="font-serif text-2xl text-obsidian mb-1">Gift Orders (fixture)</h1>
           <p className="text-xs text-charcoal/55 mb-5">Sample data. Preview only.</p>
+          <div className="flex flex-wrap items-baseline gap-x-4">
+            <NoticeOverdueBanner count={0} />
+            <SizesIncompleteBanner count={rows.filter((r) => r.sizes_incomplete).length} />
+          </div>
           <GiftsTable orders={rows} initiallyExpanded="6100000000002" />
         </div>
       </div>
