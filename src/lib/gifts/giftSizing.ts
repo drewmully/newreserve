@@ -102,6 +102,26 @@ export function allMissingSizing(sizing: unknown): string[] {
   return [...missingSizing(s), ...missingOptionalSizing(s)];
 }
 
+/** Gift statuses where the recipient has not submitted sizing yet. */
+export const PENDING_SIZING_STATUSES: readonly string[] = ["pending_recipient_email", "recipient_emailed"];
+
+/**
+ * The recipient has not sized yet: no sizing object (or no size in it), or
+ * a pending-sizing status. Blank sizes are expected there, not incomplete.
+ * Season gifts are sized by the gifter at checkout, so they never match.
+ */
+export function awaitingRecipientSizing(g: { sizing?: unknown; status?: string | null }): boolean {
+  if (g.status && PENDING_SIZING_STATUSES.includes(g.status)) return true;
+  if (!g.sizing || typeof g.sizing !== "object") return true;
+  const s = sanitizeSizing(g.sizing);
+  return SIZING_FIELDS.every((f) => !s[f.key]);
+}
+
+/** Blank sizes to flag for a gift ([] while awaiting recipient sizing). */
+export function giftBlankSizes(g: { sizing?: unknown; status?: string | null }): string[] {
+  return awaitingRecipientSizing(g) ? [] : allMissingSizing(g.sizing);
+}
+
 /**
  * Admin "N gifts with blank sizes": flagged open gift ids (whole collection)
  * unioned with open rows on the current page whose sizing has blanks.

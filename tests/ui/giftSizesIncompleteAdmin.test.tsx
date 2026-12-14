@@ -9,7 +9,12 @@ import {
   sizesIncompleteText,
   type GiftRow,
 } from "@/app/admin/gifts/GiftsTable";
-import { allMissingSizing, countSizesIncomplete } from "@/lib/gifts/giftSizing";
+import {
+  allMissingSizing,
+  awaitingRecipientSizing,
+  countSizesIncomplete,
+  giftBlankSizes,
+} from "@/lib/gifts/giftSizing";
 
 const FULL = { shirt: "L", waist: "34", inseam: '32"', shoe: "10", glove_size: "ML", glove_hand: "Left", notes: "" };
 const PARTIAL = { ...FULL, shoe: "", glove_hand: "" };
@@ -122,10 +127,31 @@ describe("admin/gifts sizes incomplete", () => {
     expect(countSizesIncomplete([], [])).toBe(0);
   });
 
+  it("no badge while the recipient has not submitted sizing (expected, not incomplete)", () => {
+    // Recurring gift, recipient not sized yet: no sizing object, or a pending status.
+    expect(awaitingRecipientSizing({ sizing: null, status: "sizing_collected" })).toBe(true);
+    expect(awaitingRecipientSizing({ sizing: undefined, status: "errored" })).toBe(true);
+    expect(awaitingRecipientSizing({ sizing: { shirt: "", notes: "" }, status: "sizing_collected" })).toBe(true);
+    expect(awaitingRecipientSizing({ sizing: PARTIAL, status: "pending_recipient_email" })).toBe(true);
+    expect(awaitingRecipientSizing({ sizing: PARTIAL, status: "recipient_emailed" })).toBe(true);
+    expect(giftBlankSizes({ sizing: null, status: "recipient_emailed" })).toEqual([]);
+    expect(giftBlankSizes({ sizing: PARTIAL, status: "pending_recipient_email" })).toEqual([]);
+    // Season gift sized by the gifter keeps the badge.
+    expect(awaitingRecipientSizing({ sizing: PARTIAL, status: "sizing_collected" })).toBe(false);
+    expect(awaitingRecipientSizing({ sizing: PARTIAL, status: "season_active" })).toBe(false);
+    expect(giftBlankSizes({ sizing: PARTIAL, status: "season_active" })).toEqual(["Shoe size (US)", "Glove hand"]);
+    expect(giftBlankSizes({ sizing: FULL, status: "season_active" })).toEqual([]);
+  });
+
   it("admin API computes blanks from sizing for every row, read-only", () => {
     const src = readFileSync(path.resolve(__dirname, "../..", "src/app/api/admin/gifts/route.ts"), "utf8");
-    expect(src).toContain("const missingSizes = allMissingSizing(data.sizing)");
-    expect(src).toContain('sizes_incomplete: data.sizes_incomplete === true || missingSizes.length > 0');
+    expect(src).toContain("const missingSizes = giftBlankSizes(data)");
+    expect(src).toContain(
+      "sizes_incomplete: !awaitingSizing && (data.sizes_incomplete === true || missingSizes.length > 0)"
+    );
+    const order = readFileSync(path.resolve(__dirname, "../..", "src/lib/gifts/giftOrder.ts"), "utf8");
+    const q = order.slice(order.indexOf("export async function getSizesIncompleteGifts"));
+    expect(q.slice(0, q.indexOf("\n}\n"))).toContain("!awaitingRecipientSizing(data)");
     expect(src).toContain("missing_sizes: missingSizes");
     expect(src).toContain("countSizesIncomplete(flaggedIds, orders)");
     expect(src).toContain("sizes_incomplete_count: sizesIncompleteCount");

@@ -22,6 +22,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { randomBytes } from "crypto";
 import type { GiftShipAddress } from "@/lib/gifts/giftSeason";
 import { isRecipientNoticeDue } from "@/lib/gifts/giftRecipientNotice";
+import { awaitingRecipientSizing } from "@/lib/gifts/giftSizing";
 
 export type GiftOrderStatus =
   | "pending_recipient_email"
@@ -341,7 +342,9 @@ export async function getSizesIncompleteGifts(): Promise<Array<{ id: string; dat
   const snap = await adminDb.collection(COLLECTION).where("sizes_incomplete", "==", true).get();
   return snap.docs
     .map((d) => ({ id: d.id, data: d.data() as GiftOrderDoc }))
-    .filter(({ data }) => data.status !== "cancelled" && data.status !== "completed");
+    .filter(
+      ({ data }) => data.status !== "cancelled" && data.status !== "completed" && !awaitingRecipientSizing(data)
+    );
 }
 
 /**
