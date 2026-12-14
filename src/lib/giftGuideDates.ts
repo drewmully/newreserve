@@ -114,3 +114,14 @@ export const GIFT_POST_CUTOFF_NOTIFY_LINE = "Giving it last minute? Email them a
  */
 export const GIFT_UNIVERSAL_FIT_LINE = "A Mully stylist picks for their fit, and size exchanges are free.";
 export const GIFT_POST_CUTOFF_SEASON_SUB = GIFT_UNIVERSAL_FIT_LINE;
+
+/** End of Christmas Day 2026, US Eastern (midnight ET Dec 26). Internal only, never shown. */
+export const GIFT_CHRISTMAS_END = "2026-12-26T05:00:00Z";
+
+/**
+ * Between the order-by date and the end of Christmas Day: copy may lead with
+ * a gift that doesn't depend on single-piece shipping (Gift a Season).
+ */
+export function isPostCutoffGiftWindow(now: Date = new Date()): boolean {
+  return isPastGiftOrderBy(now) && now.getTime() < Date.parse(GIFT_CHRISTMAS_END);
+}

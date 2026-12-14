@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NOW, daysAgo, fulfillment, jsonRes, line, order } from "../fixtures/returnsOrder";
 
 const { checkRateLimitMock, fetchMock, verifyIdTokenMock, userDocMock } = vi.hoisted(() => ({
@@ -46,7 +46,15 @@ async function loadRoute() {
 }
 
 describe("POST /api/returns/lookup", () => {
+  // Fixture orders are dated relative to NOW; pin the clock so the 30-day
+  // return window doesn't expire as the calendar moves on.
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
     delete process.env.SHOPIFY_ADMIN_API_VERSION;
     process.env.SHOPIFY_STORE_DOMAIN = "store.example";
     process.env.SHOPIFY_ADMIN_TOKEN = "admin-token";

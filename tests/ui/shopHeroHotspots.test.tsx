@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShopifyProduct } from "@/lib/shopify";
 import { projectHeroPoint, SHOP_HERO_HOTSPOTS } from "@/lib/shopHeroHotspots";
-import { getSeasonalTheme, getShopPresentation } from "@/app/shop/seasonalTheme";
+import { useRef } from "react";
+import { getSeasonalTheme, getShopPresentation, RETIRED_FALL_HERO } from "@/app/shop/seasonalTheme";
 
 const cart = vi.hoisted(() => ({ add: vi.fn() }));
 vi.mock("@/app/context/MembershipContext", () => ({ useMembership: () => ({ addItemsToCart: cart.add }) }));
@@ -10,6 +11,20 @@ vi.mock("@/app/shop/components/ScrollToTop", () => ({ ScrollToTop: () => null })
 vi.mock("@/app/shop/components/ShopOutfitBuilder", () => ({ ShopOutfitBuilder: () => <section id="outfit" tabIndex={-1} /> }));
 vi.mock("@/app/shop/components/ShopNewsletter", () => ({ ShopNewsletter: () => null }));
 import { ShopLanding } from "@/app/shop/components/ShopLanding";
+import { ShopHeroHotspots } from "@/app/shop/components/ShopHeroHotspots";
+
+// The live storefront hero is a real photo with no hotspot (#437, #461), so
+// the hotspot component is exercised directly with the retired hero's anchor.
+function HotspotHarness() {
+  const image = useRef<HTMLImageElement>(null);
+  return (
+    <>
+      <img ref={image} src="/fall-firepit-desktop.webp" alt="" />
+      <ShopHeroHotspots imageRef={image} hotspot={RETIRED_FALL_HERO.hotspot!} />
+      <section id="outfit" tabIndex={-1} />
+    </>
+  );
+}
 
 const products = SHOP_HERO_HOTSPOTS.map((hotspot, i) => ({
   slug: hotspot.slug, name: i ? "Duckhead Classic Fit Gold School Chino - Khaki" : "Quiet Golf Remy Polo Active Pique",
@@ -58,8 +73,13 @@ describe("image-coordinate hotspots", () => {
     expect(projectHeroPoint({ width: 0, height: 0, naturalWidth: 0, naturalHeight: 0, point: { x: .5, y: .5 } })).toBeNull();
     expect(projectHeroPoint({ width: 400, height: 100, naturalWidth: 400, naturalHeight: 400, point: { x: .5, y: .01 } })).toBeNull();
   });
+  it("leaves the live storefront hero without a hotspot", () => {
+    mount();
+    expect(getShopPresentation(new Date(2026, 8, 30), "").hero.hotspot).toBeNull();
+    expect(screen.queryByRole("link", { name: "Shop the look: build this outfit" })).not.toBeInTheDocument();
+  });
   it("pins a single outfit link to the torso across responsive crops", async () => {
-    const {container}=mount();
+    const {container}=render(<HotspotHarness />);
     const link = await screen.findByRole("link", { name: "Shop the look: build this outfit" });
     expect(link).toHaveAttribute("href","#outfit");
     expect(container.querySelector(".shop-hero-look__products")).toBeNull();
@@ -69,7 +89,7 @@ describe("image-coordinate hotspots", () => {
     expect(parseFloat(link.style.top)).toBeCloseTo(height*.625);
   });
   it("jumps to and focuses the outfit builder instead of opening product options", async () => {
-    const {container}=mount();
+    const {container}=render(<HotspotHarness />);
     const scroll=vi.fn();
     const target=container.querySelector("#outfit") as HTMLElement;
     target.scrollIntoView=scroll;

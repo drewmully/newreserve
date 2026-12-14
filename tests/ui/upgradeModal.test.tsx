@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -7,6 +7,17 @@ import {
 } from "@/lib/shopifyCheckoutOrigin";
 import { SHOPIFY_MEMBERSHIP_PLANS } from "@/lib/membershipConfig";
 import { UpgradeModal } from "@/app/components/UpgradeModal";
+
+// UpgradeModal reads the signed-in shopper from MembershipContext; render it
+// as a signed-out visitor without mounting the real provider.
+vi.mock("@/app/context/MembershipContext", () => ({
+  useMembership: () => ({
+    user: null,
+    subscriptions: null,
+    setTier: vi.fn(),
+    refreshSubscriptionStatus: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
 
 describe("UpgradeModal", () => {
   it("renders plan cards conditionally by current tier", () => {
@@ -62,7 +73,8 @@ describe("UpgradeModal", () => {
 
     await user.click(screen.getByText("Join Reserve Access"));
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // Checkout now awaits the signed-in identity lookup before calling Shopify.
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const [url, requestInit] = fetchMock.mock.calls[0] as [
       string,
       RequestInit,
