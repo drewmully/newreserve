@@ -10,7 +10,7 @@ const createUserMock = vi.fn();
 const generateSignInLinkMock = vi.fn();
 const sendPlainTextMock = vi.fn();
 
-vi.mock("@/lib/email/resend", () => ({ sendPlainText: sendPlainTextMock }));
+vi.mock("@/lib/email/resend", () => ({ sendPlainText: sendPlainTextMock, REPLY_TO: "info@mymully.com" }));
 
 vi.mock("@/app/api/_lib/analytics", () => ({
   dispatchAnalyticsEvent: dispatchAnalyticsEventMock,

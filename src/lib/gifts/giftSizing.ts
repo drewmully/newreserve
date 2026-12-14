@@ -96,6 +96,28 @@ export function isSizingFullyComplete(s: GiftSizing): boolean {
   return isSizingComplete(s) && missingOptionalSizing(s).length === 0;
 }
 
+/** Shopify order tag for gift orders with any size blank (ops flag). */
+export const GIFT_SIZES_INCOMPLETE_TAG = "gift-sizes-incomplete";
+
+/**
+ * True when any size is blank, optional ones included. Drives the
+ * gift-sizes-incomplete order tag and the gift doc's sizes_incomplete flag.
+ */
+export function isGiftSizesIncomplete(sizing: unknown): boolean {
+  return !isSizingFullyComplete(sanitizeSizing(sizing ?? {}));
+}
+
+/**
+ * "shoe size, glove hand": the blank-sizes list format used in emails.
+ * Parentheticals like "(US)" are dropped so lowercasing never yields "(us)".
+ */
+export function formatMissingSizesList(labels: string[]): string {
+  return labels
+    .map((l) => l.replace(/\s*\([^)]*\)/g, "").trim().toLowerCase())
+    .filter(Boolean)
+    .join(", ");
+}
+
 export function requiredSizingCount(s: GiftSizing): { done: number; total: number } {
   const total = REQUIRED_SIZING_FIELDS.length;
   return { done: total - missingSizing(s).length, total };
