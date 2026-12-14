@@ -124,6 +124,14 @@ export interface GiftOrderDoc {
   season_notices_sent?: number[];
   sizing_updated_at?: number | null;
   gifter_confirmation_sent_at?: number | null;
+  /**
+   * Ops flag: any size (optional ones included) is blank. Mirrors the
+   * gift-sizes-incomplete Shopify order tag; cleared when complete sizes
+   * arrive via /api/gifts/submit-address.
+   */
+  sizes_incomplete?: boolean;
+  /** Why the parent order tag could not be written or removed, if so. */
+  sizes_incomplete_tag_error?: string | null;
   /** Opt-in gift note to the recipient: send date (YYYY-MM-DD, New York). */
   recipient_notice_on?: string | null;
   /** New York date the order was placed; same-day notes skip the 7am wait. */
@@ -200,6 +208,7 @@ export async function createGiftOrderDoc(
         | "recipient_notice_on"
         | "recipient_notice_ordered_on"
         | "recipient_notice_sent_at"
+        | "sizes_incomplete"
       >
     >
 ): Promise<void> {

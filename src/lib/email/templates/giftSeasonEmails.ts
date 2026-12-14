@@ -13,6 +13,7 @@
 
 import type { GiftShipMode } from "@/lib/gifts/giftSeason";
 import { GIFT_SEASON_SHIP_WINDOW } from "@/lib/gifts/giftSeasonConfig";
+import { formatMissingSizesList } from "@/lib/gifts/giftSizing";
 
 const SIGN_OFF = "Drew, Founder, Mully";
 
@@ -62,6 +63,14 @@ export interface GifterConfirmationArgs {
   updateUrl: string;
   /** Optional printable card (ship-to-me). */
   giftCardUrl?: string | null;
+  /** Optional sizes left blank (display labels, missingOptionalSizing). */
+  missingSizes?: string[];
+}
+
+/** Gifter confirmation line asking for blank sizes; null when none. */
+export function gifterMissingSizesLine(missing: string[] | null | undefined): string | null {
+  if (!missing?.length) return null;
+  return `A few of their sizes are blank (${formatMissingSizesList(missing)}). Reply with any you know and we'll pass them to the stylist.`;
 }
 
 export function buildGifterConfirmationSubject(): string {
@@ -104,6 +113,9 @@ export function buildGifterConfirmationText(a: GifterConfirmationArgs): string {
     }
     out.push("Sizes or address changed? Update them any time:", a.updateUrl);
   }
+  // Under the order summary, both ship modes; omitted when nothing is blank.
+  const blankLine = gifterMissingSizesLine(a.missingSizes);
+  if (blankLine) out.push("", blankLine);
   if (a.giftCardUrl) {
     out.push("", "Want a card to hand over with it? Print one here:", a.giftCardUrl);
   }
@@ -221,7 +233,7 @@ export function buildSeasonNoticeText(a: SeasonNoticeArgs): string {
     ...(a.shipToLine ? [a.shipToLine] : []),
     "",
     ...(a.missingSizes?.length
-      ? [`A few sizes are still blank (${a.missingSizes.join(", ").toLowerCase()}). Add any you know, or update your address, here before it ships:`]
+      ? [`A few sizes are still blank (${formatMissingSizesList(a.missingSizes)}). Add any you know, or update your address, here before it ships:`]
       : ["Moved or sizes changed? Update them here before it ships:"]),
     a.updateUrl,
     "",
