@@ -14,7 +14,9 @@
 import type { GiftShipMode } from "@/lib/gifts/giftSeason";
 import { GIFT_SEASON_SHIP_WINDOW } from "@/lib/gifts/giftSeasonConfig";
 
-const SIGN_OFF = "Drew, Founder, Mully";
+/** Sign-off for every gift email (Drew's standing rule). */
+export const GIFT_SIGN_OFF = "Drew / CEO, Mully";
+const SIGN_OFF = GIFT_SIGN_OFF;
 
 function seasonsPhrase(n: number): string {
   return n === 1 ? "a season" : `${n} seasons`;
@@ -243,8 +245,6 @@ export interface RecipientNoticeArgs {
 
 /** Sender display name for the recipient gift note (address unchanged). */
 export const RECIPIENT_NOTICE_FROM_NAME = "Drew, CEO @ Mully";
-/** Sign-off for the recipient gift note (the other gift emails keep SIGN_OFF). */
-export const RECIPIENT_NOTICE_SIGN_OFF = "Drew / CEO, Mully";
 
 export function buildRecipientNoticeSubject(
   a: Pick<RecipientNoticeArgs, "purchaserFirstName"> & { seasonsTotal: number }
@@ -284,6 +284,6 @@ export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
     out.push("", "Want to check your sizes or update your address for the next seasons? You can do that here:", a.updateUrl);
   }
   out.push("", "Size exchanges are free.");
-  out.push("", "Questions? Just reply to this email.", "", RECIPIENT_NOTICE_SIGN_OFF);
+  out.push("", "Questions? Just reply to this email.", "", SIGN_OFF);
   return out.join("\n");
 }

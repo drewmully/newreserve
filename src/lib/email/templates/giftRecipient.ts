@@ -5,7 +5,7 @@
  * announcement (immediate, or scheduled via gift_deliver_on).
  */
 
-import { monthDay } from "./giftSeasonEmails";
+import { GIFT_SIGN_OFF, monthDay } from "./giftSeasonEmails";
 
 export interface BuildGiftRecipientEmailArgs {
   recipientFirstName: string | null;
@@ -47,7 +47,7 @@ export function buildGiftRecipientText(args: BuildGiftRecipientEmailArgs): strin
     `Questions? Just reply to this email. It goes straight to me.`,
     "",
     `Welcome to Reserve,`,
-    `Drew · Founder, Mully`,
+    GIFT_SIGN_OFF,
     "",
     ``,
     `Mully Reserve · Quarterly curations for golfers with taste`,
@@ -104,6 +104,6 @@ export function buildGiftContinueText(args: BuildGiftContinueEmailArgs): string 
     "",
     "If not, there's nothing to do. Your gift never renews.",
     "",
-    "Drew, Founder, Mully",
+    GIFT_SIGN_OFF,
   ].join("\n");
 }

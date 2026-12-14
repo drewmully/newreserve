@@ -12,7 +12,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { isAdminIdToken } from "@/lib/adminTokenPolicy";
-import type { GiftOrderDoc } from "@/lib/gifts/giftOrder";
+import { getUnsentRecipientNotices, type GiftOrderDoc } from "@/lib/gifts/giftOrder";
+import { findOverdueRecipientNotices, recipientNoticeOverdueReason } from "@/lib/gifts/giftRecipientNotice";
 import { formatGiftAddress, needsNextAddress, seasonProgress } from "@/lib/gifts/giftSeason";
 
 async function verifyAdmin(request: NextRequest): Promise<void> {
@@ -51,7 +52,16 @@ export async function GET(request: NextRequest) {
       .orderBy("created_at", "desc");
   }
 
+  const now = Date.now();
   const snap = await query.limit(limit).get();
+  // Overdue gift notes across the whole collection (not just this page), so
+  // the banner count matches the daily /api/gifts/notice-health alert.
+  let noticeOverdue: ReturnType<typeof findOverdueRecipientNotices> | null = null;
+  try {
+    noticeOverdue = findOverdueRecipientNotices(await getUnsentRecipientNotices(), now);
+  } catch (err) {
+    console.error("[admin/gifts] notice overdue query failed", err);
+  }
   const orders = snap.docs.map((d) => {
     const data = d.data() as GiftOrderDoc;
     const isSeason = data.gift_kind === "season";
@@ -97,8 +107,18 @@ export async function GET(request: NextRequest) {
       address_request_sent_at: data.address_request_sent_at ?? null,
       address_reminder_sent_at: data.address_reminder_sent_at ?? null,
       gifter_confirmation_sent_at: data.gifter_confirmation_sent_at ?? null,
+      // Opt-in gift note to the recipient.
+      recipient_notice_on: data.recipient_notice_on ?? null,
+      recipient_notice_sent_at: data.recipient_notice_sent_at ?? null,
+      recipient_notice_attempts: data.recipient_notice_attempts ?? 0,
+      recipient_notice_overdue: recipientNoticeOverdueReason(data, now),
     };
   });
 
-  return NextResponse.json({ orders, count: orders.length });
+  return NextResponse.json({
+    orders,
+    count: orders.length,
+    notice_overdue_count: noticeOverdue ? noticeOverdue.length : null,
+    notice_overdue: noticeOverdue ?? [],
+  });
 }

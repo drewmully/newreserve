@@ -19,7 +19,8 @@ export type AlertKind =
   | "unknown_topic"
   | "verification_failed"
   | "reconciler_gap"
-  | "klaviyo_sync_failed";
+  | "klaviyo_sync_failed"
+  | "gift_notice_overdue";
 
 export type AlertSeverity = "info" | "warning" | "critical";
 

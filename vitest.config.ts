@@ -59,6 +59,7 @@ export default defineConfig({
             "tests/lib/giftSizeHistory.test.ts",
             "tests/lib/giftSeasonTiers.test.ts",
             "tests/lib/giftRecipientNotice.test.ts",
+            "tests/lib/giftSignOff.test.ts",
           ],
           environment: "node",
           setupFiles: ["tests/setup/api.setup.ts"],
