@@ -119,7 +119,7 @@ describe("last-minute gift note (Dec 14, 2026)", () => {
   const stored = [{ question: "What is a good last-minute gift for a golfer?", answer: "Gift a Season from Mully." }];
   const Q = "Can I still give Mully Reserve if Christmas is tomorrow?";
   // CRO-approved wording (#510): 1-season gifts can't update sizes later.
-  const A = "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for their fit, and size exchanges are free.";
+  const A = "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for his fit, and size exchanges are free.";
 
   it("appends the Christmas-is-tomorrow Q&A to the post FAQ and its FAQPage JSON-LD, without mutating stored data", () => {
     const sections = [{ heading, paragraphs: [], faq: stored }];

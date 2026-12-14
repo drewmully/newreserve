@@ -90,7 +90,7 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       items: [
         {
           question: "Can I still give Mully Reserve if Christmas is tomorrow?",
-          answer: "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for their fit, and size exchanges are free.",
+          answer: "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for his fit, and size exchanges are free.",
         },
       ],
     },
