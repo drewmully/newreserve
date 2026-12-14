@@ -27,6 +27,8 @@ import { formatSizingLine, sanitizeSizing, sizingLineAttributes } from "@/lib/gi
 export type GiftSeasonEvent =
   | "gift_season_purchased"
   | "gift_season_gifter_confirmation_sent"
+  | "gift_season_recipient_notice_sent"
+  | "gift_season_recipient_notice_failed"
   | "gift_season_address_copied"
   | "gift_season_address_requested"
   | "gift_season_address_reminder_sent"

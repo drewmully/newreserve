@@ -12,6 +12,14 @@
  *
  * Idempotency: a gift order only moves to "recipient_emailed" after the email
  * is sent successfully, so re-runs are safe.
+ *
+ * Gift a Season gift note (opt-in on /lp/gift-season): also sends the
+ * recipient note for season gifts whose recipient_notice_on is today or
+ * earlier in America/New_York and it is 7am or later there (see
+ * isRecipientNoticeDue). recipient_notice_sent_at is stamped only after a
+ * successful send, and Resend gets a per-gift idempotency key. A failure
+ * never changes the gift's status (season dispatch keeps running); it is
+ * retried on the next run up to GIFT_NOTICE_MAX_ATTEMPTS.
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -24,6 +32,7 @@ import {
   getDueGiftOrders,
   updateGiftOrderStatus,
 } from "@/lib/gifts/giftOrder";
+import { sendDueRecipientNotices } from "@/lib/gifts/giftRecipientNoticeSend";
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
@@ -105,11 +114,14 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  const notices = await sendDueRecipientNotices(now, siteOrigin(request));
+
   return NextResponse.json({
     ok: true,
     checked: due.length,
     sent: results.filter((r) => r.ok).length,
     failed: results.filter((r) => !r.ok).length,
     results,
+    recipient_notices: notices,
   });
 }

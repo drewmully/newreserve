@@ -1,7 +1,17 @@
 import { Resend } from "resend";
 import { gatedSend, type SendClass } from "./gate";
 
-export const FROM = "Mully <info@mymully.com>";
+export const FROM_ADDRESS = "info@mymully.com";
+export const FROM = `Mully <${FROM_ADDRESS}>`;
+
+/**
+ * From header for a send. Default is FROM. `fromName` swaps only the display
+ * name (same address); it is quoted so names with "," or "@" stay valid.
+ */
+export function fromHeader(fromName?: string): string {
+  const name = fromName?.replace(/[\r\n"\\]/g, "").trim();
+  return name ? `"${name}" <${FROM_ADDRESS}>` : FROM;
+}
 export const REPLY_TO = "info@mymully.com";
 
 export interface PlainTextEmail {
@@ -72,6 +82,11 @@ export interface PlainTextEmail {
    * in transit.
    */
   disableTracking?: boolean;
+  /**
+   * Optional From display name (address stays FROM_ADDRESS). Omit for the
+   * default "Mully" sender.
+   */
+  fromName?: string;
 }
 
 function getResendClient(): Resend {
@@ -278,7 +293,7 @@ async function deliver(email: PlainTextEmail): Promise<string | null> {
     // first-party UTM rewrite so the URL is delivered byte-for-byte.
     const { data, error } = await resend.emails.send(
       {
-        from: FROM,
+        from: fromHeader(email.fromName),
         replyTo: email.replyTo ?? REPLY_TO,
         to: email.to,
         subject: email.subject,
@@ -308,7 +323,7 @@ async function deliver(email: PlainTextEmail): Promise<string | null> {
 
   const { data, error } = await resend.emails.send(
     {
-      from: FROM,
+      from: fromHeader(email.fromName),
       replyTo: email.replyTo ?? REPLY_TO,
       to: email.to,
       subject: email.subject,
