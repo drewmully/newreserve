@@ -526,6 +526,7 @@ async function persistGiftSeasonOrder(
     // Opt-in gift note; the hourly scheduled-send cron emails it on this
     // New York date (7am or later) and stamps recipient_notice_sent_at.
     recipient_notice_on: g.recipientNoticeOn,
+    recipient_notice_ordered_on: g.recipientNoticeOrderedOn,
     recipient_notice_sent_at: null,
   };
   await createGiftOrderDoc(doc);

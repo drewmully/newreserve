@@ -49,6 +49,9 @@ describe("sendDueRecipientNotices", () => {
     const email = sendPlainText.mock.calls[0][0];
     expect(email.to).toBe("sam@example.com");
     expect(email.idempotencyKey).toBe("gift-season-recipient-notice:9");
+    expect(email.dedupeKey).toBe("gift-season-recipient-notice:9:a1");
+    expect(email.fromName).toBe("Drew, CEO @ Mully");
+    expect(email.subject).toBe("Alex gave you 2 seasons of Mully");
     expect(email.category).toBe("gift_season_recipient_notice");
     expect(email.text).toMatch(/Alex gave you 2 seasons of Mully Reserve/);
     expect(email.text).toMatch(/https:\/\/mymully\.com\/gift-address\/tok123/);
@@ -75,6 +78,22 @@ describe("sendDueRecipientNotices", () => {
     }
     expect(patchGiftOrder).toHaveBeenCalledWith("1", expect.objectContaining({ recipient_notice_attempts: 1 }));
     expect(patchGiftOrder).toHaveBeenCalledWith("2", expect.objectContaining({ recipient_notice_attempts: 2 }));
+  });
+
+  it("after the last attempt: stops, writes last_error for admin/gifts, fires gift_season_error", async () => {
+    sendPlainText.mockRejectedValueOnce(new Error("resend down"));
+    await sendDueRecipientNotices(at, "https://mymully.com", async () => [
+      { id: "3", data: { ...doc, recipient_notice_attempts: 2, last_error: null } },
+    ]);
+    expect(sendPlainText.mock.calls[0][0].dedupeKey).toBe("gift-season-recipient-notice:3:a3");
+    expect(patchGiftOrder).toHaveBeenCalledWith(
+      "3",
+      expect.objectContaining({
+        recipient_notice_attempts: 3,
+        last_error: "Recipient gift note not sent after 3 attempts: resend down",
+      })
+    );
+    expect(captureGiftSeasonEvent).toHaveBeenCalledWith("gift_season_error", "alex@example.com", expect.objectContaining({ stage: "recipient_notice" }));
   });
 
   it("survives a failed query", async () => {

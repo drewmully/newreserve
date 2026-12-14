@@ -16,6 +16,8 @@ import { buildGiftSeasonCart, validateGiftSeasonInput, type GiftSeasonCheckoutIn
 import { readGiftSeasonOrderData } from "@/lib/gifts/giftSeasonOrderData";
 import { EMPTY_SIZING } from "@/lib/gifts/giftSizing";
 import { buildRecipientNoticeSubject, buildRecipientNoticeText } from "@/lib/email/templates/giftSeasonEmails";
+import { GIFT_POST_CUTOFF_NOTIFY_LINE } from "@/lib/giftGuideDates";
+import { fromHeader, FROM } from "@/lib/email/resend";
 import { giftConfirmedSteps } from "@/app/lp/gift-season/confirmed/GiftSeasonConfirmedClient";
 
 // Eastern standard time (UTC-05:00) in December; EDT (UTC-04:00) in summer.
@@ -75,6 +77,34 @@ describe("isRecipientNoticeDue", () => {
   it("past dates are due after 7am, not before", () => {
     expect(isRecipientNoticeDue(doc, est("2026-12-20T03:00:00"))).toBe(false);
     expect(isRecipientNoticeDue(doc, est("2026-12-20T09:00:00"))).toBe(true);
+  });
+  it("same-day order (last minute): due on the next run even before 7am", () => {
+    const sameDay = { ...doc, recipient_notice_ordered_on: "2026-12-17" };
+    // Ordered 1am Dec 17 for Dec 17: the 2:15am run sends it.
+    expect(isRecipientNoticeDue(sameDay, est("2026-12-17T02:15:00"))).toBe(true);
+    // Ordered 11:30pm Dec 16 for Dec 16: the 12:15am Dec 17 run sends it.
+    const lateNight = { ...doc, recipient_notice_on: "2026-12-16", recipient_notice_ordered_on: "2026-12-16" };
+    expect(isRecipientNoticeDue(lateNight, est("2026-12-17T00:15:00"))).toBe(true);
+    expect(isRecipientNoticeDue(lateNight, est("2026-12-16T23:15:00"))).toBe(true);
+  });
+  it("future-dated and pre-order dates keep the 7am rule", () => {
+    // Picked Dec 17 on Dec 15: waits for 7am Dec 17.
+    const ahead = { ...doc, recipient_notice_ordered_on: "2026-12-15" };
+    expect(isRecipientNoticeDue(ahead, est("2026-12-17T00:15:00"))).toBe(false);
+    expect(isRecipientNoticeDue(ahead, est("2026-12-17T06:15:00"))).toBe(false);
+    expect(isRecipientNoticeDue(ahead, est("2026-12-17T07:15:00"))).toBe(true);
+    // Dated before the order (cart left open past midnight): 7am rule.
+    const before = { ...doc, recipient_notice_on: "2026-12-16", recipient_notice_ordered_on: "2026-12-17" };
+    expect(isRecipientNoticeDue(before, est("2026-12-17T01:15:00"))).toBe(false);
+    expect(isRecipientNoticeDue(before, est("2026-12-17T07:15:00"))).toBe(true);
+    // Never before the date itself.
+    expect(isRecipientNoticeDue({ ...doc, recipient_notice_ordered_on: "2026-12-17" }, est("2026-12-16T23:15:00"))).toBe(false);
+  });
+  it("older docs fall back to created_at for the order day", () => {
+    const legacy = { ...doc, created_at: est("2026-12-17T01:00:00") };
+    expect(isRecipientNoticeDue(legacy, est("2026-12-17T02:15:00"))).toBe(true);
+    const earlier = { ...doc, created_at: est("2026-12-15T12:00:00") };
+    expect(isRecipientNoticeDue(earlier, est("2026-12-17T02:15:00"))).toBe(false);
   });
   it("skips sent, cancelled, errored, no-email, non-season and exhausted docs", () => {
     const at = est("2026-12-17T08:00:00");
@@ -156,6 +186,8 @@ describe("orders-paid: recipient_notice_on", () => {
       line_items: [],
     });
     expect(g.recipientNoticeOn).toBe("2026-12-20");
+    expect(g.recipientNoticeOrderedOn).toBe("2026-12-16");
+    expect(readGiftSeasonOrderData({ created_at: orderAt, note_attributes: notes([]), line_items: [] }).recipientNoticeOrderedOn).toBeNull();
   });
   it("null when not opted in or no email; order day (NY) when the date is bad; capped at +60", () => {
     const at = Date.parse(orderAt);
@@ -177,6 +209,7 @@ describe("orders-paid: recipient_notice_on", () => {
     const src = readFileSync(path.resolve(__dirname, "../..", "src/app/api/webhooks/shopify/orders-paid/route.ts"), "utf8");
     expect(src).toMatch(/recipient_notice_on: g\.recipientNoticeOn,/);
     expect(src).toMatch(/recipient_notice_sent_at: null,/);
+    expect(src).toMatch(/recipient_notice_ordered_on: g\.recipientNoticeOrderedOn,/);
   });
 });
 
@@ -190,22 +223,34 @@ describe("recipient gift note email", () => {
     updateUrl: "https://mymully.com/gift-address/tok",
   };
   it("plain and warm, from the purchaser, with the note and season count from data", () => {
-    expect(buildRecipientNoticeSubject(args)).toBe("Alex sent you a gift from Mully");
-    expect(buildRecipientNoticeSubject({ purchaserFirstName: null })).toBe("You have a gift from Mully");
+    expect(buildRecipientNoticeSubject(args)).toBe("Alex gave you 4 seasons of Mully");
+    expect(buildRecipientNoticeSubject({ ...args, seasonsTotal: 1 })).toBe("Alex gave you a season of Mully");
+    expect(buildRecipientNoticeSubject({ purchaserFirstName: null, seasonsTotal: 4 })).toBe("You have a gift from Mully");
     const t = buildRecipientNoticeText(args);
     expect(t).toMatch(/^Hi Sam,/);
     expect(t).toMatch(/Alex gave you 4 seasons of Mully Reserve\./);
     expect(t).toMatch(/A note from Alex:\n\nMerry Christmas, see you on the course\./);
-    expect(t).toMatch(/ships to the address entered at checkout/);
+    expect(t).toMatch(/A Mully stylist picks each season for you, based on your sizes\./);
+    expect(t).not.toMatch(/hand-picked/);
+    expect(t).toMatch(/\nYour first Reserve ships to you\.\n/);
+    expect(t).toMatch(/gift-address\/tok\n\nSize exchanges are free\./);
+    expect(t).toMatch(/Drew \/ CEO, Mully$/);
     expect(t).toMatch(/https:\/\/mymully\.com\/gift-address\/tok/);
-    expect(buildRecipientNoticeText({ ...args, seasonsTotal: 1, updateUrl: null })).toMatch(/gave you a season of Mully Reserve\./);
-    expect(buildRecipientNoticeText({ ...args, shipMode: "to_purchaser" })).toMatch(/ships to Alex, who will give it to you/);
+    const single = buildRecipientNoticeText({ ...args, seasonsTotal: 1, updateUrl: null });
+    expect(single).toMatch(/gave you a season of Mully Reserve\./);
+    expect(single).toMatch(/Size exchanges are free\./);
+    expect(single).not.toMatch(/http/);
+    expect(buildRecipientNoticeText({ ...args, shipMode: "to_purchaser" })).toMatch(/\nAlex will hand you the first one\.\n/);
+    expect(buildRecipientNoticeText({ ...args, purchaserFirstName: null, shipMode: "to_purchaser" })).toMatch(
+      /\nThe person who gave it will hand you the first one\.\n/
+    );
   });
   it("copy rules: no em dashes, no box, no prices, no timelines", () => {
     for (const t of [
       buildRecipientNoticeText(args),
       buildRecipientNoticeText({ ...args, purchaserFirstName: null, giftMessage: null, shipMode: "to_purchaser" }),
       buildRecipientNoticeSubject(args),
+      buildRecipientNoticeSubject({ ...args, seasonsTotal: 1 }),
     ]) {
       expect(t).not.toMatch(/\u2014|--|\bbox(es)?\b|\$\d|\d+ ?(business )?days|arrive|deliver/i);
     }
@@ -231,5 +276,23 @@ describe("LP copy", () => {
     expect(lp).toMatch(/a note on the date you pick/);
     expect(lp).toMatch(/ships to the address you enter at checkout/);
     expect(lp).toMatch(/validateGiftSeasonInput\(input\)/);
+    expect(lp).toMatch(/We let them know it&apos;s theirs\./);
+  });
+  it("post-cutoff hero line: cutoff helper, no dates or prices, tracked", () => {
+    expect(GIFT_POST_CUTOFF_NOTIFY_LINE).toBe("Giving it last minute? Email them a gift note on the day you pick.");
+    expect(GIFT_POST_CUTOFF_NOTIFY_LINE).not.toMatch(/\d|\$|\u2014|\bbox\b/i);
+    expect(lp).toMatch(/isPastGiftOrderBy\(new Date\(now\)\) \?/);
+    expect(lp).toMatch(/data-gift-notify-promo="hero"/);
+    expect(lp).toMatch(/trackEvent\("gift_season_notify_promo_click"/);
+  });
+});
+
+describe("sender override", () => {
+  it("default From is unchanged; fromName keeps the address and is quoted", () => {
+    expect(FROM).toBe("Mully <info@mymully.com>");
+    expect(fromHeader()).toBe(FROM);
+    expect(fromHeader("  ")).toBe(FROM);
+    expect(fromHeader("Drew, CEO @ Mully")).toBe('"Drew, CEO @ Mully" <info@mymully.com>');
+    expect(fromHeader('a"b\r\nc')).toBe('"abc" <info@mymully.com>');
   });
 });

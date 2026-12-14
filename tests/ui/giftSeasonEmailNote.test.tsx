@@ -44,4 +44,28 @@ describe("Gift a Season LP: Email them a gift note", () => {
     expect(trackEvent).toHaveBeenCalledWith("gift_season_notify_toggled", expect.anything());
     vi.useRealTimers();
   });
+
+  it("post-cutoff hero line shows after the order-by date and scrolls to Step 3", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-15T10:00:00-05:00"));
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    render(<GiftSeasonLPClient />);
+    const promo = screen.getByTestId("gift-notify-promo");
+    expect(promo.textContent).toBe("Giving it last minute? Email them a gift note on the day you pick.");
+    expect(promo.getAttribute("data-gift-notify-promo")).toBe("hero");
+    fireEvent.click(promo);
+    expect(trackEvent).toHaveBeenCalledWith("gift_season_notify_promo_click", expect.objectContaining({ properties: expect.objectContaining({ placement: "hero" }) }));
+    expect(scroll).toHaveBeenCalled();
+    expect((scroll.mock.contexts[0] as HTMLElement).getAttribute("data-testid")).toBe("gift-season-details");
+    vi.useRealTimers();
+  });
+
+  it("no hero line before the order-by date", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T10:00:00-05:00"));
+    render(<GiftSeasonLPClient />);
+    expect(screen.queryByTestId("gift-notify-promo")).toBeNull();
+    vi.useRealTimers();
+  });
 });

@@ -241,15 +241,23 @@ export interface RecipientNoticeArgs {
   updateUrl: string | null;
 }
 
-export function buildRecipientNoticeSubject(a: Pick<RecipientNoticeArgs, "purchaserFirstName">): string {
+/** Sender display name for the recipient gift note (address unchanged). */
+export const RECIPIENT_NOTICE_FROM_NAME = "Drew, CEO @ Mully";
+/** Sign-off for the recipient gift note (the other gift emails keep SIGN_OFF). */
+export const RECIPIENT_NOTICE_SIGN_OFF = "Drew / CEO, Mully";
+
+export function buildRecipientNoticeSubject(
+  a: Pick<RecipientNoticeArgs, "purchaserFirstName"> & { seasonsTotal: number }
+): string {
   const from = a.purchaserFirstName?.trim();
-  return from ? `${from} sent you a gift from Mully` : "You have a gift from Mully";
+  if (!from) return "You have a gift from Mully";
+  return `${from} gave you ${seasonsPhrase(a.seasonsTotal)} of Mully`;
 }
 
 /**
  * Plain, warm note to the recipient. Only true claims: who it is from, their
- * note, how many seasons of Mully Reserve, and where the first one ships
- * (the address entered at checkout). No timelines, prices or offers.
+ * note, how many seasons of Mully Reserve, and where the first one goes. No
+ * timelines, prices or offers.
  */
 export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
   const name = a.recipientFirstName?.trim() || "there";
@@ -259,14 +267,14 @@ export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
   const shipLine =
     a.shipMode === "to_purchaser"
       ? from
-        ? `The first one ships to ${from}, who will give it to you.`
-        : "The first one ships to the person who gave it, so they can give it to you."
-      : "The first one ships to the address entered at checkout.";
+        ? `${from} will hand you the first one.`
+        : "The person who gave it will hand you the first one."
+      : "Your first Reserve ships to you.";
   const out = [
     `Hi ${name},`,
     "",
     `${giver} gave you ${seasonsPhrase(a.seasonsTotal)} of Mully Reserve.`,
-    "Each Reserve is hand-picked for you by a Mully stylist.",
+    "A Mully stylist picks each season for you, based on your sizes.",
   ];
   if (note) {
     out.push("", from ? `A note from ${from}:` : "Their note:", "", note);
@@ -275,6 +283,7 @@ export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
   if (a.updateUrl) {
     out.push("", "Want to check your sizes or update your address for the next seasons? You can do that here:", a.updateUrl);
   }
-  out.push("", "Questions? Just reply to this email.", "", SIGN_OFF);
+  out.push("", "Size exchanges are free.");
+  out.push("", "Questions? Just reply to this email.", "", RECIPIENT_NOTICE_SIGN_OFF);
   return out.join("\n");
 }

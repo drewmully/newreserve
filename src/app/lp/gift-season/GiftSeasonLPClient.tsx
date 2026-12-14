@@ -58,6 +58,7 @@ import { SHIP_MODE_COPY, type GiftShipMode } from "@/lib/gifts/giftSeason";
 import { EMPTY_SIZING, requiredSizingCount, type GiftSizing } from "@/lib/gifts/giftSizing";
 import { GiftSizingFields } from "@/app/components/gifts/GiftSizingFields";
 import { giftNoticeDateBounds, newYorkToday } from "@/lib/gifts/giftRecipientNotice";
+import { GIFT_POST_CUTOFF_NOTIFY_LINE, isPastGiftOrderBy } from "@/lib/giftGuideDates";
 import { ShopFooter } from "@/app/shop/components/ShopFooter";
 
 const LP_SOURCE = "lp_gift_season";
@@ -248,6 +249,13 @@ export default function GiftSeasonLPClient({
     }).catch(() => {});
   }
 
+  function openNotifyFromPromo() {
+    trackEvent("gift_season_notify_promo_click", {
+      properties: { placement: "hero", seasons, hero: heroVariant, lp_source: LP_SOURCE },
+    }).catch(() => {});
+    detailsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function toggleNotify(next: boolean) {
     setNotifyRecipient(next);
     // Re-anchor to today (New York) if the picked date is now out of range.
@@ -380,6 +388,18 @@ export default function GiftSeasonLPClient({
                 {HERO_HEADLINE}
               </h1>
               <p className="text-[14px] lg:text-[15px] leading-[1.55] text-[#625e55] mt-2.5 lg:mt-3">{HERO_LINE}</p>
+              {/* After the Christmas order-by date (giftGuideDates): point last-minute buyers at the gift note. */}
+              {isPastGiftOrderBy(new Date(now)) ? (
+                <button
+                  type="button"
+                  onClick={openNotifyFromPromo}
+                  data-testid="gift-notify-promo"
+                  data-gift-notify-promo="hero"
+                  className="mt-2.5 text-left text-[13px] lg:text-[14px] leading-snug text-forest underline underline-offset-4 decoration-forest/40 hover:decoration-forest"
+                >
+                  {GIFT_POST_CUTOFF_NOTIFY_LINE}
+                </button>
+              ) : null}
 
               {/* Mobile: compact full-bleed image, CTA and trust row above the fold. */}
               <div className="lg:hidden">
@@ -655,7 +675,7 @@ export default function GiftSeasonLPClient({
                         <span>
                           <span className="block text-sm text-[#111]">Email them a gift note</span>
                           <span className="block text-[11px] text-charcoal/65 leading-snug mt-0.5">
-                            Giving it last minute? We let them know it is theirs.
+                            Giving it last minute? We let them know it&apos;s theirs.
                           </span>
                         </span>
                       </label>

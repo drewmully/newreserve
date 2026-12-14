@@ -76,6 +76,10 @@ export interface GiftNoticeDocLike {
   recipient_notice_on?: string | null;
   recipient_notice_sent_at?: number | null;
   recipient_notice_attempts?: number | null;
+  /** New York date the order was placed (YYYY-MM-DD). */
+  recipient_notice_ordered_on?: string | null;
+  /** Doc creation (ms); fallback for the order date on older docs. */
+  created_at?: number | null;
 }
 
 /** Stop retrying a note the email gate keeps skipping or that keeps failing. */
@@ -83,8 +87,13 @@ export const GIFT_NOTICE_MAX_ATTEMPTS = 3;
 
 /**
  * True when the season gift's recipient note should go out now: a notice
- * date on or before today in New York, 7am or later there, not sent yet,
- * a recipient email, and a live gift.
+ * date on or before today in New York, not sent yet, a recipient email, and
+ * a live gift. Timing:
+ *   - Dated the same New York day the order was placed (the last-minute
+ *     case): due on the next hourly run, any hour, so an 11:30pm order for
+ *     "today" goes out at 12:15am rather than waiting for 7am.
+ *   - Any other date (picked ahead, or a date before the order day): 7am
+ *     New York or later.
  */
 export function isRecipientNoticeDue(doc: GiftNoticeDocLike, nowMs: number): boolean {
   if (doc.gift_kind !== "season") return false;
@@ -94,7 +103,14 @@ export function isRecipientNoticeDue(doc: GiftNoticeDocLike, nowMs: number): boo
   if (!isIsoDate(doc.recipient_notice_on)) return false;
   if ((doc.recipient_notice_attempts ?? 0) >= GIFT_NOTICE_MAX_ATTEMPTS) return false;
   const ny = newYorkParts(nowMs);
-  return doc.recipient_notice_on <= ny.date && ny.hour >= GIFT_NOTICE_SEND_HOUR;
+  if (doc.recipient_notice_on > ny.date) return false;
+  const orderedOn = isIsoDate(doc.recipient_notice_ordered_on)
+    ? doc.recipient_notice_ordered_on
+    : doc.created_at
+      ? newYorkToday(doc.created_at)
+      : null;
+  if (orderedOn && doc.recipient_notice_on === orderedOn) return true;
+  return ny.hour >= GIFT_NOTICE_SEND_HOUR;
 }
 
 /**

@@ -126,6 +126,8 @@ export interface GiftOrderDoc {
   gifter_confirmation_sent_at?: number | null;
   /** Opt-in gift note to the recipient: send date (YYYY-MM-DD, New York). */
   recipient_notice_on?: string | null;
+  /** New York date the order was placed; same-day notes skip the 7am wait. */
+  recipient_notice_ordered_on?: string | null;
   /** Stamped only after the gift note email is sent. */
   recipient_notice_sent_at?: number | null;
   recipient_notice_attempts?: number;
@@ -196,6 +198,7 @@ export async function createGiftOrderDoc(
         | "sizing"
         | "sizing_collected_at"
         | "recipient_notice_on"
+        | "recipient_notice_ordered_on"
         | "recipient_notice_sent_at"
       >
     >

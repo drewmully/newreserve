@@ -102,5 +102,11 @@ export function giftRestockCopy(weeks: number = GIFT_RESTOCK_WEEKS): string {
  * which is not a delivery claim either, so this line adds none.
  */
 export const GIFT_POST_CUTOFF_SEASON_LINE = "Give a season of Mully Reserve.";
+/**
+ * After the order-by date, /lp/gift-season surfaces the opt-in gift note near
+ * the top (the hero) so a last-minute buyer finds it before Step 3. No dates,
+ * no prices, no delivery claim: the note goes out on the date they pick.
+ */
+export const GIFT_POST_CUTOFF_NOTIFY_LINE = "Giving it last minute? Email them a gift note on the day you pick.";
 export const GIFT_POST_CUTOFF_SEASON_SUB =
   "A Mully stylist picks for their fit, and they can update their sizes before each season.";
