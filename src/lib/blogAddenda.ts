@@ -422,7 +422,7 @@ export const GIFT_CUTOFF_ADDENDA: Record<string, GiftCutoffAddendum[]> = {
       throughChristmas: true,
       heading: "The gift that isn't one package",
       paragraphs: [
-        "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, and season 1 ships once your order is placed. On the day, tell him a season of Mully Reserve is coming, picked by a Mully stylist for his fit.",
+        "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, and season 1 ships once your order is placed. Choose Email them a gift note and we email him on the day you pick.",
       ],
     },
     {
