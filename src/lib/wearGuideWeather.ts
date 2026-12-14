@@ -237,7 +237,13 @@ export const WEATHER_GUIDES: WearGuide[] = [
           "Bottoms: pants. Shorts start to make sense closer to 60.",
         ],
       },
-      { heading: "The full system", paragraphs: [SYSTEM_PARA] },
+      {
+        heading: "The full system",
+        paragraphs: [
+          SYSTEM_PARA,
+          "55 is a typical spring morning. For a week that swings from the 40s to the 70s, our guide to [spring golf outfits by temperature](/blog/what-to-wear-golfing-in-spring) sets the layers for each one.",
+        ],
+      },
     ],
     outfit: {
       heading: "A 55 degree outfit, in stock now",
@@ -298,6 +304,7 @@ export const WEATHER_GUIDES: WearGuide[] = [
         heading: "Picking rain gear",
         paragraphs: [
           "Full rain suits are a category of their own. Our [golf rain gear guide](/blog/best-golf-rain-gear-for-spring-2026) covers how to pick a rain jacket and rain pants.",
+          "Spring rounds often bring a shower, a cold start and a warm finish in the same day. Our [spring golf layering guide](/blog/what-to-wear-golfing-in-spring) covers wind, rain and the clubhouse together.",
         ],
       },
     ],
@@ -362,7 +369,13 @@ export const WEATHER_GUIDES: WearGuide[] = [
           "Head: a fitted cap that stays on, or a beanie if it's cold.",
         ],
       },
-      { heading: "The full system", paragraphs: [SYSTEM_PARA] },
+      {
+        heading: "The full system",
+        paragraphs: [
+          SYSTEM_PARA,
+          "For breezy spring rounds that start cold and finish warm, our guide to [what to wear golfing in spring](/blog/what-to-wear-golfing-in-spring) puts the wind, rain and clubhouse layers in one place.",
+        ],
+      },
     ],
     outfit: {
       heading: "A windy round outfit, in stock now",

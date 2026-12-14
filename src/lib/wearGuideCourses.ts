@@ -158,6 +158,7 @@ export const DRESS_CODE_GUIDES: WearGuide[] = [
         paragraphs: [
           "Spyglass Hill Golf Course is one of the Pebble Beach Resorts courses, and the resort's FAQ applies one dress code to all of its golf facilities except The Hay. So the Spyglass rules are the Pebble Beach rules: a golf shirt, equivalent outerwear, and shorts or pants that are not denim, cargo or sweats.",
           "Spyglass sits in the pines and Pebble runs along the water, so plan for one more layer on the morning tee than the forecast suggests.",
+          "Planning a spring trip? Our [spring golf layering guide](/blog/what-to-wear-golfing-in-spring) sets the layers for each temperature, from a cold first tee to a warm back nine.",
         ],
       },
       {

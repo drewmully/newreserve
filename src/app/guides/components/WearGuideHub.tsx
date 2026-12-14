@@ -8,6 +8,9 @@ import { WearGuideTracker } from "./WearGuideTracker";
 import "@/app/shop/components/shop-category-landing.css";
 import "./wear-guides.css";
 
+/** s34: the spring layering post, linked in context from the weather hub. */
+export const SPRING_GUIDE_HREF = "/blog/what-to-wear-golfing-in-spring";
+
 export function hubMetadata(kind: GuideKind): Metadata {
   const hub = hubFor(kind);
   return {
@@ -55,6 +58,13 @@ export function WearGuideHub({ kind }: { kind: GuideKind }) {
               </Link>
             ))}
           </div>
+          {kind === "weather" && (
+            <p className="wear-guide__hub-note mt-10" data-hub-spring-link>
+              Spring weeks can swing from the 40s to the 70s. Our guide to{" "}
+              <Link href={SPRING_GUIDE_HREF} className="shop-text-link">what to wear golfing in spring</Link>{" "}
+              covers each temperature, plus wind and rain.
+            </p>
+          )}
           <nav className="shop-support-links wear-guide__related mt-12" aria-label="Related">
             <Link href={other.path} className="shop-text-link">{other.label} &rarr;</Link>
             <Link href="/blog/what-to-wear-private-golf-club-dress-code" className="shop-text-link">Private club? Read the unspoken rules &rarr;</Link>
