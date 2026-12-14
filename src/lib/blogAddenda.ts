@@ -406,9 +406,9 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
  * (isPastGiftOrderBy, giftGuideDates.ts), checked on every render (/blog/[slug]
  * is force-dynamic). They run after BLOG_ADDENDA. The "give it now" lead
  * stops after Christmas Day; the dated lines stay removed. No dates, no delivery
- * promise: Gift a Season has no recipient email at purchase, so the copy says
- * only what checkout does (the giver adds sizes and a note, season 1 ships
- * once the order is placed).
+ * promise for the Reserve itself: the copy says only what checkout does (the
+ * giver adds sizes and a gift message, and can opt in to "Email them a gift
+ * note" (#506), which emails the recipient on the date they pick).
  */
 export type GiftCutoffAddendum = (BlogAddendum | BlogRewrite) & {
   /** Only through Christmas Day (isPostCutoffGiftWindow); otherwise from the cutoff on. */
@@ -422,7 +422,7 @@ export const GIFT_CUTOFF_ADDENDA: Record<string, GiftCutoffAddendum[]> = {
       throughChristmas: true,
       heading: "The gift that isn't one package",
       paragraphs: [
-        "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, and season 1 ships once your order is placed. Choose Email them a gift note and we email him on the day you pick.",
+        "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, then choose Email them a gift note and we email him on the day you pick.",
       ],
     },
     {

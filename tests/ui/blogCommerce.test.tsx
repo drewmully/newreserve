@@ -149,8 +149,9 @@ describe("blog commerce config", () => {
     const gift = END_COPY["gift-season"];
     expect(gift.href).toBe("/lp/gift-season");
     expect(gift.body).toMatch(/Mully stylist/);
-    expect(gift.body).toMatch(/You pay once, it never renews/);
-    expect(gift.body).toMatch(/size exchanges are free/);
+    expect(gift.body).toMatch(/You pay once, and it never renews/);
+    expect(gift.body).toContain("A Mully stylist picks for their fit, and size exchanges are free.");
+    expect(gift.body).not.toMatch(/update (his|their) sizes/);
     expect(gift.body.toLowerCase()).not.toMatch(/reveal|ship|arriv|christmas/);
   });
 

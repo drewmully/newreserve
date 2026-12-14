@@ -283,7 +283,7 @@ export function giftGuideFaqs(now: Date = new Date()): GiftFaq[] {
     },
     {
       q: "Is a gift subscription better than a single item?",
-      a: "A single piece is something to open on the day. Gift a Season keeps arriving long after the holidays, a new edit each season. If you are unsure of his size, pick his usual one: he can update his sizes before each season.",
+      a: "A single piece is something to open on the day. Gift a Season keeps arriving long after the holidays, a new edit each season. If you are unsure of his size, pick his usual one. A Mully stylist picks for their fit, and size exchanges are free.",
     },
     shipping,
     {
