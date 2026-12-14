@@ -266,11 +266,10 @@ export function endIntentFor(slug: string, category: BlogCategory | null, entry?
 export const GIFT_LEAD_PAGE: MoneyPage = "gift-season";
 
 /**
- * True since the last-minute gift path shipped (#506: "Email them a gift
- * note" on a date the buyer picks), so Gift a Season keeps leading after the
- * order-by cutoff through the end of the seasonal window (Dec 24 ET).
+ * Flip to true once the last-minute gift path ships (email-the-gift and a
+ * gift date), so Gift a Season can keep leading after the order-by cutoff.
  */
-export const GIFT_SEASON_LAST_MINUTE_READY: boolean = true;
+export const GIFT_SEASON_LAST_MINUTE_READY: boolean = true; // 2026-12-14: email-the-gift live (#506)
 
 export function isGiftLead(
   now: Date = new Date(),

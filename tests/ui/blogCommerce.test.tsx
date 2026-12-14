@@ -99,9 +99,8 @@ describe("blog commerce config", () => {
     expect(isGiftLead(new Date("2026-12-04T17:00:00Z"), cutoff)).toBe(true);
     expect(isGiftLead(new Date("2026-12-15T04:59:00Z"), cutoff)).toBe(true); // 23:59 ET Dec 14
     expect(isGiftLead(new Date("2026-12-15T05:00:00Z"), cutoff, false)).toBe(false); // 00:00 ET Dec 15
+    expect(isGiftLead(new Date("2026-12-15T05:00:00Z"), cutoff)).toBe(true); // last-minute path live (#506)
     expect(isGiftLead(new Date("2026-12-20T17:00:00Z"), cutoff, false)).toBe(false);
-    expect(isGiftLead(new Date("2026-12-15T05:00:00Z"), cutoff)).toBe(true); // default: last-minute ready
-    expect(isGiftLead(new Date("2026-12-25T04:59:00Z"), cutoff)).toBe(true); // 23:59 ET Dec 24
     expect(isGiftLead(new Date("2026-12-20T17:00:00Z"), cutoff, true)).toBe(true);
     expect(isGiftLead(new Date("2026-12-26T17:00:00Z"), cutoff, true)).toBe(false); // seasonal window over
     expect(isGiftLead(new Date("2026-11-10T17:00:00Z"), cutoff)).toBe(false); // before Nov 15

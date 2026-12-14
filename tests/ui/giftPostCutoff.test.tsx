@@ -110,9 +110,9 @@ describe("Gift a Season (/lp/gift-season) and blog gift lead", () => {
   it("FAQ JSON-LD never carries the timing answer", () => {
     expect(JSON.stringify(giftFaqJsonLd())).not.toMatch(STALE);
   });
-  it("blog gift lead stops after the cutoff unless the last-minute path is ready", () => {
+  it("blog gift lead stops after the cutoff unless last-minute is ready, and keeps leading now that it is", () => {
     expect(isGiftLead(BEFORE, raw)).toBe(true);
     expect(isGiftLead(AFTER, raw, false)).toBe(false);
-    expect(isGiftLead(AFTER, raw)).toBe(true); // GIFT_SEASON_LAST_MINUTE_READY (#506 gift note)
+    expect(isGiftLead(AFTER, raw)).toBe(true);
   });
 });

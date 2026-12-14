@@ -74,15 +74,15 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       paragraphs: ["Need something small that needs no size? Start with the [golf stocking stuffers](/shop/gifts/under-100#stocking-stuffers) in our gifts under $100."],
     },
     // 2026-12-14: last-minute path (#506 gift note). Claims match /lp/gift-season:
-    // the note is emailed on the date the buyer picks; sizes can be updated
-    // before each season. No delivery or shipping timing.
+    // the note is emailed on the date the buyer picks; stylist picks for fit,
+    // free size exchanges (CRO wording, #510). No delivery or shipping timing.
     {
       kind: "faq",
       heading: "Last-minute golf gift questions",
       items: [
         {
           question: "Can I still give Mully Reserve if Christmas is tomorrow?",
-          answer: "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day, and they can update their sizes before each season.",
+          answer: "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for their fit, and size exchanges are free.",
         },
       ],
     },

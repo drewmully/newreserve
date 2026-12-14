@@ -119,6 +119,8 @@ describe("last-minute gift note (Dec 14, 2026)", () => {
   const heading = "Last-minute golf gift questions";
   const stored = [{ question: "What is a good last-minute gift for a golfer?", answer: "Gift a Season from Mully." }];
   const Q = "Can I still give Mully Reserve if Christmas is tomorrow?";
+  // CRO-approved wording (#510): 1-season gifts can't update sizes later.
+  const A = "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for their fit, and size exchanges are free.";
 
   it("closing keeps the stored line and adds the /lp/gift-season last-minute line", () => {
     const closing = BLOG_POST_OVERRIDES[slug]?.closing ?? "";
@@ -139,7 +141,7 @@ describe("last-minute gift note (Dec 14, 2026)", () => {
     expect(ld.mainEntity[1]).toEqual({
       "@type": "Question",
       name: Q,
-      acceptedAnswer: { "@type": "Answer", text: faqs[1].answer },
+      acceptedAnswer: { "@type": "Answer", text: A },
     });
   });
 
@@ -150,5 +152,6 @@ describe("last-minute gift note (Dec 14, 2026)", () => {
     expect(text).not.toMatch(/[\u2013\u2014]/);
     expect(text).not.toMatch(/\bbox\b|no reveal|cancel|business days|ships? (by|in)|arrive|by Christmas|\$\d/i);
     expect(text).toContain("Email them a gift note");
+    expect(text).not.toMatch(/update (their|his) sizes/i);
   });
 });

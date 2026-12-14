@@ -35,10 +35,13 @@ describe("getShopPhase", () => {
     expect(getShopPhase(et(2026, 7, 1), "nonsense")).toBe("summer");
   });
 
-  it("holiday presentation uses the winter hero, evergreen bar and frost heading", () => {
+  it("holiday presentation uses the real course hero, evergreen bar and frost heading", () => {
     const p = getShopPresentation(et(2026, 12, 1), "");
     expect(p.editName).toBe("holiday");
-    expect(p.hero.desktop).toContain("winter-frost-vest");
+    // AI-styled winter-frost hero retired for a real Mully photo (#437, #461).
+    expect(p.hero.desktop).toBe("/shop-redesign/lifestyle/loch-green-desktop.webp");
+    expect(p.hero.desktop).not.toContain("winter-frost");
+    expect(p.hero.hotspot).toBeNull();
     expect(p.barColor).toBe("#1F3A2E");
     expect(p.outfitHeading).toBe("Built for the frost delay.");
     expect(p.hero.alt).not.toMatch(/[\u2014\u2013]/);
