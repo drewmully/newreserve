@@ -20,7 +20,7 @@ describe("wear guide seeding links", () => {
   for (const slug of SEEDED) {
     it(`${slug}: links at least one guide, and every guide link resolves`, () => {
       const adds = BLOG_ADDENDA[slug] ?? [];
-      const paras = adds.flatMap((a) => (a.kind === "section" ? a.section.paragraphs : a.paragraphs));
+      const paras = adds.flatMap((a) => (a.kind === "section" ? a.section.paragraphs : a.kind === "faq" ? a.items.map((f) => f.answer) : a.paragraphs));
       const links = paras.flatMap(guideLinks);
       expect(links.length).toBeGreaterThan(0);
       for (const l of links) expect(KNOWN.has(l), l).toBe(true);
