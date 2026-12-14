@@ -352,6 +352,17 @@ export function splitRows<T extends { slug: string }>(products: T[]): { top: T[]
   return { top, bottom };
 }
 
+/**
+ * Gift-cutoff rows (dropsRestockingCards): the bottom row shows only cards the
+ * top row did not, and is hidden (empty) rather than repeating the top row.
+ * Everywhere else splitRows' refill behaviour stays as is.
+ */
+export function splitRowsNoRepeat<T extends { slug: string }>(products: T[]): { top: T[]; bottom: T[] } {
+  const { top } = splitRows(products);
+  const shown = new Set(top.map(p => p.slug));
+  return { top, bottom: products.filter(p => !shown.has(p.slug)).slice(0, ROW_BOTTOM_MAX) };
+}
+
 /* ─── Copy ──────────────────────────────────────────────────────────────── */
 
 export const ROW_COPY = {

@@ -11,7 +11,7 @@ import { MullyboxNudge } from "../../components/MullyboxPromo";
 import { InlineText } from "../InlineText";
 import { GiftSeasonLink } from "../GiftSeasonLink";
 import { canonical } from "@/lib/seo";
-import { BLOG_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows, withoutRestocking } from "@/lib/blogCommerce";
+import { BLOG_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows, splitRowsNoRepeat, withoutRestocking } from "@/lib/blogCommerce";
 import { letterMoneyPage } from "@/lib/letterIssues";
 import { ANSWER_BOX_ID, EndPanel, LetterEndCard, ProductRow, ReserveAnswerBox, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
 import { BlogStickyCta } from "../commerce/BlogStickyCta";
@@ -62,7 +62,10 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
     getBlogCommerceProducts(productHandlesFor(sections, commerce)),
   ]);
   // ?gift_cutoff=1 previews the post-cutoff gift-post rows (no Restocking cards).
-  const rows = splitRows(withoutRestocking(products, dropsRestockingCards(ownPage, new Date(), query?.gift_cutoff === "1")));
+  const dropRestocking = dropsRestockingCards(ownPage, new Date(), query?.gift_cutoff === "1");
+  const kept = withoutRestocking(products, dropRestocking);
+  // After the gift cutoff the bottom row never repeats top-row cards (hidden if nothing new).
+  const rows = dropRestocking ? splitRowsNoRepeat(kept) : splitRows(kept);
   const sent = letter ? sentLine(post.publishedAt) : null;
   // s20: answer box + sticky mobile bar, only where configured and the post has an answer.
   const answer = !letter && commerce?.reserveAnswer ? post.answer : undefined;
