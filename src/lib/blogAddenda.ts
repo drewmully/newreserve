@@ -7,6 +7,7 @@
  * Only same-site paths starting with "/" become links.
  */
 import type { BlogSection } from "@/app/blog/posts";
+import { isPastGiftOrderBy, isPostCutoffGiftWindow } from "@/lib/giftGuideDates";
 
 export type BlogAddendum =
   /** Append paragraphs to the end of an existing section, matched by heading. */
@@ -14,7 +15,15 @@ export type BlogAddendum =
   /** Insert a new section after an existing heading (or at the end if null). */
   | { kind: "section"; after: string | null; section: BlogSection }
   /** Replace every paragraph of an existing section, matched by heading. */
-  | { kind: "replace"; heading: string; paragraphs: string[] };
+  | { kind: "replace"; heading: string; paragraphs: string[] }
+  /** Insert paragraphs at the start of an existing section, matched by heading. */
+  | { kind: "prepend"; heading: string; paragraphs: string[] };
+
+/**
+ * Swap one exact phrase inside a section's paragraphs (live row text stays
+ * as is otherwise). `to: ""` removes it; a no-op when the phrase is absent.
+ */
+export type BlogRewrite = { kind: "rewrite"; heading: string; from: string; to: string };
 
 /** One row of a scannable comparison table. Cells support [label](url) links. */
 export interface BlogComparisonRow {
@@ -392,6 +401,39 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
  * whose body is Shopify HTML. Each paragraph renders after the body and
  * supports the same [label](/internal-path) syntax.
  */
+/**
+ * s33: addenda applied only after the gift guide's Christmas order-by date
+ * (isPastGiftOrderBy, giftGuideDates.ts), checked on every render (/blog/[slug]
+ * is force-dynamic). They run after BLOG_ADDENDA. The "give it now" lead
+ * stops after Christmas Day; the dated lines stay removed. No dates, no delivery
+ * promise: Gift a Season has no recipient email at purchase, so the copy says
+ * only what checkout does (the giver adds sizes and a note, season 1 ships
+ * once the order is placed).
+ */
+export type GiftCutoffAddendum = (BlogAddendum | BlogRewrite) & {
+  /** Only through Christmas Day (isPostCutoffGiftWindow); otherwise from the cutoff on. */
+  throughChristmas?: boolean;
+};
+
+export const GIFT_CUTOFF_ADDENDA: Record<string, GiftCutoffAddendum[]> = {
+  "last-minute-golf-gifts": [
+    {
+      kind: "prepend",
+      throughChristmas: true,
+      heading: "The gift that isn't one package",
+      paragraphs: [
+        "Past the Christmas shipping cutoff? [Gift a Season](/lp/gift-season) is the gift to give now. Add his sizes and a gift message when you order, and season 1 ships once your order is placed. On the day, tell him a season of Mully Reserve is coming, picked by a Mully stylist for his fit.",
+      ],
+    },
+    {
+      kind: "rewrite",
+      heading: "Fast picks from the gift guide",
+      from: " Pieces marked Restocking may not arrive by Christmas, so skip those if timing matters. Check the order-by date at the top of the gift guide before you order a piece for under the tree.",
+      to: "",
+    },
+  ],
+};
+
 export const ARCHIVE_ADDENDA: Record<string, string[]> = {
   // s10: gift guide links.
   "the-fix-heres-how-to-finally-stop-hitting-the-ball-off-the-hosel": [
@@ -557,9 +599,12 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
   },
 };
 
-export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection[] {
-  const adds = BLOG_ADDENDA[slug];
-  if (!adds?.length) return sections;
+export function applyAddenda(slug: string, sections: BlogSection[], now: Date = new Date()): BlogSection[] {
+  const cutoff = isPastGiftOrderBy(now)
+    ? (GIFT_CUTOFF_ADDENDA[slug] ?? []).filter((a) => !a.throughChristmas || isPostCutoffGiftWindow(now))
+    : [];
+  const adds: Array<BlogAddendum | BlogRewrite> = [...(BLOG_ADDENDA[slug] ?? []), ...cutoff];
+  if (!adds.length) return sections;
   let out = sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs] }));
   for (const a of adds) {
     if (a.kind === "append") {
@@ -568,6 +613,12 @@ export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection
     } else if (a.kind === "replace") {
       const target = out.find((s) => s.heading === a.heading);
       if (target) target.paragraphs = [...a.paragraphs];
+    } else if (a.kind === "prepend") {
+      const target = out.find((s) => s.heading === a.heading);
+      if (target) target.paragraphs.unshift(...a.paragraphs);
+    } else if (a.kind === "rewrite") {
+      const target = out.find((s) => s.heading === a.heading);
+      if (target) target.paragraphs = target.paragraphs.map((p) => p.split(a.from).join(a.to)).filter((p) => p.trim());
     } else {
       // Copy the coded section so a later "append" never mutates BLOG_ADDENDA
       // (it would grow the shared constant on every server render).
