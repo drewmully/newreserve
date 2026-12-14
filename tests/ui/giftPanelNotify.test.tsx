@@ -16,7 +16,7 @@ import { BlogCommerceProvider } from "@/app/blog/commerce/BlogCommerceClient";
 
 const BEFORE = new Date("2026-12-14T17:00:00Z");
 const AFTER = new Date("2026-12-15T06:00:00Z");
-const BASE = "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and he can update his sizes before each season.";
+const BASE = "Picked by a Mully stylist in the sizes you choose. You pay once, it never renews, and size exchanges are free.";
 const NOTE = "Giving it last minute? Email them a gift note on the day you pick.";
 
 afterEach(() => { vi.useRealTimers(); });
