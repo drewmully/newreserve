@@ -6,7 +6,8 @@
  * Paragraph text supports one inline syntax: [label](/internal-path).
  * Only same-site paths starting with "/" become links.
  */
-import type { BlogSection } from "@/app/blog/posts";
+import type { BlogFaq, BlogSection } from "@/app/blog/posts";
+import { GIFT_POST_CUTOFF_NOTIFY_LINE } from "@/lib/giftGuideDates";
 
 export type BlogAddendum =
   /** Append paragraphs to the end of an existing section, matched by heading. */
@@ -14,7 +15,9 @@ export type BlogAddendum =
   /** Insert a new section after an existing heading (or at the end if null). */
   | { kind: "section"; after: string | null; section: BlogSection }
   /** Replace every paragraph of an existing section, matched by heading. */
-  | { kind: "replace"; heading: string; paragraphs: string[] };
+  | { kind: "replace"; heading: string; paragraphs: string[] }
+  /** Append Q&As to an existing section's FAQ (also emitted as FAQPage JSON-LD). */
+  | { kind: "faq"; heading: string; items: BlogFaq[] };
 
 /** One row of a scannable comparison table. Cells support [label](url) links. */
 export interface BlogComparisonRow {
@@ -69,6 +72,19 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
       kind: "append",
       heading: "Fast picks from the gift guide",
       paragraphs: ["Need something small that needs no size? Start with the [golf stocking stuffers](/shop/gifts/under-100#stocking-stuffers) in our gifts under $100."],
+    },
+    // 2026-12-14: last-minute path (#506 gift note). Claims match /lp/gift-season:
+    // the note is emailed on the date the buyer picks; sizes can be updated
+    // before each season. No delivery or shipping timing.
+    {
+      kind: "faq",
+      heading: "Last-minute golf gift questions",
+      items: [
+        {
+          question: "Can I still give Mully Reserve if Christmas is tomorrow?",
+          answer: "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day, and they can update their sizes before each season.",
+        },
+      ],
     },
   ],
   // s09: answer "brands like peter millar" in the Greyson vs. Peter Millar post.
@@ -403,6 +419,11 @@ export const ARCHIVE_ADDENDA: Record<string, string[]> = {
 };
 
 export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
+  // 2026-12-14: stored closing kept verbatim, plus the /lp/gift-season
+  // last-minute line, right above the Gift a Season end panel.
+  "last-minute-golf-gifts": {
+    closing: `Short on time? Give the seasons and let a Mully stylist handle the rest: [Gift a Season](/lp/gift-season). ${GIFT_POST_CUTOFF_NOTIFY_LINE}`,
+  },
   // 2026-12 money pages: the end panel is the one next step, so the
   // closings drop the mymully.com/onboarding pitch.
   "greyson-vs-peter-millar-golf-comparison": {
@@ -560,7 +581,8 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
 export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection[] {
   const adds = BLOG_ADDENDA[slug];
   if (!adds?.length) return sections;
-  let out = sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs] }));
+  // Copy paragraphs and faq so no addendum mutates the cached post data.
+  let out = sections.map((s) => ({ ...s, paragraphs: [...s.paragraphs], ...(s.faq ? { faq: [...s.faq] } : {}) }));
   for (const a of adds) {
     if (a.kind === "append") {
       const target = out.find((s) => s.heading === a.heading);
@@ -568,6 +590,9 @@ export function applyAddenda(slug: string, sections: BlogSection[]): BlogSection
     } else if (a.kind === "replace") {
       const target = out.find((s) => s.heading === a.heading);
       if (target) target.paragraphs = [...a.paragraphs];
+    } else if (a.kind === "faq") {
+      const target = out.find((s) => s.heading === a.heading);
+      if (target) target.faq = [...(target.faq ?? []), ...a.items];
     } else {
       // Copy the coded section so a later "append" never mutates BLOG_ADDENDA
       // (it would grow the shared constant on every server render).
