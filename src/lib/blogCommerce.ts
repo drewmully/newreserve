@@ -269,7 +269,7 @@ export const GIFT_LEAD_PAGE: MoneyPage = "gift-season";
  * Flip to true once the last-minute gift path ships (email-the-gift and a
  * gift date), so Gift a Season can keep leading after the order-by cutoff.
  */
-export const GIFT_SEASON_LAST_MINUTE_READY: boolean = false;
+export const GIFT_SEASON_LAST_MINUTE_READY: boolean = true; // 2026-12-14: email-the-gift live (#506)
 
 export function isGiftLead(
   now: Date = new Date(),
