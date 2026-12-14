@@ -7,7 +7,6 @@
  * Only same-site paths starting with "/" become links.
  */
 import type { BlogFaq, BlogSection } from "@/app/blog/posts";
-import { GIFT_POST_CUTOFF_NOTIFY_LINE } from "@/lib/giftGuideDates";
 
 export type BlogAddendum =
   /** Append paragraphs to the end of an existing section, matched by heading. */
@@ -419,11 +418,6 @@ export const ARCHIVE_ADDENDA: Record<string, string[]> = {
 };
 
 export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
-  // 2026-12-14: stored closing kept verbatim, plus the /lp/gift-season
-  // last-minute line, right above the Gift a Season end panel.
-  "last-minute-golf-gifts": {
-    closing: `Short on time? Give the seasons and let a Mully stylist handle the rest: [Gift a Season](/lp/gift-season). ${GIFT_POST_CUTOFF_NOTIFY_LINE}`,
-  },
   // 2026-12 money pages: the end panel is the one next step, so the
   // closings drop the mymully.com/onboarding pitch.
   "greyson-vs-peter-millar-golf-comparison": {

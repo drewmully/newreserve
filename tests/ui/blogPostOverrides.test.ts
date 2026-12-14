@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { applyAddenda, BLOG_ADDENDA, BLOG_POST_OVERRIDES } from "@/lib/blogAddenda";
 import { faqPageJsonLd, faqsFor } from "@/lib/blogFaq";
-import { GIFT_POST_CUTOFF_NOTIFY_LINE } from "@/lib/giftGuideDates";
 
 function overrideText(slug: string): string {
   const o = BLOG_POST_OVERRIDES[slug] ?? {};
@@ -122,12 +121,6 @@ describe("last-minute gift note (Dec 14, 2026)", () => {
   // CRO-approved wording (#510): 1-season gifts can't update sizes later.
   const A = "Yes. Order Gift a Season and choose 'Email them a gift note' with the date you want. We email them a note that day. A Mully stylist picks for their fit, and size exchanges are free.";
 
-  it("closing keeps the stored line and adds the /lp/gift-season last-minute line", () => {
-    const closing = BLOG_POST_OVERRIDES[slug]?.closing ?? "";
-    expect(closing).toBe(`Short on time? Give the seasons and let a Mully stylist handle the rest: [Gift a Season](/lp/gift-season). ${GIFT_POST_CUTOFF_NOTIFY_LINE}`);
-    expect(GIFT_POST_CUTOFF_NOTIFY_LINE).toBe("Giving it last minute? Email them a gift note on the day you pick.");
-  });
-
   it("appends the Christmas-is-tomorrow Q&A to the post FAQ and its FAQPage JSON-LD, without mutating stored data", () => {
     const sections = [{ heading, paragraphs: [], faq: stored }];
     const out = applyAddenda(slug, sections);
@@ -148,7 +141,7 @@ describe("last-minute gift note (Dec 14, 2026)", () => {
   it("follows the gift copy rules", () => {
     const faq = (BLOG_ADDENDA[slug] ?? []).filter((a) => a.kind === "faq");
     expect(faq).toHaveLength(1);
-    const text = `${BLOG_POST_OVERRIDES[slug]?.closing} ${JSON.stringify(faq)}`;
+    const text = JSON.stringify(faq);
     expect(text).not.toMatch(/[\u2013\u2014]/);
     expect(text).not.toMatch(/\bbox\b|no reveal|cancel|business days|ships? (by|in)|arrive|by Christmas|\$\d/i);
     expect(text).toContain("Email them a gift note");
