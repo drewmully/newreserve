@@ -106,6 +106,10 @@ export function giftUpdateLine(seasons: number | null | undefined): string {
 
 /** How-it-works steps for the picked length (null = unknown). */
 export function giftSteps(seasons: number | null | undefined): typeof GIFT_STEPS {
+  // A 1-season gift has no "next seasons": retitle the last step.
+  if (seasons === 1) {
+    return GIFT_STEPS.map((s, i) => (i === GIFT_STEPS.length - 1 ? { ...s, title: "Picked for their fit" } : s));
+  }
   if (!seasons || seasons < 2) return GIFT_STEPS;
   return GIFT_STEPS.map((s, i) =>
     i === GIFT_STEPS.length - 1

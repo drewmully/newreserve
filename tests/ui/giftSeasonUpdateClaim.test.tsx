@@ -56,3 +56,14 @@ describe("update-sizes claim only for 2+ season gifts", () => {
     expect(text).toMatch(/in the sizes you pick\. A Mully stylist picks for their fit, and size exchanges are free\./);
   });
 });
+
+describe("1-season steps", () => {
+  it("drops the next-seasons title on a 1-season gift", async () => {
+    const { giftSteps } = await import("@/app/lp/gift-season/GiftSeasonLPClient");
+    const one = giftSteps(1);
+    expect(one[one.length - 1].title).toBe("Picked for their fit");
+    expect(one.map(s => s.title).join(" ")).not.toMatch(/next seasons/);
+    const two = giftSteps(2);
+    expect(two[two.length - 1].title).toMatch(/next seasons/);
+  });
+});
