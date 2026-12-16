@@ -12,6 +12,10 @@ const o = BLOG_POST_OVERRIDES[SLUG];
 const roundTrip = (d: unknown) => JSON.parse(serializeJsonLd(d));
 
 describe("GEO refresh: comparison post", () => {
+  it("intro plus short answer name all five services", () => {
+    const lead = [o.intro ?? "", ...(o.answer?.paragraphs ?? [])].join(" ");
+    for (const s of ["Mully Reserve", "ShortPar4", "Inside the Leather", "Random Golf Club", "Stitch Golf"]) expect(lead).toContain(s);
+  });
   // s20 CRO review (c20eff0b) cut the intro to one line; the five names now
   // live in the excerpt and the comparison table.
   it("excerpt names all five services", () => {

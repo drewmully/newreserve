@@ -536,7 +536,7 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     answer: {
       heading: "The short answer",
       paragraphs: [
-        "Our pick is Mully Reserve, our own quarterly styling service: a Mully stylist picks apparel and accessories for your fit from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf, and nothing ships until your fit is confirmed. If a size misses, exchanges are free. If you want a new delivery every month, ShortPar4 is the better fit, and if you want community and golf trips more than gear, look at Random Golf Club.",
+        "Our pick is Mully Reserve, our own quarterly styling service: a Mully stylist picks apparel and accessories for your fit from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf, and nothing ships until your fit is confirmed. If a size misses, exchanges are free. If you want a new delivery every month, ShortPar4 is the better fit. Inside the Leather suits a tiered mix of apparel, accessories and on-course gear, Random Golf Club suits golfers who want community and golf trips more than gear, and Stitch Golf suits Stitch fans who want past-season polos in one order.",
       ],
     },
     comparison: {
