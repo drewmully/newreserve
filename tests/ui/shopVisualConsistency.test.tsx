@@ -18,26 +18,29 @@ const product={
 } as ShopifyProduct;
 
 describe("quiet shop visual contract",()=>{
-  it("swaps to the holiday edit with the frost hero from Nov 26",()=>{
+  // While MULLYBOX_HERO_ACTIVE (src/lib/homeHero.ts, #492) the shop hero is the
+  // Mullybox 2.0 hero, laid over the real course photo for every season
+  // (AI-styled frost/fall heroes retired in #437 and #461).
+  it("serves the Mullybox 2.0 hero on the real course photo during the holiday edit",()=>{
     const when=new Date("2026-12-01T17:00:00Z");
     const {container}=render(<ShopLanding products={[product]} productsByCategory={{}} theme={getSeasonalTheme(when)} presentation={getShopPresentation(when,"")} />);
     const hero=container.querySelector("#hero")!;
-    expect(hero.textContent?.trim()).toBe("The Holiday Edit[ shop ]");
-    expect(hero.querySelector("img")).toHaveAttribute("src","/shop-redesign/lifestyle/winter-frost-vest-desktop.webp");
-    expect(hero.querySelector("source")).toHaveAttribute("srcset","/shop-redesign/lifestyle/winter-frost-vest-mobile.webp");
-    expect(hero.querySelector("img")?.getAttribute("alt")).toMatch(/winter fairway/);
+    expect(hero).toHaveAttribute("data-home-hero","mullybox_2026");
+    expect(hero.querySelector("h1")).toHaveTextContent("The mystery is back.");
+    expect(hero.querySelector("img")).toHaveAttribute("src","/shop-redesign/lifestyle/loch-green-desktop.webp");
+    expect(hero.querySelector("source")).toHaveAttribute("srcset","/shop-redesign/lifestyle/loch-green-mobile.webp");
+    expect(container.innerHTML).not.toContain("winter-frost");
   });
-  it("keeps the hero to one short seasonal headline and one action",()=>{
+  it("keeps the hero to one headline with an eager, high-priority background",()=>{
     const {container}=render(<ShopLanding products={[product]} productsByCategory={{}} theme={getSeasonalTheme(new Date(2026,8,30))} presentation={getShopPresentation(new Date(2026,8,30),"")} />);
     const hero=container.querySelector("#hero")!;
-    expect(hero.textContent?.trim()).toBe("The Fall Edit[ shop ]");
-    expect(hero.querySelectorAll("a")).toHaveLength(1);
-    expect(hero.querySelector("img")).toHaveAttribute("src","/shop-redesign/lifestyle/fall-fairway-vest-desktop.webp");
+    expect(hero.querySelectorAll("h1")).toHaveLength(1);
+    expect(hero.querySelector("img")).toHaveAttribute("src","/shop-redesign/lifestyle/loch-green-desktop.webp");
     expect(hero.querySelector("img")).toHaveAttribute("fetchpriority","high");
     expect(hero.querySelector("img")).toHaveAttribute("loading","eager");
-    expect(hero.querySelector("source")).toHaveAttribute("srcset","/shop-redesign/lifestyle/fall-fairway-vest-mobile.webp");
+    expect(hero.querySelector("source")).toHaveAttribute("srcset","/shop-redesign/lifestyle/loch-green-mobile.webp");
     expect(hero.querySelector("source")).toHaveAttribute("media","(max-width: 600px) and (orientation: portrait)");
-    expect(hero.querySelector("a")).toHaveAttribute("href","#edit");
+    expect(container.innerHTML).not.toContain("fall-fairway-vest");
     expect(container.querySelector(".shop-selection-note")).toBeNull();
   });
   it("ships real responsive images and publicly accessible shop routes",()=>{
@@ -83,6 +86,7 @@ describe("quiet shop visual contract",()=>{
     const css=readFileSync("src/app/shop/components/shop-first.css","utf8");
     expect(css).toMatch(/\.shop-colorway-strip\{height:8px/);
     expect(css).toContain("background:linear-gradient(90deg,#ede6d6");
-    expect(screen.getByRole("link",{name:"Shop the edit"})).toHaveTextContent("[ shop ]");
+    // The control hero's "Shop the edit" CTA is replaced by the Mullybox hero cards.
+    expect(container.querySelector('#hero a[data-hero-cta="mb_mullybox"]')).not.toBeNull();
   });
 });

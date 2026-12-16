@@ -13,8 +13,11 @@
 
 import type { GiftShipMode } from "@/lib/gifts/giftSeason";
 import { GIFT_SEASON_SHIP_WINDOW } from "@/lib/gifts/giftSeasonConfig";
+import { formatMissingSizesList } from "@/lib/gifts/giftSizing";
 
-const SIGN_OFF = "Drew, Founder, Mully";
+/** Sign-off for every gift email (Drew's standing rule). */
+export const GIFT_SIGN_OFF = "Drew / CEO, Mully";
+const SIGN_OFF = GIFT_SIGN_OFF;
 
 function seasonsPhrase(n: number): string {
   return n === 1 ? "a season" : `${n} seasons`;
@@ -62,6 +65,14 @@ export interface GifterConfirmationArgs {
   updateUrl: string;
   /** Optional printable card (ship-to-me). */
   giftCardUrl?: string | null;
+  /** Optional sizes left blank (display labels, missingOptionalSizing). */
+  missingSizes?: string[];
+}
+
+/** Gifter confirmation line asking for blank sizes; null when none. */
+export function gifterMissingSizesLine(missing: string[] | null | undefined): string | null {
+  if (!missing?.length) return null;
+  return `A few of their sizes are blank (${formatMissingSizesList(missing)}). Reply with any you know and we'll pass them to the stylist.`;
 }
 
 export function buildGifterConfirmationSubject(): string {
@@ -104,6 +115,9 @@ export function buildGifterConfirmationText(a: GifterConfirmationArgs): string {
     }
     out.push("Sizes or address changed? Update them any time:", a.updateUrl);
   }
+  // Under the order summary, both ship modes; omitted when nothing is blank.
+  const blankLine = gifterMissingSizesLine(a.missingSizes);
+  if (blankLine) out.push("", blankLine);
   if (a.giftCardUrl) {
     out.push("", "Want a card to hand over with it? Print one here:", a.giftCardUrl);
   }
@@ -221,10 +235,67 @@ export function buildSeasonNoticeText(a: SeasonNoticeArgs): string {
     ...(a.shipToLine ? [a.shipToLine] : []),
     "",
     ...(a.missingSizes?.length
-      ? [`A few sizes are still blank (${a.missingSizes.join(", ").toLowerCase()}). Add any you know, or update your address, here before it ships:`]
+      ? [`A few sizes are still blank (${formatMissingSizesList(a.missingSizes)}). Add any you know, or update your address, here before it ships:`]
       : ["Moved or sizes changed? Update them here before it ships:"]),
     a.updateUrl,
     "",
     SIGN_OFF,
   ].join("\n");
+}
+
+// ── Recipient gift note (opt-in on the LP, sent on the picked date) ─────────
+
+export interface RecipientNoticeArgs {
+  recipientFirstName: string | null;
+  purchaserFirstName: string | null;
+  giftMessage: string | null;
+  seasonsTotal: number;
+  shipMode: GiftShipMode;
+  /** /gift-address/[token] link, or null when there is nothing to update. */
+  updateUrl: string | null;
+}
+
+/** Sender display name for the recipient gift note (address unchanged). */
+export const RECIPIENT_NOTICE_FROM_NAME = "Drew, CEO @ Mully";
+
+export function buildRecipientNoticeSubject(
+  a: Pick<RecipientNoticeArgs, "purchaserFirstName"> & { seasonsTotal: number }
+): string {
+  const from = a.purchaserFirstName?.trim();
+  if (!from) return "You have a gift from Mully";
+  return `${from} gave you ${seasonsPhrase(a.seasonsTotal)} of Mully`;
+}
+
+/**
+ * Plain, warm note to the recipient. Only true claims: who it is from, their
+ * note, how many seasons of Mully Reserve, and where the first one goes. No
+ * timelines, prices or offers.
+ */
+export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
+  const name = a.recipientFirstName?.trim() || "there";
+  const from = a.purchaserFirstName?.trim();
+  const giver = from || "Someone";
+  const note = a.giftMessage?.trim();
+  const shipLine =
+    a.shipMode === "to_purchaser"
+      ? from
+        ? `${from} will hand you the first one.`
+        : "The person who gave it will hand you the first one."
+      : "Your first Reserve ships to you.";
+  const out = [
+    `Hi ${name},`,
+    "",
+    `${giver} gave you ${seasonsPhrase(a.seasonsTotal)} of Mully Reserve.`,
+    "A Mully stylist picks each season for you, based on your sizes.",
+  ];
+  if (note) {
+    out.push("", from ? `A note from ${from}:` : "Their note:", "", note);
+  }
+  out.push("", shipLine);
+  if (a.updateUrl) {
+    out.push("", "Want to check your sizes or update your address for the next seasons? You can do that here:", a.updateUrl);
+  }
+  out.push("", "Size exchanges are free.");
+  out.push("", "Questions? Just reply to this email.", "", SIGN_OFF);
+  return out.join("\n");
 }

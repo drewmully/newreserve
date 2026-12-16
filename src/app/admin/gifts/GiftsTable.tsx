@@ -6,6 +6,7 @@
  */
 
 import { Fragment, useState } from "react";
+import { allMissingSizing, formatMissingSizesList } from "@/lib/gifts/giftSizing";
 
 export interface GiftRow {
   shopify_order_id: string;
@@ -55,6 +56,68 @@ export interface GiftRow {
   address_request_sent_at?: number | null;
   address_reminder_sent_at?: number | null;
   gifter_confirmation_sent_at?: number | null;
+  recipient_notice_on?: string | null;
+  recipient_notice_sent_at?: number | null;
+  recipient_notice_attempts?: number;
+  recipient_notice_overdue?: "past_date" | "today_after_noon" | null;
+  /** Ops flag: any size blank. missing_sizes are display labels. */
+  sizes_incomplete?: boolean;
+  missing_sizes?: string[];
+}
+
+/**
+ * "Sizes incomplete: shoe size, glove hand", or null. The API sets
+ * sizes_incomplete = stored flag || any blank size in the row's sizing.
+ */
+export function sizesIncompleteText(o: Pick<GiftRow, "sizes_incomplete" | "missing_sizes" | "sizing">): string | null {
+  if (!o.sizes_incomplete) return null;
+  const list = o.missing_sizes?.length ? o.missing_sizes : allMissingSizing(o.sizing);
+  return list.length ? `Sizes incomplete: ${formatMissingSizesList(list)}` : "Sizes incomplete";
+}
+
+/** Rows for the "Blank sizes only" toggle. */
+export function filterSizesIncomplete<T extends Pick<GiftRow, "sizes_incomplete">>(orders: T[], only: boolean): T[] {
+  return only ? orders.filter((o) => o.sizes_incomplete) : orders;
+}
+
+/** Count of open gifts with any size blank (whole collection). */
+export function SizesIncompleteBanner({ count }: { count: number | null }) {
+  if (count === null) return null;
+  return (
+    <p
+      data-testid="gift-sizes-incomplete-count"
+      data-count={count}
+      className={
+        count > 0
+          ? "inline-block bg-amber-50 border border-amber-200 text-amber-800 text-sm px-3 py-2 rounded mb-4"
+          : "text-xs text-charcoal/55 mb-4"
+      }
+    >
+      {count > 0 ? `${count} ${count === 1 ? "gift" : "gifts"} with blank sizes` : "Blank sizes: none."}
+    </p>
+  );
+}
+
+/**
+ * Count of opt-in gift notes past their date (or dated today and unsent
+ * after noon ET). Same rule as the daily /api/gifts/notice-health alert.
+ */
+export function NoticeOverdueBanner({ count }: { count: number | null }) {
+  if (count === null) return null;
+  return count > 0 ? (
+    <div
+      data-testid="gift-notice-overdue"
+      data-count={count}
+      className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded mb-4"
+    >
+      {count} gift {count === 1 ? "note is" : "notes are"} overdue: past the date the buyer picked and not sent.
+      Open the row for the error.
+    </div>
+  ) : (
+    <p data-testid="gift-notice-overdue" data-count={0} className="text-xs text-charcoal/55 mb-4">
+      Gift notes: none overdue.
+    </p>
+  );
 }
 
 const STATUS_COLOR: Record<string, string> = {
@@ -125,6 +188,14 @@ export function GiftsTable({
                         >
                           {o.status.replace(/_/g, " ")}
                         </span>
+                        {sizesIncompleteText(o) ? (
+                          <div
+                            data-testid="sizes-incomplete-badge"
+                            className="mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-800"
+                          >
+                            {sizesIncompleteText(o)}
+                          </div>
+                        ) : null}
                       </td>
                       <td className="px-3 py-2 text-charcoal/80">
                         <div>{o.recipient_first_name ?? "—"}</div>
@@ -309,6 +380,22 @@ export function GiftsTable({
                                   Continue offer: {o.continue_offer_sent_at ? `sent ${fmt(o.continue_offer_sent_at)}` : "not sent"}
                                   {" · "}
                                   Converted: {o.converted_at ? `${fmt(o.converted_at)} (order ${o.converted_order_id ?? "?"})` : "no"}
+                                  {o.recipient_notice_on ? (
+                                    <>
+                                      {" · "}
+                                      <span
+                                        data-testid="gift-notice-status"
+                                        className={o.recipient_notice_overdue ? "text-red-700 font-medium" : undefined}
+                                      >
+                                        Gift note for {o.recipient_notice_on}:{" "}
+                                        {o.recipient_notice_sent_at
+                                          ? `sent ${fmt(o.recipient_notice_sent_at)}`
+                                          : o.recipient_notice_overdue
+                                            ? `OVERDUE, not sent (${o.recipient_notice_attempts ?? 0} tries)`
+                                            : "scheduled"}
+                                      </span>
+                                    </>
+                                  ) : null}
                                 </div>
                               </div>
                             ) : null}

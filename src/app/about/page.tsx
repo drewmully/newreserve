@@ -57,7 +57,7 @@ export default function AboutPage() {
         <article>
           <p className="about__k">Gift subscription</p>
           <h2>Gift a Season</h2>
-          <p>A one-time prepaid gift of Mully Reserve for 1, 2 or 4 seasons. Pick their usual sizes, they can update them before each season, and it never renews.</p>
+          <p>A one-time prepaid gift of Mully Reserve for 1, 2 or 4 seasons. Pick their usual sizes. A Mully stylist picks for their fit, size exchanges are free, and it never renews.</p>
           <Link className="about__btn" href="/lp/gift-season">Gift a Season</Link>
         </article>
       </section>

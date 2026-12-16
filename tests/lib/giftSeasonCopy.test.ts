@@ -93,7 +93,10 @@ describe("Gift a Season pricing copy", () => {
   });
   it("no reveal: no send date, no self-give toggle, ship mode radio in Step 2", () => {
     const lp = readFileSync(path.resolve(__dirname, "../..", "src/app/lp/gift-season/GiftSeasonLPClient.tsx"), "utf8");
-    expect(lp).not.toMatch(/deliverOn|selfDeliver|I'll give it myself|type="date"/);
+    expect(lp).not.toMatch(/deliverOn|selfDeliver|I'll give it myself/);
+    // The only date input is the opt-in gift note send date (not a reveal or ship date).
+    expect(lp.match(/type="date"/g)?.length ?? 0).toBe(1);
+    expect(lp).toMatch(/type="date"\s+name="notifyOn"/);
     expect(lp).toMatch(/Where should the first one ship\?/);
     expect(lp).toMatch(/Not sure\? Pick their usual size\./);
     expect(lp).toMatch(/collapseOptional/);

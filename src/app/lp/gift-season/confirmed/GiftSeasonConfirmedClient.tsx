@@ -5,6 +5,7 @@
  * "Reserve" never "box", concise.
  */
 
+import { isIsoDate, noticeDateLabel } from "@/lib/gifts/giftRecipientNotice";
 import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ShopSeasonalHeader } from "@/app/shop/components/ShopSeasonalHeader";
@@ -21,6 +22,8 @@ interface Stored {
   mode?: GiftShipMode;
   seasons?: number;
   email?: boolean;
+  /** Opt-in gift note date (YYYY-MM-DD) or null. */
+  notifyOn?: string | null;
 }
 
 function readStored(): string {
@@ -35,7 +38,18 @@ export function giftConfirmedSteps(input: {
   shipMode: GiftShipMode;
   seasons: number;
   hasRecipientEmail: boolean;
+  /** Opt-in gift note date (YYYY-MM-DD) or null. */
+  notifyOn?: string | null;
+  recipientName?: string;
 }): string[] {
+  const noteStep =
+    input.notifyOn && isIsoDate(input.notifyOn)
+      ? [`We email ${input.recipientName?.trim() || "them"} your gift note on ${noticeDateLabel(input.notifyOn)}.`]
+      : [];
+  return [...noteStep, ...shipSteps(input)];
+}
+
+function shipSteps(input: { shipMode: GiftShipMode; seasons: number; hasRecipientEmail: boolean }): string[] {
   const multi = input.seasons > 1;
   if (input.shipMode === "to_purchaser") {
     return [
@@ -100,7 +114,7 @@ export default function GiftSeasonConfirmedClient({
     firePurchaseConversion({ fallbackTxnId: giftToken ? `mully-gift-${giftToken}` : null }).catch(() => {});
   }, [giftToken]);
 
-  const steps = giftConfirmedSteps({ shipMode, seasons, hasRecipientEmail });
+  const steps = giftConfirmedSteps({ shipMode, seasons, hasRecipientEmail, notifyOn: stored.notifyOn ?? null, recipientName: name });
   const seasonsLabel = seasons === 1 ? "a season" : `${seasons} seasons`;
 
   return (

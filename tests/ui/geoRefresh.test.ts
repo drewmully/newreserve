@@ -16,6 +16,11 @@ describe("GEO refresh: comparison post", () => {
     const lead = [o.intro ?? "", ...(o.answer?.paragraphs ?? [])].join(" ");
     for (const s of ["Mully Reserve", "ShortPar4", "Inside the Leather", "Random Golf Club", "Stitch Golf"]) expect(lead).toContain(s);
   });
+  // s20 CRO review (c20eff0b) cut the intro to one line; the five names now
+  // live in the excerpt and the comparison table.
+  it("excerpt names all five services", () => {
+    for (const s of ["Mully Reserve", "ShortPar4", "Inside the Leather", "Random Golf Club", "Stitch Golf"]) expect(o.excerpt).toContain(s);
+  });
   it("table has five rows and every competitor row cites its live site", () => {
     expect(o.comparison?.rows).toHaveLength(5);
     for (const r of o.comparison!.rows.slice(1)) expect(r.service).toMatch(/\]\(https:\/\//);
@@ -57,7 +62,8 @@ describe("GEO refresh: gift FAQ", () => {
   it("drops the unconfirmed member question and names only free size exchanges", () => {
     const all = JSON.stringify(giftFaq("Order by X."));
     expect(all).not.toMatch(/already a member/i);
-    expect(all).toContain("free size exchanges");
+    expect(all).toContain("size exchanges are free");
+    expect(all).not.toMatch(/update (their )?sizes/i);
     expect(all).not.toMatch(/refund|store credit|30.day/i);
   });
 });

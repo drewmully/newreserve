@@ -92,3 +92,36 @@ export function giftRestockLine(now: Date = new Date(), weeks: number = GIFT_RES
 export function giftRestockCopy(weeks: number = GIFT_RESTOCK_WEEKS): string {
   return `Order Restocking pieces by ${giftRestockCutoffShortDay(weeks)} for the best chance by Christmas.`;
 }
+
+/**
+ * After the order-by date: a gift you can give now, with no timing promise.
+ * Gift a Season sends nothing to the recipient at purchase by default
+ * (orders-paid sets deliver_on null, status sizing_collected). The opt-in
+ * "Email them a gift note" on the LP emails the recipient on a date the
+ * purchaser picks (recipient_notice_on, sent by /api/gifts/scheduled-send),
+ * which is not a delivery claim either, so this line adds none.
+ */
+export const GIFT_POST_CUTOFF_SEASON_LINE = "Give a season of Mully Reserve.";
+/**
+ * After the order-by date, /lp/gift-season surfaces the opt-in gift note near
+ * the top (the hero) so a last-minute buyer finds it before Step 3. No dates,
+ * no prices, no delivery claim: the note goes out on the date they pick.
+ */
+export const GIFT_POST_CUTOFF_NOTIFY_LINE = "Giving it last minute? Email them a gift note on the day you pick.";
+/**
+ * Gift copy for when the season count is unknown (or 1): no update-sizes
+ * claim, since a 1-season gift has no later season to update.
+ */
+export const GIFT_UNIVERSAL_FIT_LINE = "A Mully stylist picks for their fit, and size exchanges are free.";
+export const GIFT_POST_CUTOFF_SEASON_SUB = GIFT_UNIVERSAL_FIT_LINE;
+
+/** End of Christmas Day 2026, US Eastern (midnight ET Dec 26). Internal only, never shown. */
+export const GIFT_CHRISTMAS_END = "2026-12-26T05:00:00Z";
+
+/**
+ * Between the order-by date and the end of Christmas Day: copy may lead with
+ * a gift that doesn't depend on single-piece shipping (Gift a Season).
+ */
+export function isPostCutoffGiftWindow(now: Date = new Date()): boolean {
+  return isPastGiftOrderBy(now) && now.getTime() < Date.parse(GIFT_CHRISTMAS_END);
+}

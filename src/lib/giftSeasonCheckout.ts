@@ -33,6 +33,13 @@ import {
   sizingLineAttributes,
   type GiftSizing,
 } from "./gifts/giftSizing";
+import {
+  GIFT_NOTICE_ATTR,
+  GIFT_NOTICE_MAX_DAYS,
+  isIsoDate,
+  isValidGiftNoticeDate,
+  noticeDateLabel,
+} from "./gifts/giftRecipientNotice";
 
 export interface GiftSeasonCheckoutInput {
   seasons: GiftSeasonCount;
@@ -44,6 +51,10 @@ export interface GiftSeasonCheckoutInput {
   message: string;
   sizing: GiftSizing;
   shipMode: GiftShipMode;
+  /** Opt-in: email the recipient a gift note on `notifyOn`. */
+  notifyRecipient?: boolean;
+  /** YYYY-MM-DD (America/New_York calendar date) for the gift note. */
+  notifyOn?: string;
   /** Gift link token (also the /gift-address/[token] key). */
   giftToken: string;
   lpSource: string;
@@ -64,7 +75,10 @@ export function createClientGiftToken(): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export function validateGiftSeasonInput(input: GiftSeasonCheckoutInput): string | null {
+export function validateGiftSeasonInput(
+  input: GiftSeasonCheckoutInput,
+  nowMs: number = Date.now()
+): string | null {
   const option = getGiftSeasonOption(input.seasons, input.tier ?? DEFAULT_GIFT_TIER);
   if (!option) return "Pick a gift length.";
   if (!option.variantId) return `${getGiftTier(option.tier).name} is not available yet. Pick another Reserve.`;
@@ -72,6 +86,13 @@ export function validateGiftSeasonInput(input: GiftSeasonCheckoutInput): string 
   const missing = missingSizing(input.sizing);
   if (missing.length) return `Pick their ${missing[0].toLowerCase()}.`;
   const email = input.recipientEmail.trim();
+  if (input.notifyRecipient) {
+    if (!email) return "Add their email so we can send the gift note.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Check the recipient's email.";
+    if (!input.notifyOn || !isValidGiftNoticeDate(input.notifyOn, nowMs)) {
+      return `Pick a send date between today and ${GIFT_NOTICE_MAX_DAYS} days from now.`;
+    }
+  }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return "Check the recipient's email, or leave it blank.";
   }
@@ -95,6 +116,7 @@ export function buildGiftSeasonCart(input: GiftSeasonCheckoutInput): {
   const name = input.recipientName.trim().slice(0, 100);
   const email = input.recipientEmail.trim().toLowerCase();
   const message = input.message.trim().slice(0, MESSAGE_MAX);
+  const notify = !!input.notifyRecipient && !!email && isIsoDate(input.notifyOn);
   const lineAttributes = [
     { key: "Reserve", value: getGiftTier(tier).name },
     { key: "Recipient", value: name },
@@ -103,6 +125,7 @@ export function buildGiftSeasonCart(input: GiftSeasonCheckoutInput): {
     { key: "_gift_token", value: input.giftToken },
     { key: "_gift_ship_mode", value: input.shipMode },
     { key: "_recipient_email", value: email },
+    ...(notify ? [{ key: "Gift note", value: `Emailed to recipient ${noticeDateLabel(input.notifyOn!)}` }] : []),
   ].filter((a) => a.value !== "");
   const attrs: Array<{ key: string; value: string }> = [
     { key: "lp_source", value: input.lpSource },
@@ -117,6 +140,12 @@ export function buildGiftSeasonCart(input: GiftSeasonCheckoutInput): {
     { key: "gift_message", value: message },
     ...SIZING_FIELDS.map((f) => ({ key: `gift_size_${f.key}`, value: input.sizing[f.key] })),
     { key: "gift_size_notes", value: input.sizing.notes.trim() },
+    ...(notify
+      ? [
+          { key: GIFT_NOTICE_ATTR.notify, value: "true" },
+          { key: GIFT_NOTICE_ATTR.on, value: input.notifyOn! },
+        ]
+      : []),
   ];
   return {
     merchandiseId: `gid://shopify/ProductVariant/${option.variantId}`,

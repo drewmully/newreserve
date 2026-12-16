@@ -30,6 +30,7 @@ import {
   type GiftTierData,
   type GiftTierSlug,
 } from "@/lib/giftGuide";
+import { GIFT_POST_CUTOFF_SEASON_LINE, GIFT_POST_CUTOFF_SEASON_SUB } from "@/lib/giftGuideDates";
 
 
 export function GiftTierNav({ active, placement }: { active?: GiftTierSlug | "hub"; placement: string }) {
@@ -54,18 +55,25 @@ export function GiftTierNav({ active, placement }: { active?: GiftTierSlug | "hu
 }
 
 /** Christmas cutoff note. The date comes from GIFT_ORDER_BY only. */
-export function GiftOrderByNote() {
-  const past = isPastGiftOrderBy();
+export function GiftOrderByNote({ now = new Date() }: { now?: Date } = {}) {
+  if (isPastGiftOrderBy(now)) {
+    // After the order-by date: no dates, no delivery promise. Pivot to Gift a
+    // Season when it is live; otherwise the note drops out.
+    if (!GIFT_SEASON_LIVE) return null;
+    return (
+      <aside className="gg-orderby" aria-label="Gift a Season">
+        <p className="gg-orderby__lead">{GIFT_POST_CUTOFF_SEASON_LINE}</p>
+        <p>
+          {GIFT_POST_CUTOFF_SEASON_SUB}{" "}
+          <Link href={GIFT_SEASON_HREF} className="gg-ulink" data-gg-season="orderby-note">Gift a Season</Link>
+        </p>
+      </aside>
+    );
+  }
   return (
     <aside className="gg-orderby" aria-label="Christmas shipping">
-      <p className="gg-orderby__lead">
-        {past ? "The Christmas shipping cutoff has passed." : `${giftOrderByCopy()}.`}
-      </p>
-      <p>
-        {past
-          ? `In-stock pieces still ship in 5 to 7 business days.`
-          : `Applies to in-stock pieces with standard shipping. ${giftRestockLine()}`}
-      </p>
+      <p className="gg-orderby__lead">{`${giftOrderByCopy()}.`}</p>
+      <p>{`Applies to in-stock pieces with standard shipping. ${giftRestockLine(now)}`}</p>
     </aside>
   );
 }
@@ -74,14 +82,20 @@ export function GiftOrderByNote() {
  * Above-the-fold strip under the H1: the order-by date and the Gift a Season
  * CTA, so both show on a 375px screen without scrolling.
  */
-export function GiftHeroStrip({ placement, tier }: { placement: string; tier: string }) {
-  const past = isPastGiftOrderBy();
+export function GiftHeroStrip({ placement, tier, now = new Date() }: { placement: string; tier: string; now?: Date }) {
+  const past = isPastGiftOrderBy(now);
+  // After the order-by date the dated line goes; with Gift a Season live the
+  // strip leads with it instead (no timing claim).
+  const line = past ? (GIFT_SEASON_LIVE ? GIFT_POST_CUTOFF_SEASON_LINE : null) : giftOrderByCopy();
+  if (!line && !GIFT_SEASON_LIVE) return null;
   return (
     <div className="gg-strip">
-      <p className="gg-strip__date">
-        <span aria-hidden="true" className="gg-strip__dot" />
-        <span>{past ? "The Christmas shipping cutoff has passed." : giftOrderByCopy()}</span>
-      </p>
+      {line && (
+        <p className="gg-strip__date">
+          <span aria-hidden="true" className="gg-strip__dot" />
+          <span>{line}</span>
+        </p>
+      )}
       {GIFT_SEASON_LIVE && (
         <Link href={GIFT_SEASON_HREF} className="gg-strip__cta" data-gg-season={placement} data-gg-tier={tier}>
           <span>Gift a Season</span>
@@ -105,8 +119,8 @@ export function GiftReassurance() {
   );
 }
 
-export function GiftReminders({ tier, placement }: { tier: string; placement: string }) {
-  if (isPastGiftOrderBy()) return null;
+export function GiftReminders({ tier, placement, now = new Date() }: { tier: string; placement: string; now?: Date }) {
+  if (isPastGiftOrderBy(now)) return null;
   return <GiftReminderSignup tier={tier} placement={placement} orderBy={giftOrderByShort()} restockBy={isPastGiftRestockCutoff() ? undefined : giftRestockCutoffShortDay()} />;
 }
 
@@ -372,12 +386,12 @@ export function GiftStockingStuffers() {
   );
 }
 
-export function GiftFaqs({ headingId = "gg-faq" }: { headingId?: string }) {
+export function GiftFaqs({ headingId = "gg-faq", now = new Date() }: { headingId?: string; now?: Date }) {
   return (
     <section className="gg-faq" aria-labelledby={headingId}>
       <h2 id={headingId} className="gg-h2">Gift questions</h2>
       <div>
-        {giftGuideFaqs().map((f) => (
+        {giftGuideFaqs(now).map((f) => (
           <details key={f.q}>
             <summary>{f.q}</summary>
             <p>{f.a}</p>

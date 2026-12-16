@@ -57,6 +57,8 @@ import {
 import { SHIP_MODE_COPY, type GiftShipMode } from "@/lib/gifts/giftSeason";
 import { EMPTY_SIZING, requiredSizingCount, type GiftSizing } from "@/lib/gifts/giftSizing";
 import { GiftSizingFields } from "@/app/components/gifts/GiftSizingFields";
+import { giftNoticeDateBounds, newYorkToday } from "@/lib/gifts/giftRecipientNotice";
+import { GIFT_POST_CUTOFF_NOTIFY_LINE, GIFT_UNIVERSAL_FIT_LINE, isPastGiftOrderBy } from "@/lib/giftGuideDates";
 import { ShopFooter } from "@/app/shop/components/ShopFooter";
 
 const LP_SOURCE = "lp_gift_season";
@@ -87,10 +89,39 @@ export const GIFT_STEPS = [
   {
     title: "The next seasons ship every 3 months",
     body: GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES
-      ? "Hand-picked by a Mully stylist, with free shipping and free exchanges. They can update sizes or address before each one."
-      : "Hand-picked by a Mully stylist. They can update sizes or address before each one.",
+      ? "Hand-picked by a Mully stylist, with free shipping and free exchanges."
+      : GIFT_UNIVERSAL_FIT_LINE,
   },
 ];
+
+/**
+ * Update-sizes claim only when the picked length has later seasons
+ * (/gift-address takes sizes for seasons 2..N until each one is ordered; a
+ * 1-season gift has nothing left to change). Otherwise the universal line.
+ */
+export const GIFT_MULTI_UPDATE_LINE = "They can update their sizes and address before each season.";
+export function giftUpdateLine(seasons: number | null | undefined): string {
+  return seasons && seasons >= 2 ? GIFT_MULTI_UPDATE_LINE : GIFT_UNIVERSAL_FIT_LINE;
+}
+
+/** How-it-works steps for the picked length (null = unknown). */
+export function giftSteps(seasons: number | null | undefined): typeof GIFT_STEPS {
+  // A 1-season gift has no "next seasons": retitle the last step.
+  if (seasons === 1) {
+    return GIFT_STEPS.map((s, i) => (i === GIFT_STEPS.length - 1 ? { ...s, title: "Picked for their fit" } : s));
+  }
+  if (!seasons || seasons < 2) return GIFT_STEPS;
+  return GIFT_STEPS.map((s, i) =>
+    i === GIFT_STEPS.length - 1
+      ? {
+          ...s,
+          body: GIFT_SEASON_SHOW_FREE_SHIPPING_EXCHANGES
+            ? "Hand-picked by a Mully stylist, with free shipping and free exchanges. They can update sizes or address before each one."
+            : "Hand-picked by a Mully stylist. They can update sizes or address before each one.",
+        }
+      : s
+  );
+}
 
 /** Struck-through original plus the sale price, or just the price. */
 function SalePrice({
@@ -145,6 +176,9 @@ export default function GiftSeasonLPClient({
   const [message, setMessage] = useState("");
   const [sizing, setSizing] = useState<GiftSizing>(EMPTY_SIZING);
   const [shipMode, setShipMode] = useState<GiftShipMode>("to_recipient");
+  // Opt-in gift note emailed to the recipient on a New York calendar date.
+  const [notifyRecipient, setNotifyRecipient] = useState(false);
+  const [notifyOn, setNotifyOn] = useState(() => newYorkToday(Date.now()));
   const formStarted = useRef(false);
   const pickerRef = useRef<HTMLDivElement | null>(null);
 
@@ -244,6 +278,23 @@ export default function GiftSeasonLPClient({
     }).catch(() => {});
   }
 
+  function openNotifyFromPromo() {
+    trackEvent("gift_season_notify_promo_click", {
+      properties: { placement: "hero", seasons, hero: heroVariant, lp_source: LP_SOURCE },
+    }).catch(() => {});
+    detailsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function toggleNotify(next: boolean) {
+    setNotifyRecipient(next);
+    // Re-anchor to today (New York) if the picked date is now out of range.
+    const b = giftNoticeDateBounds(Date.now());
+    if (next && (notifyOn < b.min || notifyOn > b.max)) setNotifyOn(b.min);
+    trackEvent("gift_season_notify_toggled", {
+      properties: { seasons, enabled: next, ship_mode: shipMode, lp_source: LP_SOURCE },
+    }).catch(() => {});
+  }
+
   function pickShipMode(next: GiftShipMode) {
     setShipMode(next);
     trackEvent("gift_season_ship_mode_selected", {
@@ -285,6 +336,8 @@ export default function GiftSeasonLPClient({
       message,
       sizing,
       shipMode,
+      notifyRecipient,
+      notifyOn: notifyRecipient ? notifyOn : undefined,
       giftToken: createClientGiftToken(),
       lpSource: LP_SOURCE,
     };
@@ -300,7 +353,7 @@ export default function GiftSeasonLPClient({
       // Read by the confirmation page for mode-specific next steps.
       window.localStorage.setItem(
         "mully_gift_season_last",
-        JSON.stringify({ t: input.giftToken, name: recipientName.trim(), mode: shipMode, seasons, tier, email: recipientEmail.trim().length > 0, at: Date.now() })
+        JSON.stringify({ t: input.giftToken, name: recipientName.trim(), mode: shipMode, seasons, tier, email: recipientEmail.trim().length > 0, notifyOn: notifyRecipient ? notifyOn : null, at: Date.now() })
       );
     } catch {
       /* ignore */
@@ -315,6 +368,8 @@ export default function GiftSeasonLPClient({
         currency: "USD",
         has_message: message.trim().length > 0,
         has_recipient_email: recipientEmail.trim().length > 0,
+        notify_recipient: notifyRecipient,
+        notify_on: notifyRecipient ? notifyOn : null,
         ship_mode: shipMode,
         lp_source: LP_SOURCE,
       },
@@ -362,6 +417,18 @@ export default function GiftSeasonLPClient({
                 {HERO_HEADLINE}
               </h1>
               <p className="text-[14px] lg:text-[15px] leading-[1.55] text-[#625e55] mt-2.5 lg:mt-3">{HERO_LINE}</p>
+              {/* After the Christmas order-by date (giftGuideDates): point last-minute buyers at the gift note. */}
+              {isPastGiftOrderBy(new Date(now)) ? (
+                <button
+                  type="button"
+                  onClick={openNotifyFromPromo}
+                  data-testid="gift-notify-promo"
+                  data-gift-notify-promo="hero"
+                  className="mt-2.5 text-left text-[13px] lg:text-[14px] leading-snug text-forest underline underline-offset-4 decoration-forest/40 hover:decoration-forest"
+                >
+                  {GIFT_POST_CUTOFF_NOTIFY_LINE}
+                </button>
+              ) : null}
 
               {/* Mobile: compact full-bleed image, CTA and trust row above the fold. */}
               <div className="lg:hidden">
@@ -598,8 +665,12 @@ export default function GiftSeasonLPClient({
                     </Field>
                     <Field
                       label="Recipient email"
-                      optional="optional"
-                      hint="Only used for address and size updates after the first one arrives."
+                      optional={notifyRecipient ? undefined : "optional"}
+                      hint={
+                        notifyRecipient
+                          ? "We send the gift note here. Also used for address and size updates."
+                          : "Only used for address and size updates after the first one arrives."
+                      }
                     >
                       <input
                         type="email"
@@ -608,9 +679,62 @@ export default function GiftSeasonLPClient({
                         onChange={(e) => setRecipientEmail(e.target.value)}
                         placeholder="their@email.com"
                         autoComplete="off"
+                        inputMode="email"
+                        required={notifyRecipient}
+                        aria-required={notifyRecipient}
+                        data-testid="gift-recipient-email"
                         className="w-full bg-bone border border-forest/20 rounded px-3 py-2.5 text-sm focus:outline-none focus:border-forest"
                       />
                     </Field>
+                    <div
+                      className={`rounded-md border transition ${
+                        notifyRecipient ? "border-forest bg-forest/[0.06]" : "border-forest/20 bg-bone"
+                      }`}
+                      data-testid="gift-notify"
+                    >
+                      <label className="flex items-start gap-2.5 px-3 py-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          name="notifyRecipient"
+                          checked={notifyRecipient}
+                          onChange={(e) => toggleNotify(e.target.checked)}
+                          data-testid="gift-notify-toggle"
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[#1E3D2E]"
+                        />
+                        <span>
+                          <span className="block text-sm text-[#111]">Email them a gift note</span>
+                          <span className="block text-[11px] text-charcoal/65 leading-snug mt-0.5">
+                            Giving it last minute? We let them know it&apos;s theirs.
+                          </span>
+                        </span>
+                      </label>
+                      {notifyRecipient ? (
+                        <div className="px-3 pb-3 space-y-2.5" data-testid="gift-notify-details">
+                          <Field label="Send the note on">
+                            <input
+                              type="date"
+                              name="notifyOn"
+                              value={notifyOn}
+                              min={giftNoticeDateBounds(now).min}
+                              max={giftNoticeDateBounds(now).max}
+                              onChange={(e) => setNotifyOn(e.target.value)}
+                              required
+                              data-testid="gift-notify-date"
+                              className="w-full bg-bone border border-forest/20 rounded px-3 py-2.5 text-sm focus:outline-none focus:border-forest"
+                            />
+                          </Field>
+                          <p className="text-[12px] text-charcoal/75 leading-relaxed" data-testid="gift-notify-copy">
+                            We email {recipientName.trim() || "them"} a note on the date you pick
+                            {message.trim() ? " with your message" : ""}, letting them know{" "}
+                            {seasons === 1 ? "a season" : `${seasons} seasons`} of Mully Reserve{" "}
+                            {seasons === 1 ? "is" : "are"} theirs.{" "}
+                            {shipMode === "to_recipient"
+                              ? "The first one still ships to the address you enter at checkout."
+                              : "The first one still ships to you, at the address you enter at checkout."}
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
 
                   <fieldset className="border-t border-forest/15 pt-4" data-testid="gift-season-ship-mode">
@@ -824,7 +948,7 @@ export default function GiftSeasonLPClient({
                 Something new to open every season.
               </h2>
               <p className="mt-4 text-sm sm:text-base text-bone/75 leading-relaxed">
-                Each Reserve arrives packed and styled to them, in the sizes you pick. They can update their sizes and address before each season.
+                Each Reserve arrives packed and styled to them, in the sizes you pick. {giftUpdateLine(seasons)}
               </p>
               <button
                 type="button"
@@ -842,7 +966,7 @@ export default function GiftSeasonLPClient({
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
             <h2 className="font-serif text-2xl text-forest mb-6">How the gift works</h2>
             <ol className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              {GIFT_STEPS.map((s, i) => (
+              {giftSteps(seasons).map((s, i) => (
                 <li key={s.title} className="bg-bone rounded-lg border border-forest/10 p-5">
                   <div className="text-[11px] tracking-[0.2em] uppercase text-ember/80">
                     Step {i + 1}

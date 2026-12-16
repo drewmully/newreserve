@@ -18,11 +18,12 @@ export function itemListJsonLd(name: string, path: string, picks: GiftPick[]) {
   };
 }
 
-export function faqJsonLd() {
+/** Evaluated at render time so the schema drops the dated question after the order-by date. */
+export function faqJsonLd(now: Date = new Date()) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: giftGuideFaqs().map((f) => ({
+    mainEntity: giftGuideFaqs(now).map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },

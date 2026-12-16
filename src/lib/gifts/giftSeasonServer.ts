@@ -20,13 +20,21 @@ import {
   seasonProgress,
   type GiftShipAddress,
 } from "@/lib/gifts/giftSeason";
-import { formatSizingLine, sanitizeSizing, sizingLineAttributes } from "@/lib/gifts/giftSizing";
+import {
+  GIFT_SIZES_INCOMPLETE_TAG,
+  formatSizingLine,
+  isGiftSizesIncomplete,
+  sanitizeSizing,
+  sizingLineAttributes,
+} from "@/lib/gifts/giftSizing";
 
 // ── Analytics ───────────────────────────────────────────────────────────────
 
 export type GiftSeasonEvent =
   | "gift_season_purchased"
   | "gift_season_gifter_confirmation_sent"
+  | "gift_season_recipient_notice_sent"
+  | "gift_season_recipient_notice_failed"
   | "gift_season_address_copied"
   | "gift_season_address_requested"
   | "gift_season_address_reminder_sent"
@@ -147,6 +155,49 @@ type UserErrors = Array<{ field?: string[] | null; message: string }>;
 // write_orders. Gift parents are identified by SKU (RES-GIFT-<n>S) and carry
 // sizing as line item properties from the Storefront cart. Child orders get
 // tags, sizing and address at draftOrderCreate (write_draft_orders only).
+
+/**
+ * Writes to an existing (paid or completed) order need write_orders, which
+ * the production token does not have (scopes checked 2026-12-14: read_orders,
+ * read_all_orders, read_draft_orders, write_draft_orders). So tagsAdd /
+ * tagsRemove on orders only run when GIFT_SEASON_ORDER_TAG_WRITES=true, set
+ * once the scope is granted. Child orders get the tag at draftOrderCreate,
+ * which works today.
+ */
+export function giftOrderTagWritesEnabled(): boolean {
+  return process.env.GIFT_SEASON_ORDER_TAG_WRITES === "true";
+}
+
+/**
+ * Add or remove the gift-sizes-incomplete tag on Shopify orders. Never
+ * throws. Returns null on success, or why it did not happen (stored on the
+ * gift doc as sizes_incomplete_tag_error so ops can see it).
+ */
+export async function syncSizesIncompleteTag(
+  orderIds: string[],
+  incomplete: boolean
+): Promise<string | null> {
+  const ids = [...new Set(orderIds.filter((id) => /^\d+$/.test(id)))];
+  if (!ids.length) return null;
+  if (!giftOrderTagWritesEnabled()) return "order tag writes off (no write_orders scope); doc flag only";
+  const errors: string[] = [];
+  for (const id of ids) {
+    try {
+      const op = incomplete ? "tagsAdd" : "tagsRemove";
+      const res = await shopifyGraphQL<Record<string, { userErrors: UserErrors }>>(
+        `mutation GiftSizesTag($id: ID!, $tags: [String!]!) {
+          ${op}(id: $id, tags: $tags) { userErrors { field message } }
+        }`,
+        { id: `gid://shopify/Order/${id}`, tags: [GIFT_SIZES_INCOMPLETE_TAG] }
+      );
+      const errs = res[op]?.userErrors ?? [];
+      if (errs.length) errors.push(`${id}: ${errs.map((e) => e.message).join("; ")}`);
+    } catch (err) {
+      errors.push(`${id}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return errors.length ? errors.join(" | ").slice(0, 500) : null;
+}
 
 export function formatSizingNote(sizing: Record<string, string> | null | undefined): string {
   const line = formatSizingLine(sizing ? sanitizeSizing(sizing) : null);
@@ -290,7 +341,13 @@ export async function createSeasonBoxOrder(
 
   const tier = parseGiftTier(gift.gift_tier);
   const tierName = getGiftTier(tier).name;
-  const tags = [...giftSeasonChildTags(boxNumber, seasons), `gift-tier-${tier}`, `gift-parent-${parentOrderId}`];
+  const tags = [
+    ...giftSeasonChildTags(boxNumber, seasons),
+    `gift-tier-${tier}`,
+    `gift-parent-${parentOrderId}`,
+    // Ops flag, set at creation (write_draft_orders is enough).
+    ...(isGiftSizesIncomplete(gift.sizing) ? [GIFT_SIZES_INCOMPLETE_TAG] : []),
+  ];
   const note = [
     `RESERVE GIFT SEASON: box ${boxNumber} of ${seasons} (prepaid on order #${gift.shopify_order_number}).`,
     `Tier: ${tierName}`,

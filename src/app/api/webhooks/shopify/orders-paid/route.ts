@@ -27,7 +27,7 @@ import {
   aggregateKpiDaily,
 } from "@/app/api/_lib/kpiReporting";
 import { adminDb, adminAuth } from "@/lib/firebase-admin";
-import { sendPlainText } from "@/lib/email/resend";
+import { REPLY_TO, sendPlainText } from "@/lib/email/resend";
 import { resolveMemberTierFromVariantId } from "@/lib/membershipConfig";
 import { takeAShotRedemption } from "@/lib/takeAShot/redemption";
 import { outfitMembershipFromPaidOrder } from "@/lib/shopifyOutfitMembership";
@@ -55,12 +55,13 @@ import {
   parseShipMode,
   seasonCountFromLineItems,
 } from "@/lib/gifts/giftSeason";
-import { isSizingComplete } from "@/lib/gifts/giftSizing";
+import { isGiftSizesIncomplete, isSizingComplete, missingOptionalSizing, sanitizeSizing } from "@/lib/gifts/giftSizing";
 import { readGiftSeasonOrderData } from "@/lib/gifts/giftSeasonOrderData";
 import {
   captureGiftSeasonEvent,
   giftEventProps,
   mirrorGiftSeasonToSupabase,
+  syncSizesIncompleteTag,
 } from "@/lib/gifts/giftSeasonServer";
 import {
   buildGifterConfirmationSubject,
@@ -480,6 +481,8 @@ async function persistGiftSeasonOrder(
   const parentAddress = addressFromShopify(order.shipping_address ?? null);
   const shipToRecipient = g.shipMode === "to_recipient";
   const sizingComplete = isSizingComplete(g.sizing);
+  // Ops flag: any size blank, optional ones included.
+  const sizesIncomplete = isGiftSizesIncomplete(g.sizing);
   const now = Date.now();
   const doc = {
     shopify_order_id: id,
@@ -523,8 +526,20 @@ async function persistGiftSeasonOrder(
     boxes_shipped: 0,
     boxes_remaining: input.seasons,
     next_box_due_on: null,
+    // Opt-in gift note; the hourly scheduled-send cron emails it on this
+    // New York date (7am or later) and stamps recipient_notice_sent_at.
+    recipient_notice_on: g.recipientNoticeOn,
+    recipient_notice_ordered_on: g.recipientNoticeOrderedOn,
+    recipient_notice_sent_at: null,
+    sizes_incomplete: sizesIncomplete,
   };
   await createGiftOrderDoc(doc);
+  if (sizesIncomplete) {
+    // gift-sizes-incomplete on the paid order. Needs write_orders, so it is
+    // gated (see syncSizesIncompleteTag); the doc flag above always lands.
+    const tagError = await syncSizesIncompleteTag([id], true);
+    if (tagError) await patchGiftOrder(id, { sizes_incomplete_tag_error: tagError }).catch(() => {});
+  }
   if (!sizingComplete) {
     await patchGiftOrder(id, { last_error: "gift season order is missing sizes (check line item properties)" });
   }
@@ -537,6 +552,8 @@ async function persistGiftSeasonOrder(
     ...giftEventProps(id, doc),
     has_message: !!doc.gift_message,
     has_recipient_email: !!g.recipientEmail,
+    recipient_notice: !!g.recipientNoticeOn,
+    recipient_notice_on: g.recipientNoticeOn,
     ship_mode: g.shipMode,
     sizing_complete: sizingComplete,
     lp_source: readGiftAttribute(order.note_attributes, "lp_source"),
@@ -576,6 +593,7 @@ async function sendGifterConfirmation(
     seasons_total: number;
     ship_mode: "to_recipient" | "to_purchaser";
     sizing_token: string;
+    sizing?: Record<string, string> | null;
   },
   shipAddress: ReturnType<typeof addressFromShopify>
 ): Promise<void> {
@@ -597,7 +615,10 @@ async function sendGifterConfirmation(
         purchasedAt: Date.parse(order.created_at) || Date.now(),
         updateUrl,
         giftCardUrl: doc.ship_mode === "to_purchaser" ? `${origin}/gift-card/${doc.sizing_token}` : null,
+        missingSizes: missingOptionalSizing(sanitizeSizing(doc.sizing ?? {})),
       }),
+      // Replies (blank sizes, questions) land in Intercom.
+      replyTo: REPLY_TO,
       idempotencyKey: `gift-season-gifter:${id}`,
       sendClass: "transactional",
       category: "gift_season_gifter_confirmation",

@@ -33,6 +33,8 @@ vi.mock("@/app/context/MembershipContext", () => ({
   useMembership: () => ({
     ...mocks.membershipState,
     hasShopDiscount: mocks.membershipState.tier !== "free",
+    // Mirrors MembershipContext.memberPrice at a 10% member discount rate.
+    memberPrice: (price: number) => Math.round(price * 0.9 * 100) / 100,
     cartCount: 0,
     cartOpen: false,
     setCartOpen: vi.fn(),
@@ -126,7 +128,7 @@ describe("product variant flows", () => {
         slug: "reserve-polo",
         name: "Reserve Polo",
         brand: "Greyson",
-        price: 92,
+        price: 111.6, // 124 retail at the mocked 10% member rate
         variantId: "gid://shopify/ProductVariant/4",
         image: "https://cdn.shopify.com/s/files/test-polo.jpg",
       })
@@ -274,7 +276,7 @@ describe("product variant flows", () => {
         slug: "reserve-polo",
         name: "Reserve Polo",
         brand: "Greyson",
-        price: 84,
+        price: 106.2, // 118 retail at the mocked 10% member rate
         variantId: "gid://shopify/ProductVariant/3",
         image: "https://cdn.shopify.com/s/files/test-polo.jpg",
       })

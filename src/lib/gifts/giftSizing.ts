@@ -96,6 +96,70 @@ export function isSizingFullyComplete(s: GiftSizing): boolean {
   return isSizingComplete(s) && missingOptionalSizing(s).length === 0;
 }
 
+/** Every blank size (required first, then optional), as display labels. */
+export function allMissingSizing(sizing: unknown): string[] {
+  const s = sanitizeSizing(sizing ?? {});
+  return [...missingSizing(s), ...missingOptionalSizing(s)];
+}
+
+/** Gift statuses where the recipient has not submitted sizing yet. */
+export const PENDING_SIZING_STATUSES: readonly string[] = ["pending_recipient_email", "recipient_emailed"];
+
+/**
+ * The recipient has not sized yet: no sizing object (or no size in it), or
+ * a pending-sizing status. Blank sizes are expected there, not incomplete.
+ * Season gifts are sized by the gifter at checkout, so they never match.
+ */
+export function awaitingRecipientSizing(g: { sizing?: unknown; status?: string | null }): boolean {
+  if (g.status && PENDING_SIZING_STATUSES.includes(g.status)) return true;
+  if (!g.sizing || typeof g.sizing !== "object") return true;
+  const s = sanitizeSizing(g.sizing);
+  return SIZING_FIELDS.every((f) => !s[f.key]);
+}
+
+/** Blank sizes to flag for a gift ([] while awaiting recipient sizing). */
+export function giftBlankSizes(g: { sizing?: unknown; status?: string | null }): string[] {
+  return awaitingRecipientSizing(g) ? [] : allMissingSizing(g.sizing);
+}
+
+/**
+ * Admin "N gifts with blank sizes": flagged open gift ids (whole collection)
+ * unioned with open rows on the current page whose sizing has blanks.
+ * Cancelled and completed gifts are left out.
+ */
+export function countSizesIncomplete(
+  flaggedIds: Iterable<string>,
+  rows: Array<{ shopify_order_id: string; status: string; sizes_incomplete: boolean }>
+): number {
+  const ids = new Set(flaggedIds);
+  for (const r of rows) {
+    if (r.sizes_incomplete && r.status !== "cancelled" && r.status !== "completed") ids.add(r.shopify_order_id);
+  }
+  return ids.size;
+}
+
+/** Shopify order tag for gift orders with any size blank (ops flag). */
+export const GIFT_SIZES_INCOMPLETE_TAG = "gift-sizes-incomplete";
+
+/**
+ * True when any size is blank, optional ones included. Drives the
+ * gift-sizes-incomplete order tag and the gift doc's sizes_incomplete flag.
+ */
+export function isGiftSizesIncomplete(sizing: unknown): boolean {
+  return !isSizingFullyComplete(sanitizeSizing(sizing ?? {}));
+}
+
+/**
+ * "shoe size, glove hand": the blank-sizes list format used in emails.
+ * Parentheticals like "(US)" are dropped so lowercasing never yields "(us)".
+ */
+export function formatMissingSizesList(labels: string[]): string {
+  return labels
+    .map((l) => l.replace(/\s*\([^)]*\)/g, "").trim().toLowerCase())
+    .filter(Boolean)
+    .join(", ");
+}
+
 export function requiredSizingCount(s: GiftSizing): { done: number; total: number } {
   const total = REQUIRED_SIZING_FIELDS.length;
   return { done: total - missingSizing(s).length, total };

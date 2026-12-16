@@ -80,6 +80,8 @@ const VALID_EVENTS = new Set([
   "gift_season_form_started",
   "gift_season_form_error",
   "gift_season_ship_mode_selected",
+  "gift_season_notify_toggled",
+  "gift_season_notify_promo_click",
   "gift_season_summary_change_clicked",
   "gift_season_checkout_clicked",
   "gift_season_checkout_error",
@@ -131,6 +133,15 @@ const VALID_EVENTS = new Set([
   // Mully 100 affiliate grid card tap. Was dropped with a 400 because it was
   // never added here; trackEvent swallows the error, so nothing surfaced.
   "mully100_card_click",
+  // Subscription-forward homepage (#493). Missed in that PR, so these were
+  // dropped with a 400 from 12/11 to 12/14.
+  "home_view",
+  "home_cta_click",
+  "home_direct_join_clicked",
+  // Same silent miss: Mullybox 2.0 link clicks (#491, 12/8) and the Gift a
+  // Season tier step (#423, 11/30).
+  "mullybox_promo_click",
+  "gift_season_tier_selected",
   // Cart BOGO15 nudge (control arm of pdp_complete_look). Same silent miss.
   "bogo_nudge_viewed",
   "bogo_pick_opened",

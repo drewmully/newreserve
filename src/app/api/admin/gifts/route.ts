@@ -12,7 +12,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { isAdminIdToken } from "@/lib/adminTokenPolicy";
-import type { GiftOrderDoc } from "@/lib/gifts/giftOrder";
+import { getSizesIncompleteGifts, getUnsentRecipientNotices, type GiftOrderDoc } from "@/lib/gifts/giftOrder";
+import { awaitingRecipientSizing, countSizesIncomplete, giftBlankSizes } from "@/lib/gifts/giftSizing";
+import { findOverdueRecipientNotices, recipientNoticeOverdueReason } from "@/lib/gifts/giftRecipientNotice";
 import { formatGiftAddress, needsNextAddress, seasonProgress } from "@/lib/gifts/giftSeason";
 
 async function verifyAdmin(request: NextRequest): Promise<void> {
@@ -51,11 +53,32 @@ export async function GET(request: NextRequest) {
       .orderBy("created_at", "desc");
   }
 
+  const now = Date.now();
   const snap = await query.limit(limit).get();
+  // Overdue gift notes across the whole collection (not just this page), so
+  // the banner count matches the daily /api/gifts/notice-health alert.
+  let noticeOverdue: ReturnType<typeof findOverdueRecipientNotices> | null = null;
+  try {
+    noticeOverdue = findOverdueRecipientNotices(await getUnsentRecipientNotices(), now);
+  } catch (err) {
+    console.error("[admin/gifts] notice overdue query failed", err);
+  }
+  // Open gifts flagged sizes_incomplete, whole collection (read-only).
+  let flaggedIds: Set<string> | null = null;
+  try {
+    flaggedIds = new Set((await getSizesIncompleteGifts()).map((g) => g.id));
+  } catch (err) {
+    console.error("[admin/gifts] sizes incomplete query failed", err);
+  }
   const orders = snap.docs.map((d) => {
     const data = d.data() as GiftOrderDoc;
     const isSeason = data.gift_kind === "season";
     const progress = isSeason ? seasonProgress(data) : null;
+    // Computed from the stored sizing, so gifts from before the flag
+    // existed (#519) show blank sizes too. No backfill, no writes. Gifts
+    // still waiting on the recipient's sizing get no badge (expected).
+    const awaitingSizing = awaitingRecipientSizing(data);
+    const missingSizes = giftBlankSizes(data);
     return {
       shopify_order_id: d.id,
       shopify_order_number: data.shopify_order_number,
@@ -97,8 +120,26 @@ export async function GET(request: NextRequest) {
       address_request_sent_at: data.address_request_sent_at ?? null,
       address_reminder_sent_at: data.address_reminder_sent_at ?? null,
       gifter_confirmation_sent_at: data.gifter_confirmation_sent_at ?? null,
+      // Opt-in gift note to the recipient.
+      recipient_notice_on: data.recipient_notice_on ?? null,
+      recipient_notice_sent_at: data.recipient_notice_sent_at ?? null,
+      recipient_notice_attempts: data.recipient_notice_attempts ?? 0,
+      recipient_notice_overdue: recipientNoticeOverdueReason(data, now),
+      // Ops flag (mirrors the gift-sizes-incomplete order tag).
+      sizes_incomplete: !awaitingSizing && (data.sizes_incomplete === true || missingSizes.length > 0),
+      missing_sizes: missingSizes,
     };
   });
 
-  return NextResponse.json({ orders, count: orders.length });
+  // Count = flagged open gifts (whole collection) plus open rows on this
+  // page with blank sizes that predate the flag.
+  const sizesIncompleteCount = flaggedIds ? countSizesIncomplete(flaggedIds, orders) : null;
+
+  return NextResponse.json({
+    orders,
+    count: orders.length,
+    notice_overdue_count: noticeOverdue ? noticeOverdue.length : null,
+    notice_overdue: noticeOverdue ?? [],
+    sizes_incomplete_count: sizesIncompleteCount,
+  });
 }
