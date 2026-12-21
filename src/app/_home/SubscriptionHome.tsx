@@ -16,6 +16,7 @@ import { MULLYBOX_HREF } from "@/lib/mullyboxPromo";
 import { HomeStickyCta } from "./HomeStickyCta";
 import { HomeCtaTracker } from "./HomeCtaTracker";
 import { ReserveBuilder } from "./ReserveBuilder";
+import { giftHolidayState } from "@/lib/giftGuideDates";
 
 const JOIN_HREF = "#build";
 const GIFT_HREF = "/lp/gift-season";
@@ -67,10 +68,8 @@ export async function SubscriptionHome() {
         @media(min-width:768px){.sf-rail{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible}}
       `}</style>
 
-      {/* Announcement */}
-      <div className="bg-forest text-white text-[12px] tracking-[0.08em] text-center py-2.5 px-4">
-        Giving Reserve this year? <a href={GIFT_HREF} className="underline underline-offset-2">Gift a Season</a>
-      </div>
+      {/* Announcement: holiday only, retired from GIFT_CHRISTMAS_END (post and evergreen render nothing). */}
+      <HomeGiftAnnouncement />
 
       {/* Header: three exits only */}
       <header className="bg-cream/95 backdrop-blur border-b border-obsidian/10 sticky top-0 z-40">
@@ -283,6 +282,16 @@ export async function SubscriptionHome() {
 
       <HomeCtaTracker />
       <HomeStickyCta href={JOIN_HREF} label={price ? `Get your first Reserve · ${price}` : "Get your first Reserve"} />
+    </div>
+  );
+}
+
+/** Holiday gift announcement bar. Null once giftHolidayState leaves "holiday" (page revalidates every 300s). */
+export function HomeGiftAnnouncement({ now = new Date() }: { now?: Date } = {}) {
+  if (giftHolidayState(now) !== "holiday") return null;
+  return (
+    <div className="bg-forest text-white text-[12px] tracking-[0.08em] text-center py-2.5 px-4" data-testid="home-gift-announcement">
+      Giving Reserve this year? <a href={GIFT_HREF} className="underline underline-offset-2">Gift a Season</a>
     </div>
   );
 }
