@@ -328,6 +328,19 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
   ],
   // 2026-12: seed the weather wear guides from the spring post.
   "what-to-wear-golfing-in-spring": [
+    // s40 CRO follow-up: the stored Reserve line gave a brand count and named
+    // a brand that is not on /subscription or in the Mully shop. Brands kept
+    // are live on /subscription (Rhone, Olydoe, Duck Head, Quiet Golf, Field
+    // Day Sporting Co.) or in the shop assortment (Penfold), checked
+    // 2026-12-21. The second paragraph is the stored text, unchanged.
+    {
+      kind: "replace",
+      heading: "Let a stylist build the spring layers",
+      paragraphs: [
+        "If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf, Field Day Sporting Co. and Penfold.",
+        "Your sizing is confirmed before anything ships, and size exchanges are free.",
+      ],
+    },
     {
       kind: "append",
       heading: "Spring golf outfits by temperature",
@@ -467,18 +480,6 @@ export const ARCHIVE_ADDENDA: Record<string, string[]> = {
  * "A Mully stylist picks for his fit, and size exchanges are free." instead.
  */
 export const BLOG_REWRITES: Record<string, BlogRewrite[]> = {
-  // s40 CRO follow-up: the stored Reserve line claimed "20+ brands" and named
-  // Greyson, which is not on /subscription or in the Mully shop. Brands kept
-  // are live on /subscription (Rhone, Olydoe, Duck Head, Quiet Golf, Field
-  // Day Sporting Co.) or in the shop assortment (Penfold), checked 2026-12-21.
-  "what-to-wear-golfing-in-spring": [
-    {
-      kind: "rewrite",
-      heading: "Let a stylist build the spring layers",
-      from: "4 to 6 pieces from 20+ brands, including Greyson, Rhone, Quiet Golf, Field Day and Penfold.",
-      to: "4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf, Field Day Sporting Co. and Penfold.",
-    },
-  ],
   "last-minute-golf-gifts": [
     {
       kind: "rewrite",
