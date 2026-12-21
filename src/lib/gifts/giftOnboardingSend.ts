@@ -16,7 +16,6 @@
 import { sendPlainText } from "@/lib/email/resend";
 import { getSeasonGiftsInFlight, patchGiftOrder, type GiftOrderDoc } from "@/lib/gifts/giftOrder";
 import {
-  ONBOARDING_FROM_ADDRESS,
   ONBOARDING_FROM_NAME,
   buildFitCheckEmail,
   buildRecipientWelcomeEmail,
@@ -91,8 +90,8 @@ async function sendOne(
       subject: mail.subject,
       text: mail.text,
       html: mail.html,
+      // Address is the default verified sender, info@mymully.com.
       fromName: ONBOARDING_FROM_NAME,
-      fromAddress: ONBOARDING_FROM_ADDRESS,
       idempotencyKey: `${f.key}:${id}`,
       dedupeKey: `${f.key}:${id}:a${attempt}`,
       sendClass: "transactional",
@@ -188,7 +187,6 @@ export async function sendDueOnboardingEmails(
       });
       const r = await sendOne("welcome", id, data, mail, {
         delivery_basis: welcome.delivery.basis,
-        gift_deliver_on: data.gift_deliver_on ?? null,
       });
       data = { ...data, ...r.patch };
       out.welcome[r.ok ? "sent" : "failed"]++;

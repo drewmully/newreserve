@@ -8,17 +8,9 @@ export const FROM = `Mully <${FROM_ADDRESS}>`;
  * From header for a send. Default is FROM. `fromName` swaps only the display
  * name (same address); it is quoted so names with "," or "@" stay valid.
  */
-/**
- * Sender addresses a send may use instead of FROM_ADDRESS. Both domains must
- * be verified in Resend before a send can go out from them.
- */
-export const ALLOWED_FROM_ADDRESSES = new Set([FROM_ADDRESS, "info@mullybox.com"]);
-
-export function fromHeader(fromName?: string, fromAddress?: string): string {
+export function fromHeader(fromName?: string): string {
   const name = fromName?.replace(/[\r\n"\\]/g, "").trim();
-  const address = fromAddress && ALLOWED_FROM_ADDRESSES.has(fromAddress) ? fromAddress : FROM_ADDRESS;
-  if (name) return `"${name}" <${address}>`;
-  return address === FROM_ADDRESS ? FROM : `Mully <${address}>`;
+  return name ? `"${name}" <${FROM_ADDRESS}>` : FROM;
 }
 export const REPLY_TO = "info@mymully.com";
 
@@ -95,11 +87,6 @@ export interface PlainTextEmail {
    * default "Mully" sender.
    */
   fromName?: string;
-  /**
-   * Optional From address, one of ALLOWED_FROM_ADDRESSES (anything else
-   * falls back to FROM_ADDRESS).
-   */
-  fromAddress?: string;
 }
 
 function getResendClient(): Resend {
@@ -306,7 +293,7 @@ async function deliver(email: PlainTextEmail): Promise<string | null> {
     // first-party UTM rewrite so the URL is delivered byte-for-byte.
     const { data, error } = await resend.emails.send(
       {
-        from: fromHeader(email.fromName, email.fromAddress),
+        from: fromHeader(email.fromName),
         replyTo: email.replyTo ?? REPLY_TO,
         to: email.to,
         subject: email.subject,
@@ -336,7 +323,7 @@ async function deliver(email: PlainTextEmail): Promise<string | null> {
 
   const { data, error } = await resend.emails.send(
     {
-      from: fromHeader(email.fromName, email.fromAddress),
+      from: fromHeader(email.fromName),
       replyTo: email.replyTo ?? REPLY_TO,
       to: email.to,
       subject: email.subject,

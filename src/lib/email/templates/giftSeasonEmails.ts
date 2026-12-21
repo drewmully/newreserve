@@ -305,9 +305,12 @@ export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
 // no exclamation points, no prices, no ship-speed claims, no codes, and
 // "Reserve" or "season", never the other word, anywhere (alt text too).
 
-/** From display name and address for E1 and E2 (same sender on both). */
+/**
+ * From display name for E1 and E2 (same sender on both). The address is the
+ * default verified Resend sender, info@mymully.com (mullybox.com is not on
+ * the Resend account); Reply-To stays info@mymully.com (Intercom).
+ */
 export const ONBOARDING_FROM_NAME = RECIPIENT_NOTICE_FROM_NAME;
-export const ONBOARDING_FROM_ADDRESS = "info@mullybox.com";
 
 export interface RenderedGiftEmail {
   subject: string;
@@ -408,20 +411,24 @@ export function buildRecipientWelcomeEmail(a: RecipientWelcomeArgs): RenderedGif
   const note = a.giftMessage?.trim();
   const exchangeLine = "Size exchanges are free. If something doesn't fit, reply here and we'll swap it.";
 
-  const subject = `${buyer} gave you a season of Mully`;
+  // Matches the gift note: "a season" for 1, "{N} seasons" for 2+.
+  const gift = seasonsPhrase(a.seasonsTotal);
+  const subject = `${buyer} gave you ${gift} of Mully`;
   const preview = multi
     ? "Here's what's coming and the one thing we need from you."
     : "Here's what's coming and how it works.";
 
   const blocks: Block[] = [
     { kind: "p", lines: [`Hi ${recipient},`] },
-    { kind: "p", lines: [`${buyer} gave you a season of Mully Reserve.`] },
+    { kind: "p", lines: [`${buyer} gave you ${gift} of Mully Reserve.`] },
   ];
   if (note) blocks.push({ kind: "p", lines: [`Their note: "${note}"`] });
   blocks.push({
     kind: "p",
     lines: [
-      "Here's how it works. Each season, a stylist picks golf clothes for you based on your sizes and what you like to wear. Then it ships to you.",
+      multi
+        ? "Here's how it works. Each season, a Mully stylist picks golf clothes for you based on your sizes and what you like to wear. Then it ships to you."
+        : "Here's how it works. A Mully stylist picks golf clothes for you based on your sizes and what you like to wear, then ships them to you.",
     ],
   });
   if (multi && a.sizesUrl) {
@@ -441,7 +448,8 @@ export function buildRecipientWelcomeEmail(a: RecipientWelcomeArgs): RenderedGif
   }
   const items = [
     multi ? `Season ${a.seasonNumber} of ${a.seasonsTotal}: ${a.seasonStatusLine}` : `Your season: ${a.seasonStatusLine}`,
-    "Before each new season, we'll email you a heads-up so you can update your sizes.",
+    // Not true for a 1-season gift (no next season), so multi only.
+    ...(multi ? ["Before each new season, we'll email you a heads-up so you can update your sizes."] : []),
     ...(multi && a.sizesUrl ? [exchangeLine] : []),
   ];
   blocks.push({ kind: "list", title: "What to expect:", items });

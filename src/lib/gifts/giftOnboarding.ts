@@ -9,7 +9,11 @@
  *   - Only with a recipient email.
  *   - Skipped entirely when the opt-in gift note is set
  *     (recipient_notice_on) or was sent (recipient_notice_sent_at).
- *   - Gift date = gift_deliver_on (YYYY-MM-DD, New York). No date = send now.
+ *   - The only gift date on /lp/gift-season is that opt-in gift note
+ *     (cart attribute gift_notify_on -> recipient_notice_on, recipient email
+ *     required). gift_deliver_on is the legacy /lp/gift reveal date and is
+ *     never read for season gifts. So every gift E1 sends for has no gift
+ *     date ("Send now"): E1 goes out when season 1 is delivered.
  *
  * E2 fit check: 3 days after season 1 delivered (never before the gift date,
  * never while E1 is still waiting to go out, and at least 3 days after E1).
@@ -59,7 +63,6 @@ export interface GiftOnboardingDocLike {
   status?: string | null;
   recipient_email?: string | null;
   seasons_total?: number | null;
-  gift_deliver_on?: string | null;
   recipient_notice_on?: string | null;
   recipient_notice_sent_at?: number | null;
   first_box_shipped_at?: number | null;
@@ -75,9 +78,12 @@ export type SeasonOneDelivery =
   | { basis: "delivered"; atMs: number }
   | { basis: "estimated"; atMs: number };
 
-/** Gift date (New York YYYY-MM-DD) or null for "send now". */
+/**
+ * Gift date (New York YYYY-MM-DD) or null for "Send now": the opt-in gift
+ * note date (recipient_notice_on), the only gift date Gift a Season has.
+ */
 export function giftDateOf(doc: GiftOnboardingDocLike): string | null {
-  return isIsoDate(doc.gift_deliver_on) ? doc.gift_deliver_on : null;
+  return isIsoDate(doc.recipient_notice_on) ? doc.recipient_notice_on : null;
 }
 
 /** When box 1 shipped (Shopify fulfillment created), or null. */
@@ -142,8 +148,8 @@ export function fitCheckEmailDue(doc: GiftOnboardingDocLike, nowMs: number): Onb
   if ((doc.recipient_fit_check_attempts ?? 0) >= GIFT_ONBOARDING_MAX_ATTEMPTS) return { due: false, reason: "max_attempts" };
   const delivery = seasonOneDelivery(doc, nowMs);
   if (!delivery) return { due: false, reason: "not_delivered" };
-  // Never before the gift date: the opt-in note date counts too.
-  const giftDate = giftDateOf(doc) ?? (isIsoDate(doc.recipient_notice_on) ? doc.recipient_notice_on : null);
+  // Never before the gift date (the opt-in gift note date, when set).
+  const giftDate = giftDateOf(doc);
   const dueOn = addDaysIso(laterDate(newYorkToday(delivery.atMs), giftDate), FIT_CHECK_DELAY_DAYS);
   const ny = newYorkParts(nowMs);
   if (ny.date < dueOn) return { due: false, reason: "not_yet" };

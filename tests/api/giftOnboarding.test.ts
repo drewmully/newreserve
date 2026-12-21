@@ -27,7 +27,6 @@ import {
   welcomeEmailDue,
 } from "@/lib/gifts/giftOnboarding";
 import {
-  ONBOARDING_FROM_ADDRESS,
   ONBOARDING_FROM_NAME,
   buildFitCheckEmail,
   buildRecipientWelcomeEmail,
@@ -57,7 +56,6 @@ const base = {
   sizing: { shirt: "L" },
   recipient_notice_on: null,
   recipient_notice_sent_at: null,
-  gift_deliver_on: null,
   first_box_shipped_at: shippedAt,
   box_orders: [{ box_number: 1, shopify_order_id: "1001", shipped_at: shippedAt }],
 } as unknown as GiftOrderDoc;
@@ -88,17 +86,16 @@ describe("onboarding schedule (pure)", () => {
     expect(seasonOneDelivery({ ...base, box_orders: [{ box_number: 1, shipped_at: null }], first_box_shipped_at: null } as unknown as GiftOrderDoc, at("2027-01-30T12:00:00Z"))).toBeNull();
   });
 
-  it("E1: the later of the gift date and delivery, 7am New York", () => {
+  it("E1: on delivery (no gift date on season gifts), 7am New York", () => {
     const d = { ...base, first_box_delivered_at: deliveredAt };
     expect(welcomeEmailDue(d, at("2026-12-14T06:30:00-05:00")).due).toBe(false);
     expect(welcomeEmailDue(d, at("2026-12-14T16:00:00-05:00")).due).toBe(true);
-    const later = { ...d, gift_deliver_on: "2026-12-25" };
-    expect(welcomeEmailDue(later, at("2026-12-24T12:00:00-05:00"))).toMatchObject({ due: false, reason: "before_gift_date" });
-    expect(welcomeEmailDue(later, at("2026-12-25T06:00:00-05:00"))).toMatchObject({ due: false, reason: "before_send_hour" });
-    expect(welcomeEmailDue(later, at("2026-12-25T07:15:00-05:00")).due).toBe(true);
-    // Gift date already passed but season 1 not there yet: wait for it.
-    const early = { ...base, gift_deliver_on: "2026-12-01" };
-    expect(welcomeEmailDue(early, shippedAt + DAY)).toMatchObject({ due: false, reason: "not_delivered" });
+    expect(welcomeEmailDue(d, at("2026-12-15T06:00:00-05:00"))).toMatchObject({ due: false, reason: "before_send_hour" });
+    // Not delivered yet (shipped yesterday, no Shopify date): wait.
+    expect(welcomeEmailDue(base, shippedAt + DAY)).toMatchObject({ due: false, reason: "not_delivered" });
+    // gift_deliver_on is the legacy /lp/gift reveal date: never read here.
+    const legacy = { ...d, gift_deliver_on: "2027-01-31" } as unknown as GiftOrderDoc;
+    expect(welcomeEmailDue(legacy, at("2026-12-14T16:00:00-05:00")).due).toBe(true);
   });
 
   it("E1: needs a recipient email, skips the gift note, and goes stale", () => {
@@ -150,7 +147,10 @@ describe("E1 / E2 copy", () => {
 
   it("multi-season: Confirm my sizes, season N of M, three bullets", () => {
     const e = welcome();
-    expect(e.subject).toBe("Alex gave you a season of Mully");
+    expect(e.subject).toBe("Alex gave you 4 seasons of Mully");
+    expect(e.text).toContain("Alex gave you 4 seasons of Mully Reserve.");
+    expect(e.text).toContain("Here's how it works. Each season, a Mully stylist picks golf clothes for you based on your sizes and what you like to wear. Then it ships to you.");
+    expect(e.text).toContain("- Before each new season, we'll email you a heads-up so you can update your sizes.");
     expect(e.preview).toBe("Here's what's coming and the one thing we need from you.");
     expect(e.text).toContain('Their note: "Happy holidays"');
     expect(e.text).toContain("The one thing we need is your sizes for the next season. It takes about a minute.");
@@ -174,20 +174,43 @@ describe("E1 / E2 copy", () => {
 
   it("1 season: no sizes button, exchange line instead, duplicate bullet dropped", () => {
     const e = welcome({ seasonsTotal: 1, sizesUrl: null });
+    expect(e.subject).toBe("Alex gave you a season of Mully");
+    expect(e.text).toContain("Alex gave you a season of Mully Reserve.");
+    expect(e.text).toContain("Here's how it works. A Mully stylist picks golf clothes for you based on your sizes and what you like to wear, then ships them to you.");
+    expect(e.text + e.html).not.toMatch(/Each season/i);
     expect(e.preview).toBe("Here's what's coming and how it works.");
     expect(e.text).not.toMatch(/gift-address|Confirm my sizes|Check my sizes|The one thing we need/);
     expect(e.html).not.toMatch(/gift-address|<a /);
-    expect(e.text).toContain("- Your season: delivered");
+    expect(e.text).toContain("What to expect:\n- Your season: delivered\n\nEnjoy the gift,");
+    expect(e.text).not.toContain("Before each new season");
+    expect(e.html).not.toContain("Before each new season");
     expect(e.text.match(/Size exchanges are free/g)).toHaveLength(1);
     expect(e.text).not.toContain("- Size exchanges are free");
     expectCopyRules(e.text + visible(e.html));
   });
 
+  it("2-season subject and first line say 2 seasons", () => {
+    const e = welcome({ seasonsTotal: 2 });
+    expect(e.subject).toBe("Alex gave you 2 seasons of Mully");
+    expect(e.text).toContain("Alex gave you 2 seasons of Mully Reserve.");
+    expect(e.text).toContain("- Season 1 of 2: delivered");
+  });
+
+  it("never says plain \"a stylist\"", () => {
+    for (const n of [1, 2, 4]) {
+      const e = welcome({ seasonsTotal: n, sizesUrl: n > 1 ? "https://x" : null });
+      expect(e.text + e.html).not.toMatch(/\ba stylist\b/i);
+      expect(e.text).toMatch(/a Mully stylist/i);
+    }
+  });
+
   it("buyer_first_name empty falls back to Someone everywhere", () => {
     for (const name of [null, "", "  "]) {
       const e = welcome({ purchaserFirstName: name });
-      expect(e.subject).toBe("Someone gave you a season of Mully");
-      expect(e.text).toContain("Someone gave you a season of Mully Reserve.");
+      expect(e.subject).toBe("Someone gave you 4 seasons of Mully");
+      expect(e.text).toContain("Someone gave you 4 seasons of Mully Reserve.");
+      const one = welcome({ purchaserFirstName: name, seasonsTotal: 1, sizesUrl: null });
+      expect(one.subject).toBe("Someone gave you a season of Mully");
       const f = buildFitCheckEmail({ recipientFirstName: "Sam", purchaserFirstName: name, seasonsTotal: 1, sizesUrl: null });
       expect(f.text).toContain("Your season from Someone should be with you now.");
     }
@@ -244,11 +267,12 @@ describe("sendDueOnboardingEmails", () => {
     expect(email.to).toBe("sam@example.com");
     expect(email.fromName).toBe("Drew, CEO @ Mully");
     expect(ONBOARDING_FROM_NAME).toBe("Drew, CEO @ Mully");
-    expect(email.fromAddress).toBe("info@mullybox.com");
-    expect(ONBOARDING_FROM_ADDRESS).toBe("info@mullybox.com");
+    // No address override: the default verified sender, info@mymully.com.
+    expect(email).not.toHaveProperty("fromAddress");
     expect(email.idempotencyKey).toBe("gift-season-recipient-welcome:9");
     expect(email.dedupeKey).toBe("gift-season-recipient-welcome:9:a1");
-    expect(email.subject).toBe("Alex gave you a season of Mully");
+    expect(email.subject).toBe("Alex gave you 4 seasons of Mully");
+    expect(email.replyTo).toBeUndefined();
     expect(email.text).toContain("Confirm my sizes: https://mymully.com/gift-address/tok123?utm_source=gift_season");
     expect(email.text).toContain("- Season 1 of 4: delivered");
     expect(email.html).toContain(">Confirm my sizes</a>");
@@ -350,13 +374,20 @@ describe("sendDueOnboardingEmails", () => {
     const email = sendPlainText.mock.calls[1][0];
     expect(email.subject).toBe("How did it fit?");
     expect(email.fromName).toBe("Drew, CEO @ Mully");
-    expect(email.fromAddress).toBe("info@mullybox.com");
+    expect(email).not.toHaveProperty("fromAddress");
+    expect(email.replyTo).toBeUndefined();
     expect(email.idempotencyKey).toBe("gift-season-fit-check:9");
     expect(email.text).toContain("Update my sizes: https://mymully.com/gift-address/tok123");
     r = await run([doc], day18 + 4 * DAY);
     expect(r.fit_check.sent).toBe(0);
     expect(sendPlainText).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
+  });
+
+  it("From header is \"Drew, CEO @ Mully\" <info@mymully.com>, Reply-To info@mymully.com", async () => {
+    const real = await vi.importActual<typeof import("@/lib/email/resend")>("@/lib/email/resend");
+    expect(real.fromHeader(ONBOARDING_FROM_NAME)).toBe('"Drew, CEO @ Mully" <info@mymully.com>');
+    expect(real.REPLY_TO).toBe("info@mymully.com");
   });
 
   it("a Shopify lookup error falls back to the estimate and never throws", async () => {
@@ -374,11 +405,23 @@ describe("sendDueOnboardingEmails", () => {
 });
 
 describe("gift date from the order", () => {
-  it("reads gift_deliver_on (YYYY-MM-DD) or null for Send now", async () => {
+  it("season gifts never store gift_deliver_on (legacy /lp/gift only)", async () => {
     const { readGiftSeasonOrderData } = await import("@/lib/gifts/giftSeasonOrderData");
-    const order = (notes: Array<{ name: string; value: string }>) => ({ note_attributes: notes, line_items: [] });
-    expect(readGiftSeasonOrderData(order([{ name: "gift_deliver_on", value: "2026-12-25" }])).giftDeliverOn).toBe("2026-12-25");
-    expect(readGiftSeasonOrderData(order([{ name: "gift_deliver_on", value: "soon" }])).giftDeliverOn).toBeNull();
-    expect(readGiftSeasonOrderData(order([])).giftDeliverOn).toBeNull();
+    const g = readGiftSeasonOrderData({
+      note_attributes: [
+        { name: "gift_deliver_on", value: "2026-12-25" },
+        { name: "gift_notify_recipient", value: "true" },
+        { name: "gift_notify_on", value: "2026-12-24" },
+        { name: "gift_recipient_email", value: "sam@example.com" },
+      ],
+      line_items: [],
+      created_at: "2026-12-20T15:00:00Z",
+    });
+    expect(g).not.toHaveProperty("giftDeliverOn");
+    expect(g.recipientNoticeOn).toBe("2026-12-24");
+    const { readFileSync } = await import("fs");
+    const src = readFileSync("src/app/api/webhooks/shopify/orders-paid/route.ts", "utf8");
+    const season = src.slice(src.indexOf("async function persistGiftSeasonOrder"));
+    expect(season.slice(0, season.indexOf("await createGiftOrderDoc(doc)"))).not.toMatch(/gift_deliver_on/);
   });
 });
