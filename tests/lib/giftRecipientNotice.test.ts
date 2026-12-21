@@ -283,7 +283,8 @@ describe("LP copy", () => {
   it("post-cutoff hero line: cutoff helper, no dates or prices, tracked", () => {
     expect(GIFT_POST_CUTOFF_NOTIFY_LINE).toBe("Giving it last minute? Email them a gift note on the day you pick.");
     expect(GIFT_POST_CUTOFF_NOTIFY_LINE).not.toMatch(/\d|\$|\u2014|\bbox\b/i);
-    expect(lp).toMatch(/isPastGiftOrderBy\(new Date\(now\)\) \?/);
+    // Through Christmas Day only (s36 post-Christmas switch retires it from Dec 26 ET).
+    expect(lp).toMatch(/holidayState === "holiday" && isPostCutoffGiftWindow\(new Date\(now\)\) \?/);
     expect(lp).toMatch(/data-gift-notify-promo="hero"/);
     expect(lp).toMatch(/trackEvent\("gift_season_notify_promo_click"/);
   });
