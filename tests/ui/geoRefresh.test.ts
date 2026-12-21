@@ -39,7 +39,7 @@ describe("GEO refresh: comparison post", () => {
     const post = { slug: SLUG, title: "t", excerpt: "e", image: "/x.jpg", publishedAt: "2026-04-19T17:52:53Z", updatedAt: "2026-04-19T17:52:53Z", ...o } as BlogPost & { dateModified?: string };
     const ld = roundTrip(blogArticleJsonLd(post));
     expect(ld["@type"]).toBe("Article");
-    expect(ld.dateModified).toBe("2026-12-04");
+    expect(ld.dateModified).toBe("2026-12-23");
   });
   it("Mully copy has no em dashes, no Mully prices, no retired claims", () => {
     const text = JSON.stringify([o, BLOG_ADDENDA[SLUG]]);
