@@ -10,7 +10,7 @@ const ph = vi.hoisted(() => ({ capture: vi.fn(), get_distinct_id: vi.fn(() => "d
 vi.mock("posthog-js", () => ({ default: ph }));
 vi.mock("@/lib/firebase", () => ({ app: {}, auth: null, db: null }));
 
-import { BLOG_ADDENDA, BLOG_POST_OVERRIDES } from "@/lib/blogAddenda";
+import { applyAddenda, BLOG_ADDENDA, BLOG_POST_OVERRIDES } from "@/lib/blogAddenda";
 import { BLOG_COMMERCE, endCopyFor, endIntentFor, primaryMoneyPage } from "@/lib/blogCommerce";
 import { blogArticleJsonLd } from "@/lib/blogJsonLd";
 import { faqPageJsonLd } from "@/lib/blogFaq";
@@ -89,5 +89,18 @@ describe("spring guide pre-season refresh", () => {
   it("keeps the s34 seeding addenda", () => {
     const text = JSON.stringify(BLOG_ADDENDA[SLUG]);
     for (const p of ["/guides/what-to-wear/golf-in-45-degrees", "/guides/what-to-wear/golf-in-the-rain", "/guides/dress-code"]) expect(text).toContain(p);
+  });
+
+  it("rewrites the stored Reserve brand line to brands on /subscription or in the shop", () => {
+    const heading = "Let a stylist build the spring layers";
+    const stored = [{ heading, paragraphs: [
+      "If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from 20+ brands, including Greyson, Rhone, Quiet Golf, Field Day and Penfold.",
+      "Your sizing is confirmed before anything ships, and size exchanges are free.",
+    ] }];
+    const [out] = applyAddenda(SLUG, stored).filter(sec => sec.heading === heading);
+    expect(out.paragraphs[0]).toBe("If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf, Field Day Sporting Co. and Penfold.");
+    expect(out.paragraphs[0]).not.toMatch(/20\+|Greyson/);
+    expect(out.paragraphs[1]).toBe(stored[0].paragraphs[1]);
+    expect(stored[0].paragraphs[0]).toContain("20+ brands"); // input not mutated
   });
 });
