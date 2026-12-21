@@ -122,8 +122,8 @@ export default function GiftSizingClient({
                 You&apos;re all set, {recipient}.
               </h1>
               <p className="text-sm text-charcoal/75 leading-relaxed max-w-md mx-auto">
-                We&apos;ve got your sizing. Your first Mully Reserve ships once
-                your sizes are in. Watch your inbox for tracking.
+                We&apos;ve got your sizing. A Mully stylist picks your first
+                Reserve next. Watch your inbox for tracking.
               </p>
               <p className="text-xs text-charcoal/55 mt-6 leading-relaxed max-w-md mx-auto">
                 Your subscription auto-cancels after the first Reserve ships, so

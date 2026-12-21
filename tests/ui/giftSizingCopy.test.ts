@@ -16,7 +16,8 @@ const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, ""
 
 describe("gift sizing page copy", () => {
   it("uses the approved Reserve lines", () => {
-    expect(code).toContain("Your first Mully Reserve ships once");
+    expect(code).toContain("A Mully stylist picks your first");
+    expect(code).not.toContain("ships once");
     expect(code).toContain("Mully Reserve · Gift");
     expect(code).toContain("A quarterly Reserve, picked by a Mully stylist for your fit.");
     expect(code).toContain("exchanges are free.");
