@@ -38,6 +38,10 @@ export type GiftSeasonEvent =
   | "gift_season_gifter_confirmation_sent"
   | "gift_season_recipient_notice_sent"
   | "gift_season_recipient_notice_failed"
+  | "gift_season_recipient_welcome_sent"
+  | "gift_season_recipient_welcome_failed"
+  | "gift_season_fit_check_sent"
+  | "gift_season_fit_check_failed"
   | "gift_season_address_copied"
   | "gift_season_address_requested"
   | "gift_season_address_reminder_sent"
@@ -493,6 +497,50 @@ export async function getOrderSuccessFulfillment(
     })
     .sort((a, b) => a.shippedAt - b.shippedAt);
   return fulfilled[0] ?? null;
+}
+
+/**
+ * When Shopify says an order's shipment was delivered (ms), or null.
+ * Fulfillment.deliveredAt is set when the carrier's tracking reports
+ * delivery (Shopify's own tracking, no carrier integration of ours); a
+ * DELIVERED displayStatus without a date counts as delivered at its
+ * updatedAt. Split shipments count once every part is delivered (latest
+ * date). read_orders only. Throws on Shopify errors; callers decide.
+ */
+export async function getOrderDeliveredAt(shopifyOrderId: string): Promise<number | null> {
+  if (!/^\d+$/.test(shopifyOrderId)) return null;
+  const res = await shopifyGraphQL<{
+    order: {
+      fulfillments: Array<{
+        status: string;
+        displayStatus: string | null;
+        deliveredAt: string | null;
+        updatedAt: string | null;
+      }>;
+    } | null;
+  }>(
+    `query GiftBoxDelivery($id: ID!) {
+      order(id: $id) {
+        fulfillments(first: 10) { status displayStatus deliveredAt updatedAt }
+      }
+    }`,
+    { id: `gid://shopify/Order/${shopifyOrderId}` }
+  );
+  const shipped = (res.order?.fulfillments ?? []).filter((f) => f.status === "SUCCESS");
+  // Split shipments: delivered only once every shipped part is.
+  const times = shipped
+    .map((f) => {
+      const at = Date.parse(f.deliveredAt ?? "");
+      if (Number.isFinite(at)) return at;
+      if (f.displayStatus === "DELIVERED") {
+        const upd = Date.parse(f.updatedAt ?? "");
+        return Number.isFinite(upd) ? upd : null;
+      }
+      return null;
+    })
+    .filter((t): t is number => t !== null);
+  if (!shipped.length || times.length < shipped.length) return null;
+  return Math.max(...times);
 }
 
 export type RecordSeasonBoxShippedStatus =

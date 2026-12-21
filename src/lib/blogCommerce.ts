@@ -488,11 +488,13 @@ export const LOCKED_RESERVE_END_COPY: CtaCopy = {
 /**
  * Gift a Season panel body with the opt-in gift note line appended once the
  * gift guide's order-by date has passed (s36, evaluated at render time; both
- * blog routes are force-dynamic). Before the cutoff the body is unchanged.
+ * blog routes are force-dynamic) and through Christmas Day only
+ * (isPostCutoffGiftWindow). Before the cutoff and from Dec 26 00:00 ET the
+ * body is unchanged.
  * Never appended twice, whatever the base body says.
  */
 export function giftSeasonPanelBody(body: string, now: Date = new Date()): string {
-  if (!isPastGiftOrderBy(now) || body.includes(GIFT_POST_CUTOFF_NOTIFY_LINE)) return body;
+  if (!isPostCutoffGiftWindow(now) || body.includes(GIFT_POST_CUTOFF_NOTIFY_LINE)) return body;
   return `${body} ${GIFT_POST_CUTOFF_NOTIFY_LINE}`;
 }
 
