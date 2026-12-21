@@ -5,6 +5,7 @@
  * tracking.
  */
 import Link from "next/link";
+import { InlineText } from "../InlineText";
 import { getProductByHandle, type ShopifyProduct } from "@/lib/shopify";
 import { ShopProductCard } from "../../shop/components/ShopProductCard";
 import {
@@ -106,7 +107,7 @@ export function ShortAnswerBox({ heading, paragraphs }: { heading: string; parag
   return (
     <section className="bc-answer" aria-labelledby="short-answer-title">
       <h2 id="short-answer-title" className="bc-answer__title">{heading}</h2>
-      {paragraphs.map(p => <p key={p} className="bc-answer__body">{p}</p>)}
+      {paragraphs.map(p => <p key={p} className="bc-answer__body"><InlineText text={p} /></p>)}
     </section>
   );
 }

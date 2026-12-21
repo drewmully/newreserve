@@ -71,6 +71,8 @@ export interface BlogPostOverride {
    * engines can lift it whole.
    */
   answer?: { heading: string; paragraphs: string[] };
+  /** One line of internal links rendered after the closing (s40). */
+  endLinks?: string;
 }
 
 export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
@@ -534,10 +536,13 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
   // Bands match the stored "Spring golf outfits by temperature" section.
   "what-to-wear-golfing-in-spring": {
     dateModified: "2026-12-23",
+    // s40: links to /shop/vests and /shop/quarter-zips (first mention in the
+    // short answer and the FAQ) and two restored archive posts, by title.
+    endLinks: "More for the new season: [Choosing the Perfect Golf Hat: Tips for Comfort and Performance](/blogs/news/choosing-the-perfect-golf-hat-tips-for-comfort-and-performance) and [Golf Outing Ideas: 35 Formats, Themes, Contests, and Extras (With a Planning Checklist)](/blogs/news/golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist).",
     answer: {
       heading: "The short answer",
       paragraphs: [
-        "In the 40s (most March mornings): a long sleeve polo, a quarter-zip and a vest or light jacket, with pants.",
+        "In the 40s (most March mornings): a long sleeve polo, a [quarter-zip](/shop/quarter-zips) and a [vest](/shop/vests) or light jacket, with pants.",
         "In the 50s (late March and April): two layers, a long sleeve polo under a vest or a short sleeve polo under a half zip, with pants.",
         "In the 60s (April and May): a polo and one light layer you take off at the turn. Pants for an early tee time, shorts for a dry afternoon.",
         "In the 70s and up (late May): a polo and shorts, with a light layer in the bag.",
@@ -549,7 +554,7 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
       items: [
         {
           q: "What should I wear golfing in March?",
-          a: "Plan for the 40s and 50s. Start in three layers (a long sleeve polo, a quarter-zip and a vest or light jacket) with pants, and expect to take one off as it warms up.",
+          a: "Plan for the 40s and 50s. Start in three layers (a long sleeve polo, a [quarter-zip](/shop/quarter-zips) and a [vest](/shop/vests) or light jacket) with pants, and expect to take one off as it warms up.",
         },
         {
           q: "What should I wear golfing in April?",

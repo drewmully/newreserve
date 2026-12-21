@@ -119,6 +119,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
           </Fragment>)}
           {post.faq && <BlogFaq heading={post.faq.heading} items={post.faq.items} />}
           <div className="shop-article-highlights"><p><InlineText text={post.closing} /></p></div>
+          {post.endLinks && <p className="shop-article-end-links"><InlineText text={post.endLinks} /></p>}
           {letter
             ? <LetterEndCard copy={endCopy} />
             : !endAfterRow && <EndPanel copy={endCopy} placement="end_before_row" />}

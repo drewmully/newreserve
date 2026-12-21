@@ -17,6 +17,7 @@ import { faqPageJsonLd } from "@/lib/blogFaq";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
 import { WEAR_GUIDE_HUB_PATHS, WEAR_GUIDE_PATHS } from "@/lib/wearGuides";
 import { ShortAnswerBox } from "@/app/blog/commerce/BlogCommerce";
+import { LEGACY_POSTS } from "@/lib/legacyBlog";
 import type { BlogPost } from "@/app/blog/posts";
 
 const SLUG = "what-to-wear-golfing-in-spring";
@@ -36,7 +37,26 @@ describe("spring guide pre-season refresh", () => {
     for (const band of ["40s", "50s", "60s", "70s"]) expect(text).toContain(`In the ${band}`);
     for (const month of ["March", "April", "May"]) expect(text).toContain(month);
     expect(text).not.toMatch(BANNED);
-    expect(text).not.toMatch(/\]\(/); // plain sentences, quotable whole
+  });
+
+  it("links the first vest and quarter-zip in the short answer and the FAQ, once each", () => {
+    for (const text of [o.answer!.paragraphs.join(" "), o.faq!.items.map(f => f.a).join(" ")]) {
+      const links = [...text.matchAll(/\[([^\]]+)\]\((\/shop\/[^)]+)\)/g)].map(m => `${m[1]}>${m[2]}`);
+      expect(links).toEqual(["quarter-zip>/shop/quarter-zips", "vest>/shop/vests"]);
+      const plain = text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+      // The links sit on the first mention of each word.
+      expect(text.indexOf("[vest]")).toBeLessThanOrEqual(text.search(/\bvest\b/) - 1);
+      expect(text.indexOf("[quarter-zip]")).toBe(text.search(/quarter-zip/) - 1);
+      expect(plain).not.toMatch(/\[|\]\(/);
+    }
+  });
+
+  it("ends with a 2-link line to the restored archive posts, titled as published", () => {
+    expect(o.endLinks).toBe("More for the new season: [Choosing the Perfect Golf Hat: Tips for Comfort and Performance](/blogs/news/choosing-the-perfect-golf-hat-tips-for-comfort-and-performance) and [Golf Outing Ideas: 35 Formats, Themes, Contests, and Extras (With a Planning Checklist)](/blogs/news/golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist).");
+    expect([...o.endLinks!.matchAll(/\]\(\/blogs\/news\//g)]).toHaveLength(2);
+    for (const h of ["choosing-the-perfect-golf-hat-tips-for-comfort-and-performance", "golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist"]) {
+      expect(LEGACY_POSTS[h], h).toBeDefined();
+    }
   });
 
   it("FAQ carries no unsourced temperature-swing number", () => {
@@ -48,7 +68,9 @@ describe("spring guide pre-season refresh", () => {
     const html = renderToStaticMarkup(<ShortAnswerBox heading={o.answer!.heading} paragraphs={o.answer!.paragraphs} />);
     expect(html).toContain("The short answer");
     expect(html).toContain("In the 40s (most March mornings)");
-    expect(html).not.toContain("<a");
+    expect(html).toContain('href="/shop/vests"');
+    expect(html).toContain('href="/shop/quarter-zips"');
+    expect(html).not.toContain("/subscription"); // no CTA in the block
   });
 
   it("adds 4 new FAQ items that do not repeat the stored ones, in one FAQPage that parses", () => {
@@ -68,7 +90,7 @@ describe("spring guide pre-season refresh", () => {
 
   it("FAQ links resolve to live wear guides", () => {
     const known = new Set([...WEAR_GUIDE_PATHS, ...WEAR_GUIDE_HUB_PATHS]);
-    const links = o.faq!.items.flatMap(f => [...f.a.matchAll(/\]\((\/[^)]+)\)/g)].map(m => m[1]));
+    const links = o.faq!.items.flatMap(f => [...f.a.matchAll(/\]\((\/guides[^)]+)\)/g)].map(m => m[1]));
     expect(links.length).toBeGreaterThan(0);
     for (const l of links) expect(known.has(l), l).toBe(true);
   });
