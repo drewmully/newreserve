@@ -25,14 +25,8 @@ import {
   getGiftOrderById,
   getSeasonGiftByBoxOrderId,
   updateGiftOrderStatus,
-  type GiftOrderDoc,
 } from "@/lib/gifts/giftOrder";
-import { seasonProgress } from "@/lib/gifts/giftSeason";
-import {
-  captureGiftSeasonEvent,
-  giftEventProps,
-  mirrorGiftSeasonToSupabase,
-} from "@/lib/gifts/giftSeasonServer";
+import { recordSeasonBoxShipped } from "@/lib/gifts/giftSeasonServer";
 import { verifyShopifyHmac } from "@/lib/events/verify";
 import { mirrorLegacyShopifyDelivery } from "@/lib/events/ingest";
 
@@ -62,6 +56,7 @@ interface FulfillmentBody {
   id: number;
   order_id: number;
   status: string;
+  created_at?: string | null;
   tracking_number?: string | null;
   tracking_url?: string | null;
 }
@@ -92,8 +87,19 @@ export async function POST(request: NextRequest) {
     // orders. Either one shipping counts down the prepaid balance.
     const season = await getSeasonGiftByBoxOrderId(orderId);
     if (season?.data.gift_kind === "season") {
-      const result = await recordSeasonBoxShipped(season.id, season.data, orderId, body);
-      return NextResponse.json({ ok: true, gift_season: result });
+      const parsedAt = body.created_at ? Date.parse(body.created_at) : NaN;
+      const result = await recordSeasonBoxShipped(
+        season.id,
+        season.data,
+        orderId,
+        {
+          id: String(body.id),
+          shippedAt: Number.isFinite(parsedAt) ? parsedAt : Date.now(),
+          trackingNumber: body.tracking_number ?? null,
+        },
+        "webhook"
+      );
+      return NextResponse.json({ ok: true, gift_season: result.status });
     }
 
     const gift = await getGiftOrderById(orderId);
@@ -126,64 +132,4 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ ok: true });
-}
-
-/**
- * Mark one prepaid box shipped. Idempotent per box order: a second
- * fulfillment on the same order (split shipment) does not count twice.
- */
-async function recordSeasonBoxShipped(
-  giftId: string,
-  gift: GiftOrderDoc,
-  boxOrderId: string,
-  body: FulfillmentBody
-): Promise<string> {
-  const boxes = gift.box_orders ?? [];
-  const box = boxes.find((b) => b.shopify_order_id === boxOrderId);
-  if (!box) return "box_not_found";
-  if (box.shipped_at) return "already_counted";
-
-  const now = Date.now();
-  const nextBoxes = boxes.map((b) =>
-    b.shopify_order_id === boxOrderId
-      ? { ...b, shipped_at: now, fulfillment_id: String(body.id) }
-      : b
-  );
-  const firstShippedAt = gift.first_box_shipped_at ?? (box.box_number === 1 ? now : null);
-  const progress = seasonProgress({
-    seasons_total: gift.seasons_total,
-    box_orders: nextBoxes,
-    first_box_shipped_at: firstShippedAt,
-  });
-  const done = progress.boxesRemaining === 0;
-  const updates: Partial<GiftOrderDoc> = {
-    box_orders: nextBoxes,
-    boxes_shipped: progress.boxesShipped,
-    boxes_remaining: progress.boxesRemaining,
-    next_box_due_on: progress.nextBoxDueOn,
-    first_box_shipped_at: firstShippedAt,
-    ...(done ? { completed_at: now } : {}),
-  };
-  await updateGiftOrderStatus(
-    giftId,
-    done ? "completed" : "season_active",
-    updates,
-    `box ${box.box_number} of ${progress.seasonsTotal} shipped (fulfillment ${body.id}, ${body.tracking_number ?? "no tracking"})`
-  );
-  const merged = { ...gift, ...updates, status: done ? "completed" : "season_active" } as GiftOrderDoc;
-  await Promise.allSettled([
-    mirrorGiftSeasonToSupabase(giftId, merged),
-    captureGiftSeasonEvent("gift_season_box_shipped", gift.recipient_email, {
-      ...giftEventProps(giftId, merged),
-      box_number: box.box_number,
-      box_order_id: boxOrderId,
-    }),
-    done
-      ? captureGiftSeasonEvent("gift_season_completed", gift.recipient_email, giftEventProps(giftId, merged))
-      : Promise.resolve(),
-  ]);
-  console.log(
-    `[fulfillments-create] gift season ${giftId}: box ${box.box_number} shipped, ${progress.boxesRemaining} remaining`
-  );
-  return done ? "completed" : "counted";
 }
