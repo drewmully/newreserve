@@ -178,7 +178,7 @@ export const GIFT_POST_HOLIDAY_COPY = {
   body: "Look for an email from Mully with your gift link. It opens your sizes and address.",
   cta: "Can't find it? Email us for your link",
   ctaHref: "mailto:info@mymully.com?subject=My%20Mully%20gift",
-  selfLead: "New season, new year.",
+  selfLead: "New year, new season.",
   selfBody: "Get your own Reserve, picked by a Mully stylist each season.",
   selfCta: "Start your Reserve",
   selfHref: "/#build",

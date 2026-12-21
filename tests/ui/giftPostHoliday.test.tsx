@@ -92,6 +92,9 @@ describe("post-holiday copy rules", () => {
     expect(all).not.toMatch(/\b(Jan|January|Dec|December)\b/);
     expect(all).not.toMatch(/\d/);
   });
+  it("self-buyer line matches the blog panel wording", () => {
+    expect(GIFT_POST_HOLIDAY_COPY.selfLead).toBe("New year, new season.");
+  });
   it("targets are real paths", () => {
     expect(GIFT_POST_HOLIDAY_COPY.ctaHref).toMatch(/^mailto:info@mymully\.com\?/);
     expect(GIFT_POST_HOLIDAY_COPY.selfHref).toBe("/#build");
