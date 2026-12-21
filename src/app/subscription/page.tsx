@@ -20,16 +20,29 @@ import type { Metadata } from "next";
 import ConsultQuizFirstClient from "../lp/consult/ConsultQuizFirstClient";
 import { canonical } from "@/lib/seo";
 
+// s41 (2026-12-21): /subscription had the same title as /lp/discover,
+// /lp/consult and /lp/subscription; it now has its own. Only the title (and
+// its og/twitter mirrors) changed. The description and the H1 (shared
+// ConsultQuizFirstClient, also used by /lp/consult) stay as they were.
+const SUBSCRIPTION_TITLE = "Mully Reserve: Quarterly Golf Clothing Subscription | Mully";
+const SUBSCRIPTION_DESCRIPTION =
+  "Take the 60-second style quiz and fit confirmed before anything ships. One stylist-picked Reserve each quarter, with free size exchanges.";
+const SUBSCRIPTION_IMAGE = "/shop-redesign/lifestyle/loch-green-1600.jpg";
+
 export const metadata: Metadata = {
   alternates: canonical("/subscription"),
-  title: "Mully | Personalized golf apparel, curated by hand",
-  description:
-    "Take the 60-second style quiz and fit confirmed before anything ships. One stylist-picked Reserve each quarter, with free size exchanges.",
+  title: SUBSCRIPTION_TITLE,
+  description: SUBSCRIPTION_DESCRIPTION,
   openGraph: {
-    title: "Mully | Personalized golf apparel, curated by hand",
-    description:
-      "Take the 60-second style quiz and fit confirmed before anything ships. One stylist-picked Reserve each quarter, with free size exchanges.",
-    images: ["/shop-redesign/lifestyle/loch-green-1600.jpg"],
+    title: SUBSCRIPTION_TITLE,
+    description: SUBSCRIPTION_DESCRIPTION,
+    images: [SUBSCRIPTION_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SUBSCRIPTION_TITLE,
+    description: SUBSCRIPTION_DESCRIPTION,
+    images: [SUBSCRIPTION_IMAGE],
   },
 };
 
