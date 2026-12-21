@@ -21,10 +21,13 @@ vi.mock("@/app/shop/components/ShopFooter", () => ({ ShopFooter: () => null }));
 
 import {
   GIFT_CHRISTMAS_END,
+  GIFT_NOTIFY_TOGGLE_SUB_AFTER,
+  GIFT_NOTIFY_TOGGLE_SUB_HOLIDAY,
   GIFT_POST_CUTOFF_NOTIFY_LINE,
   GIFT_POST_HOLIDAY_COPY,
   GIFT_POST_HOLIDAY_END,
   giftHolidayState,
+  giftNotifyToggleSub,
   isPastChristmas,
   isPostCutoffGiftWindow,
   parseGiftHolidayStateParam,
@@ -33,6 +36,7 @@ import {
 import GiftSeasonLPClient, { PostHolidayHero } from "@/app/lp/gift-season/GiftSeasonLPClient";
 import { GiftHeroStrip, GiftOrderByNote } from "@/app/shop/gifts/GiftGuide";
 import { giftSeasonPanelBody } from "@/lib/blogCommerce";
+import { HomeGiftAnnouncement } from "@/app/_home/SubscriptionHome";
 
 const DEC25_2359 = new Date("2026-12-25T23:59:00-05:00");
 const DEC26_0001 = new Date("2026-12-26T00:01:00-05:00");
@@ -91,6 +95,13 @@ describe("post-holiday copy rules", () => {
     expect(all).not.toMatch(/\u2014|\u2013|\bbox\b|\$|cancel|discount|% off|free shipping/i);
     expect(all).not.toMatch(/\b(Jan|January|Dec|December)\b/);
     expect(all).not.toMatch(/\d/);
+  });
+  it("recipient copy: no gift link promise, sizes from the giver, update mailto", () => {
+    expect(GIFT_POST_HOLIDAY_COPY.headline).toBe("Your Reserve is on its way.");
+    expect(GIFT_POST_HOLIDAY_COPY.body).toBe("A Mully stylist picks it in the sizes your giver shared. Need to change a size or address? Email us and we'll update it.");
+    expect(GIFT_POST_HOLIDAY_COPY.cta).toBe("Update my sizes");
+    expect(GIFT_POST_HOLIDAY_COPY.ctaHref).toBe("mailto:info@mymully.com?subject=Update%20my%20Mully%20gift%20sizes");
+    expect(all).not.toMatch(/gift link|look for an email|ship|deliver|arriv/i);
   });
   it("self-buyer line matches the blog panel wording", () => {
     expect(GIFT_POST_HOLIDAY_COPY.selfLead).toBe("New year, new season.");
@@ -167,6 +178,34 @@ describe("shop gift strip, order-by note and blog panel", () => {
     expect(giftSeasonPanelBody(base, DEC25_2359)).toBe(`${base} ${GIFT_POST_CUTOFF_NOTIFY_LINE}`);
     expect(giftSeasonPanelBody(base, DEC26_0001)).toBe(base);
     expect(giftSeasonPanelBody(base, JAN16_NOON)).toBe(base);
+  });
+});
+
+describe("Step 3 gift note toggle sublabel", () => {
+  it("last-minute framing through Christmas Day, then the plain line", () => {
+    expect(giftNotifyToggleSub(DEC25_2359)).toBe(GIFT_NOTIFY_TOGGLE_SUB_HOLIDAY);
+    expect(giftNotifyToggleSub(DEC26_0001)).toBe("We email them a gift note on the day you pick.");
+    expect(giftNotifyToggleSub(JAN16_NOON)).toBe(GIFT_NOTIFY_TOGGLE_SUB_AFTER);
+    expect(GIFT_NOTIFY_TOGGLE_SUB_AFTER).not.toMatch(/\u2014|\bbox\b|\d|last minute/i);
+  });
+  it("LP renders it by state", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DEC25_2359);
+    const { unmount } = render(<GiftSeasonLPClient holidayState="holiday" />);
+    expect(screen.getByTestId("gift-notify-toggle-sub").textContent).toBe(GIFT_NOTIFY_TOGGLE_SUB_HOLIDAY);
+    unmount();
+    // ?holiday_state=post preview on an earlier clock still shows the post line.
+    render(<GiftSeasonLPClient holidayState="post" />);
+    expect(screen.getByTestId("gift-notify-toggle-sub").textContent).toBe(GIFT_NOTIFY_TOGGLE_SUB_AFTER);
+  });
+});
+
+describe("homepage announcement bar", () => {
+  it("shows through Dec 25 23:59 ET, null in post and evergreen", () => {
+    expect(renderToStaticMarkup(<HomeGiftAnnouncement now={DEC25_2359} />)).toContain("Gift a Season");
+    for (const now of [DEC26_0001, JAN15_2359, JAN16, JAN16_NOON]) {
+      expect(renderToStaticMarkup(<HomeGiftAnnouncement now={now} />)).toBe("");
+    }
   });
 });
 

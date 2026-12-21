@@ -167,20 +167,28 @@ export function resolveGiftHolidayState(now: Date, param?: unknown): GiftHoliday
 
 /**
  * Post-holiday copy (Dec 26 to Jan 15). No dates, prices, counts, offers or
- * em dashes; "Reserve", never "box". There is no self-serve gift lookup:
- * recipients reach /gift-address/[token] or /gift-sizing/[token] only from a
- * Mully email, so the CTA points at that email and at info@mymully.com
- * (Intercom), where the team can resend the link.
+ * em dashes; "Reserve", never "box". There is no self-serve gift lookup, and
+ * the gift-address link goes to the purchaser (sendGifterConfirmation), so
+ * most recipients never get a link: sizes come from the giver at checkout.
+ * The CTA is a mailto to info@mymully.com (Intercom) to change a size or
+ * address. No shipping timeline anywhere in this copy.
  */
 export const GIFT_POST_HOLIDAY_COPY = {
   eyebrow: "Got a Mully gift?",
-  headline: "Confirm your sizes.",
-  body: "Look for an email from Mully with your gift link. It opens your sizes and address.",
-  cta: "Can't find it? Email us for your link",
-  ctaHref: "mailto:info@mymully.com?subject=My%20Mully%20gift",
+  headline: "Your Reserve is on its way.",
+  body: "A Mully stylist picks it in the sizes your giver shared. Need to change a size or address? Email us and we'll update it.",
+  cta: "Update my sizes",
+  ctaHref: "mailto:info@mymully.com?subject=Update%20my%20Mully%20gift%20sizes",
   selfLead: "New year, new season.",
   selfBody: "Get your own Reserve, picked by a Mully stylist each season.",
   selfCta: "Start your Reserve",
   selfHref: "/#build",
   giftLead: "Giving one?",
 } as const;
+
+/** Step 3 gift note toggle sublabel: last-minute framing through Christmas Day only. */
+export const GIFT_NOTIFY_TOGGLE_SUB_HOLIDAY = "Giving it last minute? We let them know it's theirs.";
+export const GIFT_NOTIFY_TOGGLE_SUB_AFTER = "We email them a gift note on the day you pick.";
+export function giftNotifyToggleSub(now: Date): string {
+  return isPastChristmas(now) ? GIFT_NOTIFY_TOGGLE_SUB_AFTER : GIFT_NOTIFY_TOGGLE_SUB_HOLIDAY;
+}

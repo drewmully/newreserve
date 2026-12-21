@@ -62,6 +62,8 @@ import {
   GIFT_POST_CUTOFF_NOTIFY_LINE,
   GIFT_POST_HOLIDAY_COPY,
   GIFT_UNIVERSAL_FIT_LINE,
+  GIFT_CHRISTMAS_END,
+  giftNotifyToggleSub,
   isPostCutoffGiftWindow,
   type GiftHolidayState,
 } from "@/lib/giftGuideDates";
@@ -735,8 +737,8 @@ export default function GiftSeasonLPClient({
                         />
                         <span>
                           <span className="block text-sm text-[#111]">Email them a gift note</span>
-                          <span className="block text-[11px] text-charcoal/65 leading-snug mt-0.5">
-                            Giving it last minute? We let them know it&apos;s theirs.
+                          <span className="block text-[11px] text-charcoal/65 leading-snug mt-0.5" data-testid="gift-notify-toggle-sub">
+                            {giftNotifyToggleSub(holidayState === "holiday" ? new Date(now) : new Date(GIFT_CHRISTMAS_END))}
                           </span>
                         </span>
                       </label>

@@ -18,7 +18,7 @@ import { buildGiftSeasonCart, validateGiftSeasonInput, type GiftSeasonCheckoutIn
 import { readGiftSeasonOrderData } from "@/lib/gifts/giftSeasonOrderData";
 import { EMPTY_SIZING } from "@/lib/gifts/giftSizing";
 import { buildRecipientNoticeSubject, buildRecipientNoticeText } from "@/lib/email/templates/giftSeasonEmails";
-import { GIFT_POST_CUTOFF_NOTIFY_LINE } from "@/lib/giftGuideDates";
+import { GIFT_NOTIFY_TOGGLE_SUB_HOLIDAY, GIFT_POST_CUTOFF_NOTIFY_LINE } from "@/lib/giftGuideDates";
 import { fromHeader, FROM } from "@/lib/email/resend";
 import { giftConfirmedSteps } from "@/app/lp/gift-season/confirmed/GiftSeasonConfirmedClient";
 
@@ -278,7 +278,8 @@ describe("LP copy", () => {
     expect(lp).toMatch(/a note on the date you pick/);
     expect(lp).toMatch(/ships to the address you enter at checkout/);
     expect(lp).toMatch(/validateGiftSeasonInput\(input\)/);
-    expect(lp).toMatch(/We let them know it&apos;s theirs\./);
+    expect(lp).toMatch(/giftNotifyToggleSub\(/);
+    expect(GIFT_NOTIFY_TOGGLE_SUB_HOLIDAY).toMatch(/We let them know it's theirs\./);
   });
   it("post-cutoff hero line: cutoff helper, no dates or prices, tracked", () => {
     expect(GIFT_POST_CUTOFF_NOTIFY_LINE).toBe("Giving it last minute? Email them a gift note on the day you pick.");
