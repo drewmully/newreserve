@@ -61,8 +61,10 @@ import {
 import {
   captureGiftSeasonEvent,
   createSeasonBoxOrder,
+  getOrderSuccessFulfillment,
   giftEventProps,
   mirrorGiftSeasonToSupabase,
+  recordSeasonBoxShipped,
 } from "@/lib/gifts/giftSeasonServer";
 import { missingOptionalSizing, sanitizeSizing } from "@/lib/gifts/giftSizing";
 
@@ -83,6 +85,7 @@ function siteOrigin(request: NextRequest): string {
 type Result = {
   id: string;
   action:
+    | "shipment_synced" | "would_sync_shipment"
     | "box_created" | "box_reused" | "offer_sent" | "offer_skipped" | "would_create_box" | "would_send_offer"
     | "offer_skipped_no_email"
     | "blocked_address_needed"
@@ -112,6 +115,52 @@ export async function GET(request: NextRequest) {
 
   for (const { id, data: initial } of gifts) {
     let data: GiftOrderDoc = initial;
+
+    // 0. Reconcile unshipped box orders against live Shopify fulfillments.
+    // Backfills missed fulfillments/create webhooks so Season 2..N timers
+    // and address emails never stall.
+    for (const box of data.box_orders ?? []) {
+      if (box.shipped_at || !box.shopify_order_id) continue;
+      try {
+        const fulfillment = await getOrderSuccessFulfillment(box.shopify_order_id);
+        if (!fulfillment) continue;
+        if (dry) {
+          results.push({
+            id,
+            action: "would_sync_shipment",
+            box_number: box.box_number,
+            order: box.shopify_order_name ?? undefined,
+          });
+        } else {
+          const synced = await recordSeasonBoxShipped(
+            id,
+            data,
+            box.shopify_order_id,
+            fulfillment,
+            "reconcile"
+          );
+          data = synced.updated;
+          if (synced.status === "counted" || synced.status === "completed") {
+            results.push({
+              id,
+              action: "shipment_synced",
+              box_number: box.box_number,
+              order: box.shopify_order_name ?? undefined,
+            });
+          }
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error("[gifts/season-dispatch] fulfillment sync failed", id, box.shopify_order_id, msg);
+        results.push({
+          id,
+          action: "shipment_synced",
+          box_number: box.box_number,
+          order: box.shopify_order_name ?? undefined,
+          error: msg,
+        });
+      }
+    }
 
     // 1. Next-season address emails.
     const addrAction = addressEmailDue(data, now);
