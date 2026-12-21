@@ -76,9 +76,11 @@ describe("new-season panel copy", () => {
     expect(endCopyFor(NEW_SEASON_LEAD_PAGE)).toBe(c);
   });
   it("uses the CRO fit standard and the CMO description, with no banned words", () => {
-    expect(c.heading).toBe("New year, new season. Let a Mully stylist pick your golf wardrobe for the season ahead.");
-    expect(c.body).toContain("quarterly golf clothing subscription");
-    expect(c.body).toContain("A Mully stylist picks for your fit, and size exchanges are free.");
+    // CRO mobile copy (2026-12-21).
+    expect(c.eyebrow).toBe("Mully Reserve");
+    expect(c.heading).toBe("New year, new season.");
+    expect(c.body).toBe("Let a Mully stylist pick your golf wardrobe for the season ahead. Mully Reserve is a quarterly golf clothing subscription, and size exchanges are free.");
+    expect(c.cta).toBe("See how Mully Reserve works");
     expect(c.heading).not.toMatch(/spring/i);
     const all = JSON.stringify(c);
     expect(all).not.toMatch(/\u2014|\u2013|--|\$\d/);

@@ -418,12 +418,12 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
     heading: "Packed for the next trip, one season at a time.",
     body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
   },
-  // s38 new-season lead (Dec 26 to Jan 15 ET). Fit standard from the CRO;
+  // s38 new-season lead (Dec 26 to Jan 15 ET). CRO mobile copy (2026-12-21);
   // "quarterly golf clothing subscription" per the CMO. No prices or dates.
   "reserve-new-season": {
     eyebrow: "Mully Reserve",
-    heading: "New year, new season. Let a Mully stylist pick your golf wardrobe for the season ahead.",
-    body: "Mully Reserve is a quarterly golf clothing subscription. A Mully stylist picks for your fit, and size exchanges are free.",
+    heading: "New year, new season.",
+    body: "Let a Mully stylist pick your golf wardrobe for the season ahead. Mully Reserve is a quarterly golf clothing subscription, and size exchanges are free.",
     cta: RESERVE_CTA, href: "/subscription",
   },
   // Gift a Season claims, matching /lp/gift-season: stylist-picked in the
