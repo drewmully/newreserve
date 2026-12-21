@@ -141,6 +141,22 @@ export interface GiftOrderDoc {
   recipient_notice_sent_at?: number | null;
   recipient_notice_attempts?: number;
   recipient_notice_last_error?: string | null;
+  /**
+   * Gift date (YYYY-MM-DD, New York) from the gift_deliver_on cart
+   * attribute. Null or missing = "Send now". The recipient never hears from
+   * us before it.
+   */
+  gift_deliver_on?: string | null;
+  /** Shopify Fulfillment.deliveredAt for season 1 (ms), stamped by the cron. */
+  first_box_delivered_at?: number | null;
+  /** E1 recipient welcome: stamped only after a successful send. */
+  recipient_welcome_sent_at?: number | null;
+  recipient_welcome_attempts?: number;
+  recipient_welcome_last_error?: string | null;
+  /** E2 fit check: stamped only after a successful send. */
+  recipient_fit_check_sent_at?: number | null;
+  recipient_fit_check_attempts?: number;
+  recipient_fit_check_last_error?: string | null;
 }
 
 export function createSizingToken(): string {
@@ -210,6 +226,7 @@ export async function createGiftOrderDoc(
         | "recipient_notice_ordered_on"
         | "recipient_notice_sent_at"
         | "sizes_incomplete"
+        | "gift_deliver_on"
       >
     >
 ): Promise<void> {

@@ -15,7 +15,7 @@ import {
   readAttr,
 } from "@/lib/gifts/giftSeason";
 import { sizingFromAttributes } from "@/lib/gifts/giftSizing";
-import { newYorkToday, readGiftNoticeOn } from "@/lib/gifts/giftRecipientNotice";
+import { isIsoDate, newYorkToday, readGiftNoticeOn } from "@/lib/gifts/giftRecipientNotice";
 
 type Prop = { name: string; value: string };
 interface LineLike {
@@ -50,6 +50,7 @@ export function readGiftSeasonOrderData(order: {
   const recipientEmail = (pick("gift_recipient_email", "_recipient_email") ?? "").toLowerCase();
   const orderMs = (order.created_at ? Date.parse(order.created_at) : NaN) || Date.now();
   const recipientNoticeOn = readGiftNoticeOn(notes, recipientEmail, orderMs);
+  const deliverOn = readAttr(notes, "gift_deliver_on");
   return {
     /** Line SKU / variant wins (what was paid for); cart attribute next. */
     tier: (line ? giftTierFromLineItem(line) : null) ?? parseGiftTier(tierAttr),
@@ -59,6 +60,8 @@ export function readGiftSeasonOrderData(order: {
     recipientNoticeOn,
     /** New York date the order was placed, when a gift note is set. */
     recipientNoticeOrderedOn: recipientNoticeOn ? newYorkToday(orderMs) : null,
+    /** Gift date (YYYY-MM-DD, New York) or null for "Send now". */
+    giftDeliverOn: isIsoDate(deliverOn) ? deliverOn : null,
     message: readAttr(notes, "gift_message"),
     shipMode: parseShipMode(pick(GIFT_SEASON_ATTR.shipMode, "_gift_ship_mode")),
     token: pick(GIFT_SEASON_ATTR.token, "_gift_token"),

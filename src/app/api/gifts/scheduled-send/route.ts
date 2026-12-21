@@ -20,6 +20,10 @@
  * successful send, and Resend gets a per-gift idempotency key. A failure
  * never changes the gift's status (season dispatch keeps running); it is
  * retried on the next run up to GIFT_NOTICE_MAX_ATTEMPTS.
+ *
+ * Gift a Season recipient onboarding (E1 welcome, E2 fit check): see
+ * giftOnboarding.ts. Behind GIFT_SEASON_ONBOARDING_EMAILS_ENABLED (default
+ * off); with the flag off it does nothing at all.
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -33,6 +37,7 @@ import {
   updateGiftOrderStatus,
 } from "@/lib/gifts/giftOrder";
 import { sendDueRecipientNotices } from "@/lib/gifts/giftRecipientNoticeSend";
+import { sendDueOnboardingEmails } from "@/lib/gifts/giftOnboardingSend";
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
@@ -115,6 +120,12 @@ export async function GET(request: NextRequest) {
   }
 
   const notices = await sendDueRecipientNotices(now, siteOrigin(request));
+  // E1 welcome + E2 fit check. No-op unless
+  // GIFT_SEASON_ONBOARDING_EMAILS_ENABLED === "true".
+  const onboarding = await sendDueOnboardingEmails(now, siteOrigin(request)).catch((err) => {
+    console.error("[gifts/scheduled-send] onboarding run failed", err);
+    return null;
+  });
 
   return NextResponse.json({
     ok: true,
@@ -123,5 +134,6 @@ export async function GET(request: NextRequest) {
     failed: results.filter((r) => !r.ok).length,
     results,
     recipient_notices: notices,
+    recipient_onboarding: onboarding,
   });
 }

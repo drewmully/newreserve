@@ -532,6 +532,8 @@ async function persistGiftSeasonOrder(
     recipient_notice_ordered_on: g.recipientNoticeOrderedOn,
     recipient_notice_sent_at: null,
     sizes_incomplete: sizesIncomplete,
+    // Gift date for the E1 welcome / E2 fit check ("Send now" when null).
+    gift_deliver_on: g.giftDeliverOn,
   };
   await createGiftOrderDoc(doc);
   if (sizesIncomplete) {

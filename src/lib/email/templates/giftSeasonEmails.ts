@@ -299,3 +299,193 @@ export function buildRecipientNoticeText(a: RecipientNoticeArgs): string {
   out.push("", "Questions? Just reply to this email.", "", SIGN_OFF);
   return out.join("\n");
 }
+
+// ── Recipient onboarding: E1 welcome and E2 fit check ──────────────────────
+// Locked copy v3 (flows/Gift_Recipient_Onboarding_Copy.md). No em dashes,
+// no exclamation points, no prices, no ship-speed claims, no codes, and
+// "Reserve" or "season", never the other word, anywhere (alt text too).
+
+/** From display name and address for E1 and E2 (same sender on both). */
+export const ONBOARDING_FROM_NAME = RECIPIENT_NOTICE_FROM_NAME;
+export const ONBOARDING_FROM_ADDRESS = "info@mullybox.com";
+
+export interface RenderedGiftEmail {
+  subject: string;
+  preview: string;
+  text: string;
+  html: string;
+}
+
+/** "Someone" when the buyer's first name is empty (copy rule). */
+export function buyerFirstNameOrSomeone(name: string | null | undefined): string {
+  return name?.trim() || "Someone";
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Sign-off lines from GIFT_SIGN_OFF ("Drew / CEO, Mully" -> two lines). */
+function signOffLines(): string[] {
+  return GIFT_SIGN_OFF.split(" / ").map((l) => l.trim());
+}
+
+type Block =
+  | { kind: "p"; lines: string[] }
+  | { kind: "button"; label: string; url: string }
+  | { kind: "list"; title: string; items: string[] };
+
+function blocksToText(blocks: Block[]): string {
+  return blocks
+    .map((b) => {
+      if (b.kind === "p") return b.lines.join("\n");
+      if (b.kind === "button") return `${b.label}: ${b.url}`;
+      return [b.title, ...b.items.map((i) => `- ${i}`)].join("\n");
+    })
+    .join("\n\n");
+}
+
+const FONT = "font-family:Georgia,serif;font-size:16px;line-height:1.6;color:#333";
+
+function blocksToHtml(blocks: Block[], preview: string, subject: string): string {
+  const body = blocks
+    .map((b) => {
+      if (b.kind === "p") {
+        return `<p style="margin:0 0 1em 0;line-height:1.6">${b.lines.map(escapeHtml).join("<br>")}</p>`;
+      }
+      if (b.kind === "button") {
+        return (
+          `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 1.25em 0"><tr>` +
+          `<td style="background:#1F3D2B;border-radius:6px">` +
+          `<a href="${escapeHtml(b.url)}" style="display:inline-block;padding:12px 22px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none">${escapeHtml(b.label)}</a>` +
+          `</td></tr></table>`
+        );
+      }
+      return (
+        `<p style="margin:0 0 0.5em 0;line-height:1.6">${escapeHtml(b.title)}</p>` +
+        `<ul style="margin:0 0 1em 0;padding-left:1.25em">${b.items
+          .map((i) => `<li style="margin:0 0 0.35em 0;line-height:1.6">${escapeHtml(i)}</li>`)
+          .join("")}</ul>`
+      );
+    })
+    .join("");
+  return (
+    `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>` +
+    `<body style="${FONT};max-width:580px;margin:0 auto;padding:20px">` +
+    // Inbox preview text, hidden in the body.
+    `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(preview)}</div>` +
+    body +
+    `</body></html>`
+  );
+}
+
+export type SeasonStatusLine = "on its way" | "delivered";
+
+export interface RecipientWelcomeArgs {
+  recipientFirstName: string | null;
+  purchaserFirstName: string | null;
+  giftMessage: string | null;
+  seasonsTotal: number;
+  /** Season the status bullet is about (season 1 at send time). */
+  seasonNumber: number;
+  seasonStatusLine: SeasonStatusLine;
+  /** Every size, optional ones included, already on file. */
+  sizesOnFile: boolean;
+  /** /gift-address/[token] link. Used only when seasonsTotal > 1. */
+  sizesUrl: string | null;
+}
+
+/** E1. New recipient welcome. */
+export function buildRecipientWelcomeEmail(a: RecipientWelcomeArgs): RenderedGiftEmail {
+  const buyer = buyerFirstNameOrSomeone(a.purchaserFirstName);
+  const recipient = a.recipientFirstName?.trim() || "there";
+  const multi = a.seasonsTotal > 1;
+  const note = a.giftMessage?.trim();
+  const exchangeLine = "Size exchanges are free. If something doesn't fit, reply here and we'll swap it.";
+
+  const subject = `${buyer} gave you a season of Mully`;
+  const preview = multi
+    ? "Here's what's coming and the one thing we need from you."
+    : "Here's what's coming and how it works.";
+
+  const blocks: Block[] = [
+    { kind: "p", lines: [`Hi ${recipient},`] },
+    { kind: "p", lines: [`${buyer} gave you a season of Mully Reserve.`] },
+  ];
+  if (note) blocks.push({ kind: "p", lines: [`Their note: "${note}"`] });
+  blocks.push({
+    kind: "p",
+    lines: [
+      "Here's how it works. Each season, a stylist picks golf clothes for you based on your sizes and what you like to wear. Then it ships to you.",
+    ],
+  });
+  if (multi && a.sizesUrl) {
+    blocks.push({
+      kind: "p",
+      lines: [
+        a.sizesOnFile
+          ? "We have your sizes on file. Take a look in case anything changed."
+          : "The one thing we need is your sizes for the next season. It takes about a minute.",
+      ],
+    });
+    blocks.push({ kind: "button", label: a.sizesOnFile ? "Check my sizes" : "Confirm my sizes", url: a.sizesUrl });
+  } else {
+    // 1 season: no sizes button (nothing left to change on /gift-address),
+    // the exchange line here instead, and its duplicate bullet dropped.
+    blocks.push({ kind: "p", lines: [exchangeLine] });
+  }
+  const items = [
+    multi ? `Season ${a.seasonNumber} of ${a.seasonsTotal}: ${a.seasonStatusLine}` : `Your season: ${a.seasonStatusLine}`,
+    "Before each new season, we'll email you a heads-up so you can update your sizes.",
+    ...(multi && a.sizesUrl ? [exchangeLine] : []),
+  ];
+  blocks.push({ kind: "list", title: "What to expect:", items });
+  blocks.push({ kind: "p", lines: ["Enjoy the gift,", ...signOffLines()] });
+  blocks.push({
+    kind: "p",
+    lines: ["P.S. Reply with anything you want your stylist to know, like favorite colors or brands, or anything you won't wear."],
+  });
+
+  return { subject, preview, text: blocksToText(blocks), html: blocksToHtml(blocks, preview, subject) };
+}
+
+export interface FitCheckArgs {
+  recipientFirstName: string | null;
+  purchaserFirstName: string | null;
+  seasonsTotal: number;
+  /** /gift-address/[token] link. Used only when seasonsTotal > 1. */
+  sizesUrl: string | null;
+}
+
+/** E2. Fit check, reply-only (no fit buttons). */
+export function buildFitCheckEmail(a: FitCheckArgs): RenderedGiftEmail {
+  const buyer = buyerFirstNameOrSomeone(a.purchaserFirstName);
+  const recipient = a.recipientFirstName?.trim() || "there";
+  const multi = a.seasonsTotal > 1;
+  const subject = "How did it fit?";
+  const preview = "Just reply. It goes straight to your stylist.";
+  const blocks: Block[] = [
+    { kind: "p", lines: [`Hi ${recipient},`] },
+    {
+      kind: "p",
+      lines: [`Your ${multi ? "first season" : "season"} from ${buyer} should be with you now. How did it fit?`],
+    },
+    {
+      kind: "p",
+      lines: [
+        "Just reply and tell me: spot on, a little small or a little big. If one piece was off, tell me which one. Size exchanges are free.",
+      ],
+    },
+  ];
+  if (multi && a.sizesUrl) {
+    blocks.push({ kind: "p", lines: ["Want to change sizes for your next season?"] });
+    blocks.push({ kind: "button", label: "Update my sizes", url: a.sizesUrl });
+  }
+  blocks.push({ kind: "p", lines: signOffLines() });
+  return { subject, preview, text: blocksToText(blocks), html: blocksToHtml(blocks, preview, subject) };
+}
