@@ -514,6 +514,45 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     intro: "The question comes up constantly: Greyson or Peter Millar? Both brands sit at the premium end of golf apparel. Both have devoted followings. But they are not doing the same thing, and wearing the wrong one to the wrong occasion is the kind of detail that separates a well-dressed golfer from someone who just spent money on clothes.",
     closing: "Two brands, two philosophies, one honest answer: the better choice depends on where you are going after you finish the round.",
   },
+  // s40 (2026-12-23) spring pre-season refresh: a short answer by
+  // temperature band with spring months, and month-by-month FAQ items (the
+  // stored section FAQ keeps its 4; one FAQPage carries both). The money
+  // page stays Mully Reserve (/subscription) via BLOG_COMMERCE intent.
+  // Bands match the stored "Spring golf outfits by temperature" section.
+  "what-to-wear-golfing-in-spring": {
+    dateModified: "2026-12-23",
+    answer: {
+      heading: "The short answer",
+      paragraphs: [
+        "In the 40s (most March mornings): a long sleeve polo, a quarter-zip and a vest or light jacket, with pants.",
+        "In the 50s (late March and April): two layers, a long sleeve polo under a vest or a short sleeve polo under a half zip, with pants.",
+        "In the 60s (April and May): a polo and one light layer you take off at the turn. Pants for an early tee time, shorts for a dry afternoon.",
+        "In the 70s and up (late May): a polo and shorts, with a light layer in the bag.",
+        "The months shift with where you play, so dress for the forecast at your tee time.",
+      ],
+    },
+    faq: {
+      heading: "Spring golf by month",
+      items: [
+        {
+          q: "What should I wear golfing in March?",
+          a: "Plan for the 40s and 50s. Start in three layers (a long sleeve polo, a quarter-zip and a vest or light jacket) with pants, and expect to take one off as it warms up. March can swing about 20 degrees between the low and the high.",
+        },
+        {
+          q: "What should I wear golfing in April?",
+          a: "Two layers most days. A long sleeve polo under a vest, or a short sleeve polo under a half zip, with pants. Keep a [rain layer](/guides/what-to-wear/golf-in-the-rain) in the bag for showers.",
+        },
+        {
+          q: "What should I wear golfing in May?",
+          a: "A polo and one light layer. Start in a half zip or vest and take it off at the turn. Shorts work once it reaches the 70s, or in the 60s for a dry afternoon round.",
+        },
+        {
+          q: "What should I wear golfing in 60 degree weather?",
+          a: "A polo plus one light layer you can carry. Pants for an early tee time, shorts if it is afternoon and dry. More on cooler days in our [55 degree guide](/guides/what-to-wear/golf-in-55-degrees).",
+        },
+      ],
+    },
+  },
   "best-golf-polos-2026-quiet-golf-rhone": {
     closing: "Build a two polo rotation and let fabric do the work.",
   },

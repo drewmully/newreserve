@@ -97,6 +97,20 @@ export function ReserveAnswerBox({ heading, paragraphs }: { heading: string; par
   );
 }
 
+/**
+ * s40: plain short-answer block (no CTA, no tracking) for posts that carry an
+ * `answer` override but not the s20 Reserve answer box. Same look as the
+ * answer box so answer engines and readers get the quotable summary up top.
+ */
+export function ShortAnswerBox({ heading, paragraphs }: { heading: string; paragraphs: string[] }) {
+  return (
+    <section className="bc-answer" aria-labelledby="short-answer-title">
+      <h2 id="short-answer-title" className="bc-answer__title">{heading}</h2>
+      {paragraphs.map(p => <p key={p} className="bc-answer__body">{p}</p>)}
+    </section>
+  );
+}
+
 export function ReserveMid() {
   return (
     <BlogCommerceSlot block="reserve_mid" placement="mid_post" targetPath={RESERVE_MID_COPY.href}>
