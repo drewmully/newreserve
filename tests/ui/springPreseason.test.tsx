@@ -39,6 +39,10 @@ describe("spring guide pre-season refresh", () => {
     expect(text).not.toMatch(/\]\(/); // plain sentences, quotable whole
   });
 
+  it("FAQ carries no unsourced temperature-swing number", () => {
+    expect(JSON.stringify(o.faq)).not.toMatch(/20 degrees|swing about/);
+  });
+
   it("is a plain block (the Reserve answer box and sticky bar stay off)", () => {
     expect(BLOG_COMMERCE[SLUG].reserveAnswer).toBeFalsy();
     const html = renderToStaticMarkup(<ShortAnswerBox heading={o.answer!.heading} paragraphs={o.answer!.paragraphs} />);

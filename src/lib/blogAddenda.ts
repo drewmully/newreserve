@@ -536,7 +536,7 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
       items: [
         {
           q: "What should I wear golfing in March?",
-          a: "Plan for the 40s and 50s. Start in three layers (a long sleeve polo, a quarter-zip and a vest or light jacket) with pants, and expect to take one off as it warms up. March can swing about 20 degrees between the low and the high.",
+          a: "Plan for the 40s and 50s. Start in three layers (a long sleeve polo, a quarter-zip and a vest or light jacket) with pants, and expect to take one off as it warms up.",
         },
         {
           q: "What should I wear golfing in April?",
