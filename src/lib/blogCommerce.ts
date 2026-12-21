@@ -422,8 +422,8 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
   // "quarterly golf clothing subscription" per the CMO. No prices or dates.
   "reserve-new-season": {
     eyebrow: "Mully Reserve",
-    heading: "New year, new season. Let a Mully stylist pick your spring golf wardrobe.",
-    body: "Mully Reserve is a quarterly golf clothing subscription. A Mully stylist picks for their fit, and size exchanges are free.",
+    heading: "New year, new season. Let a Mully stylist pick your golf wardrobe for the season ahead.",
+    body: "Mully Reserve is a quarterly golf clothing subscription. A Mully stylist picks for your fit, and size exchanges are free.",
     cta: RESERVE_CTA, href: "/subscription",
   },
   // Gift a Season claims, matching /lp/gift-season: stylist-picked in the

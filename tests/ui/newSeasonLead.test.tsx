@@ -76,9 +76,10 @@ describe("new-season panel copy", () => {
     expect(endCopyFor(NEW_SEASON_LEAD_PAGE)).toBe(c);
   });
   it("uses the CRO fit standard and the CMO description, with no banned words", () => {
-    expect(c.heading).toBe("New year, new season. Let a Mully stylist pick your spring golf wardrobe.");
+    expect(c.heading).toBe("New year, new season. Let a Mully stylist pick your golf wardrobe for the season ahead.");
     expect(c.body).toContain("quarterly golf clothing subscription");
-    expect(c.body).toContain("A Mully stylist picks for their fit, and size exchanges are free.");
+    expect(c.body).toContain("A Mully stylist picks for your fit, and size exchanges are free.");
+    expect(c.heading).not.toMatch(/spring/i);
     const all = JSON.stringify(c);
     expect(all).not.toMatch(/\u2014|\u2013|--|\$\d/);
     expect(all.toLowerCase()).not.toMatch(/\bbox(es)?\b|update (his|their|your) sizes|ships? (in|by)|deliver/);
