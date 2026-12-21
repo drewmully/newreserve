@@ -122,9 +122,8 @@ export default function GiftSizingClient({
                 You&apos;re all set, {recipient}.
               </h1>
               <p className="text-sm text-charcoal/75 leading-relaxed max-w-md mx-auto">
-                We&apos;ve got your sizing. Your first Mully Reserve box will be
-                hand-curated and ship in 5 to 7 business days. Watch your inbox
-                for tracking.
+                We&apos;ve got your sizing. A Mully stylist picks your first
+                Reserve next. Watch your inbox for tracking.
               </p>
               <p className="text-xs text-charcoal/55 mt-6 leading-relaxed max-w-md mx-auto">
                 Your subscription auto-cancels after the first Reserve ships, so
@@ -139,15 +138,14 @@ export default function GiftSizingClient({
           ) : (
             <>
               <div className="text-[11px] tracking-[0.25em] uppercase text-ember/80 mb-2">
-                Mully Reserve \u00b7 Gift Box
+                Mully Reserve · Gift
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl text-forest leading-[1.1]">
                 Hey {recipient}, {fromName} sent you Mully Reserve.
               </h1>
               <p className="text-sm text-charcoal/80 mt-4 leading-relaxed">
-                A hand-curated quarterly box of premium golf apparel and
-                accessories is on its way. $300+ retail value in every box.
-                Confirm your sizing below. It takes about 2 minutes.
+                A quarterly Reserve, picked by a Mully stylist for your fit. Size
+                exchanges are free. Confirm your sizing below.
               </p>
 
               {giftMessage ? (
