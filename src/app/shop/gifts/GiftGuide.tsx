@@ -30,7 +30,7 @@ import {
   type GiftTierData,
   type GiftTierSlug,
 } from "@/lib/giftGuide";
-import { GIFT_POST_CUTOFF_SEASON_LINE, GIFT_POST_CUTOFF_SEASON_SUB } from "@/lib/giftGuideDates";
+import { GIFT_POST_CUTOFF_SEASON_LINE, GIFT_POST_CUTOFF_SEASON_SUB, giftHolidayState, isPastChristmas } from "@/lib/giftGuideDates";
 
 
 export function GiftTierNav({ active, placement }: { active?: GiftTierSlug | "hub"; placement: string }) {
@@ -56,6 +56,8 @@ export function GiftTierNav({ active, placement }: { active?: GiftTierSlug | "hu
 
 /** Christmas cutoff note. The date comes from GIFT_ORDER_BY only. */
 export function GiftOrderByNote({ now = new Date() }: { now?: Date } = {}) {
+  // Christmas copy only: retired from Dec 26 00:00 ET (GIFT_CHRISTMAS_END).
+  if (isPastChristmas(now)) return null;
   if (isPastGiftOrderBy(now)) {
     // After the order-by date: no dates, no delivery promise. Pivot to Gift a
     // Season when it is live; otherwise the note drops out.
@@ -83,10 +85,16 @@ export function GiftOrderByNote({ now = new Date() }: { now?: Date } = {}) {
  * CTA, so both show on a 375px screen without scrolling.
  */
 export function GiftHeroStrip({ placement, tier, now = new Date() }: { placement: string; tier: string; now?: Date }) {
+  // Retired from Dec 26 00:00 ET (GIFT_CHRISTMAS_END) on: no Christmas line,
+  // no post-cutoff line. From Jan 16 (evergreen) only the Gift a Season CTA
+  // returns, with no dated or holiday copy.
+  const state = giftHolidayState(now);
+  if (state === "post") return null;
   const past = isPastGiftOrderBy(now);
   // After the order-by date the dated line goes; with Gift a Season live the
   // strip leads with it instead (no timing claim).
-  const line = past ? (GIFT_SEASON_LIVE ? GIFT_POST_CUTOFF_SEASON_LINE : null) : giftOrderByCopy();
+  const line =
+    state === "evergreen" ? null : past ? (GIFT_SEASON_LIVE ? GIFT_POST_CUTOFF_SEASON_LINE : null) : giftOrderByCopy();
   if (!line && !GIFT_SEASON_LIVE) return null;
   return (
     <div className="gg-strip">

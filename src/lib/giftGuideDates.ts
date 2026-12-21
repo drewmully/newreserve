@@ -120,8 +120,67 @@ export const GIFT_CHRISTMAS_END = "2026-12-26T05:00:00Z";
 
 /**
  * Between the order-by date and the end of Christmas Day: copy may lead with
- * a gift that doesn't depend on single-piece shipping (Gift a Season).
+ * a gift that doesn't depend on single-piece shipping (Gift a Season). The
+ * last-minute and gift-note lines render only inside this window.
  */
 export function isPostCutoffGiftWindow(now: Date = new Date()): boolean {
   return isPastGiftOrderBy(now) && now.getTime() < Date.parse(GIFT_CHRISTMAS_END);
 }
+
+/**
+ * End of Jan 15 2027, US Eastern (midnight ET Jan 16). Internal only, never
+ * shown. The post-holiday state runs from GIFT_CHRISTMAS_END to here.
+ */
+export const GIFT_POST_HOLIDAY_END = "2027-01-16T05:00:00Z";
+
+/**
+ * Gift surfaces by date, a pure function of `now` (US Eastern boundaries):
+ *   holiday    through Christmas Day: the normal gift lead (and, after the
+ *              order-by date, the last-minute and gift-note lines)
+ *   post       Dec 26 through Jan 15: recipient first ("Got a Mully gift?"),
+ *              self-buyers to Reserve, gift buying below
+ *   evergreen  from Jan 16: the normal gift page with no holiday lines
+ */
+export type GiftHolidayState = "holiday" | "post" | "evergreen";
+
+/** From Dec 26 00:00 ET on, all Christmas lines are retired. */
+export function isPastChristmas(now: Date = new Date()): boolean {
+  return now.getTime() >= Date.parse(GIFT_CHRISTMAS_END);
+}
+
+export function giftHolidayState(now: Date = new Date()): GiftHolidayState {
+  const t = now.getTime();
+  if (t < Date.parse(GIFT_CHRISTMAS_END)) return "holiday";
+  if (t < Date.parse(GIFT_POST_HOLIDAY_END)) return "post";
+  return "evergreen";
+}
+
+/** ?holiday_state=post|evergreen|holiday preview override; anything else is ignored. */
+export function parseGiftHolidayStateParam(v: unknown): GiftHolidayState | null {
+  const s = Array.isArray(v) ? v[0] : v;
+  return s === "post" || s === "evergreen" || s === "holiday" ? s : null;
+}
+
+export function resolveGiftHolidayState(now: Date, param?: unknown): GiftHolidayState {
+  return parseGiftHolidayStateParam(param) ?? giftHolidayState(now);
+}
+
+/**
+ * Post-holiday copy (Dec 26 to Jan 15). No dates, prices, counts, offers or
+ * em dashes; "Reserve", never "box". There is no self-serve gift lookup:
+ * recipients reach /gift-address/[token] or /gift-sizing/[token] only from a
+ * Mully email, so the CTA points at that email and at info@mymully.com
+ * (Intercom), where the team can resend the link.
+ */
+export const GIFT_POST_HOLIDAY_COPY = {
+  eyebrow: "Got a Mully gift?",
+  headline: "Confirm your sizes.",
+  body: "Look for an email from Mully with your gift link. It opens your sizes and address.",
+  cta: "Can't find it? Email us for your link",
+  ctaHref: "mailto:info@mymully.com?subject=My%20Mully%20gift",
+  selfLead: "New season, new year.",
+  selfBody: "Get your own Reserve, picked by a Mully stylist each season.",
+  selfCta: "Start your Reserve",
+  selfHref: "/#build",
+  giftLead: "Giving one?",
+} as const;

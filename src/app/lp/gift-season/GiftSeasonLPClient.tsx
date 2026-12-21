@@ -58,7 +58,13 @@ import { SHIP_MODE_COPY, type GiftShipMode } from "@/lib/gifts/giftSeason";
 import { EMPTY_SIZING, requiredSizingCount, type GiftSizing } from "@/lib/gifts/giftSizing";
 import { GiftSizingFields } from "@/app/components/gifts/GiftSizingFields";
 import { giftNoticeDateBounds, newYorkToday } from "@/lib/gifts/giftRecipientNotice";
-import { GIFT_POST_CUTOFF_NOTIFY_LINE, GIFT_UNIVERSAL_FIT_LINE, isPastGiftOrderBy } from "@/lib/giftGuideDates";
+import {
+  GIFT_POST_CUTOFF_NOTIFY_LINE,
+  GIFT_POST_HOLIDAY_COPY,
+  GIFT_UNIVERSAL_FIT_LINE,
+  isPostCutoffGiftWindow,
+  type GiftHolidayState,
+} from "@/lib/giftGuideDates";
 import { ShopFooter } from "@/app/shop/components/ShopFooter";
 
 const LP_SOURCE = "lp_gift_season";
@@ -152,7 +158,10 @@ export default function GiftSeasonLPClient({
   livePrices = null,
   heroVariant = "a",
   saleActive = false,
+  holidayState = "holiday",
 }: {
+  /** holiday | post | evergreen, decided on the server (page.tsx). */
+  holidayState?: GiftHolidayState;
   /** Decided on the server (page.tsx) so SSR and hydration agree. */
   saleActive?: boolean;
   /** Hero option for Drew's comparison (?hero=a|b). Defaults to A. */
@@ -275,6 +284,12 @@ export default function GiftSeasonLPClient({
     formStarted.current = true;
     trackEvent("gift_season_form_started", {
       properties: { seasons, field, lp_source: LP_SOURCE },
+    }).catch(() => {});
+  }
+
+  function clickPostHoliday(target: "recipient_email" | "reserve") {
+    trackEvent("gift_season_post_holiday_cta_clicked", {
+      properties: { target, lp_source: LP_SOURCE },
     }).catch(() => {});
   }
 
@@ -412,13 +427,30 @@ export default function GiftSeasonLPClient({
 
           <div className="px-5 pt-5 sm:px-8 lg:px-14 xl:px-20 lg:py-10 flex flex-col justify-center">
             <div className="w-full max-w-[560px] lg:mx-auto">
-              <div className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f]">{HERO_EYEBROW}</div>
-              <h1 className="font-serif font-normal text-[30px] sm:text-[40px] lg:text-[clamp(40px,3.6vw,52px)] leading-[1.1] tracking-[-0.025em] text-[#111] mt-2 lg:mt-3">
-                {HERO_HEADLINE}
-              </h1>
+              {holidayState === "post" ? (
+                <PostHolidayHero onClick={clickPostHoliday} />
+              ) : null}
+              <div className={`text-[11px] uppercase tracking-[0.12em] text-[#5b613f]${holidayState === "post" ? " mt-8 pt-6 border-t border-forest/15" : ""}`}>
+                {holidayState === "post" ? GIFT_POST_HOLIDAY_COPY.giftLead : HERO_EYEBROW}
+              </div>
+              {holidayState === "post" ? (
+                <h2
+                  className="font-serif font-normal text-[24px] sm:text-[28px] leading-[1.15] tracking-[-0.02em] text-[#111] mt-2"
+                  data-testid="gift-hero-headline"
+                >
+                  {HERO_HEADLINE}
+                </h2>
+              ) : (
+                <h1
+                  className="font-serif font-normal text-[30px] sm:text-[40px] lg:text-[clamp(40px,3.6vw,52px)] leading-[1.1] tracking-[-0.025em] text-[#111] mt-2 lg:mt-3"
+                  data-testid="gift-hero-headline"
+                >
+                  {HERO_HEADLINE}
+                </h1>
+              )}
               <p className="text-[14px] lg:text-[15px] leading-[1.55] text-[#625e55] mt-2.5 lg:mt-3">{HERO_LINE}</p>
-              {/* After the Christmas order-by date (giftGuideDates): point last-minute buyers at the gift note. */}
-              {isPastGiftOrderBy(new Date(now)) ? (
+              {/* Order-by date through Christmas Day only (isPostCutoffGiftWindow): point last-minute buyers at the gift note. Retired from Dec 26. */}
+              {holidayState === "holiday" && isPostCutoffGiftWindow(new Date(now)) ? (
                 <button
                   type="button"
                   onClick={openNotifyFromPromo}
@@ -1027,5 +1059,42 @@ function Field({
       {children}
       {hint ? <span className="block text-[10px] text-charcoal/55 mt-1">{hint}</span> : null}
     </label>
+  );
+}
+
+/**
+ * Post-holiday lead (Dec 26 to Jan 15, giftHolidayState "post"): recipients
+ * first, then self-buyers to Reserve. Gift buying continues below it.
+ */
+export function PostHolidayHero({ onClick }: { onClick?: (target: "recipient_email" | "reserve") => void }) {
+  const c = GIFT_POST_HOLIDAY_COPY;
+  return (
+    <div data-testid="gift-post-holiday">
+      <div className="text-[11px] uppercase tracking-[0.12em] text-[#5b613f]">{c.eyebrow}</div>
+      <h1 className="font-serif font-normal text-[30px] sm:text-[40px] lg:text-[clamp(40px,3.6vw,52px)] leading-[1.1] tracking-[-0.025em] text-[#111] mt-2 lg:mt-3">
+        {c.headline}
+      </h1>
+      <p className="text-[14px] lg:text-[15px] leading-[1.55] text-[#625e55] mt-2.5 lg:mt-3">{c.body}</p>
+      <a
+        href={c.ctaHref}
+        onClick={() => onClick?.("recipient_email")}
+        data-testid="gift-post-holiday-recipient"
+        className="mt-4 inline-flex w-full sm:w-auto items-center justify-center min-h-12 bg-ember hover:bg-ember/90 text-bone px-6 rounded-md text-sm font-medium tracking-wide transition"
+      >
+        {c.cta}
+      </a>
+      <div className="mt-6 rounded-md border border-forest/15 bg-white/60 px-4 py-3.5" data-testid="gift-post-holiday-self">
+        <p className="font-serif text-[19px] leading-tight text-[#111]">{c.selfLead}</p>
+        <p className="text-[13px] leading-snug text-[#625e55] mt-1">{c.selfBody}</p>
+        <a
+          href={c.selfHref}
+          onClick={() => onClick?.("reserve")}
+          data-testid="gift-post-holiday-reserve"
+          className="mt-2 inline-block text-[13px] font-medium text-forest underline underline-offset-4 decoration-forest/40 hover:decoration-forest"
+        >
+          {c.selfCta}
+        </a>
+      </div>
+    </div>
   );
 }
