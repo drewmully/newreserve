@@ -120,7 +120,7 @@ describe("spring guide pre-season refresh", () => {
       "Your sizing is confirmed before anything ships, and size exchanges are free.",
     ] }];
     const [out] = applyAddenda(SLUG, stored).filter(sec => sec.heading === heading);
-    expect(out.paragraphs[0]).toBe("If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf, Field Day Sporting Co. and Penfold.");
+    expect(out.paragraphs[0]).toBe("If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf and Field Day Sporting Co.");
     expect(out.paragraphs[0]).not.toMatch(/20\+|Greyson/);
     expect(out.paragraphs[1]).toBe(stored[0].paragraphs[1]);
     expect(stored[0].paragraphs[0]).toContain("20+ brands"); // input not mutated

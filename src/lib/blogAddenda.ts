@@ -331,15 +331,15 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
   // 2026-12: seed the weather wear guides from the spring post.
   "what-to-wear-golfing-in-spring": [
     // s40 CRO follow-up: the stored Reserve line gave a brand count and named
-    // a brand that is not on /subscription or in the Mully shop. Brands kept
-    // are live on /subscription (Rhone, Olydoe, Duck Head, Quiet Golf, Field
-    // Day Sporting Co.) or in the shop assortment (Penfold), checked
-    // 2026-12-21. The second paragraph is the stored text, unchanged.
+    // a brand that is not in the live Reserve assortment. Brands kept are
+    // live on /subscription (Rhone, Olydoe, Duck Head, Quiet Golf, Field
+    // Day Sporting Co.), checked 2026-12-21. Penfold dropped per CRO: it is
+    // only a shop shag bag, not a Reserve brand. The second paragraph is the stored text, unchanged.
     {
       kind: "replace",
       heading: "Let a stylist build the spring layers",
       paragraphs: [
-        "If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf, Field Day Sporting Co. and Penfold.",
+        "If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf and Field Day Sporting Co.",
         "Your sizing is confirmed before anything ships, and size exchanges are free.",
       ],
     },
