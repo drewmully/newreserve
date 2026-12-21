@@ -35,7 +35,7 @@ export type BlogCommerceBlock = "product_row_top" | "product_row_bottom" | "end_
  * Reserve keys share /subscription and differ only in the heading.
  */
 export type MoneyPage =
-  | "reserve" | "reserve-club" | "reserve-trip"
+  | "reserve" | "reserve-club" | "reserve-trip" | "reserve-new-season"
   | "gift-season" | "gifts"
   | "vests" | "quarter-zips"
   | "tops" | "bottoms" | "outerwear" | "gear" | "accessories" | "shop-all";
@@ -291,17 +291,38 @@ export function isGiftLead(
   return !isPastGiftSeasonCutoff(now.getTime(), cutoffRaw) || lastMinuteReady;
 }
 
+/**
+ * s38 new-season lead: from Dec 26 00:00 ET through Jan 15 end of day ET,
+ * every unlocked post and Letter issue leads with a "new year, new season"
+ * Mully Reserve panel (/subscription) instead of its own money page. Locked
+ * posts keep their own panel. Date-gated in code (no env var); evaluated on
+ * the server at render time; /blog/<slug>?new_season_lead=1 previews it.
+ * The gift lead wins if both are ever true (it ends Dec 24 ET).
+ */
+export const NEW_SEASON_LEAD_PAGE: MoneyPage = "reserve-new-season";
+/** 2026-12-26 00:00 ET (EST, UTC-5). */
+export const NEW_SEASON_LEAD_START = "2026-12-26T05:00:00Z";
+/** 2027-01-16 00:00 ET: the lead runs through the end of Jan 15 ET. */
+export const NEW_SEASON_LEAD_END = "2027-01-16T05:00:00Z";
+
+export function isNewSeasonLead(now: Date = new Date()): boolean {
+  const t = now.getTime();
+  return t >= Date.parse(NEW_SEASON_LEAD_START) && t < Date.parse(NEW_SEASON_LEAD_END);
+}
+
 export function isGiftPage(page: MoneyPage): boolean {
   return page === "gift-season" || page === "gifts";
 }
 
 /**
  * The one primary next step for a post or Letter issue. `giftLead` comes
- * from isGiftLead() (or a preview override); locked posts ignore it.
+ * from isGiftLead() and `newSeasonLead` from isNewSeasonLead() (or preview
+ * overrides); locked posts ignore both, and the gift lead wins.
  */
-export function primaryMoneyPage(page: MoneyPage, opts: { giftLead: boolean; locked?: boolean }): MoneyPage {
+export function primaryMoneyPage(page: MoneyPage, opts: { giftLead: boolean; newSeasonLead?: boolean; locked?: boolean }): MoneyPage {
   if (opts.locked) return page;
-  return opts.giftLead ? GIFT_LEAD_PAGE : page;
+  if (opts.giftLead) return GIFT_LEAD_PAGE;
+  return opts.newSeasonLead ? NEW_SEASON_LEAD_PAGE : page;
 }
 
 /**
@@ -396,6 +417,14 @@ export const END_COPY: Record<MoneyPage, CtaCopy> = {
     eyebrow: "Mully Reserve",
     heading: "Packed for the next trip, one season at a time.",
     body: `${RESERVE_QUARTERLY} ${RESERVE_HOW}`, cta: RESERVE_CTA, href: "/subscription",
+  },
+  // s38 new-season lead (Dec 26 to Jan 15 ET). Fit standard from the CRO;
+  // "quarterly golf clothing subscription" per the CMO. No prices or dates.
+  "reserve-new-season": {
+    eyebrow: "Mully Reserve",
+    heading: "New year, new season. Let a Mully stylist pick your spring golf wardrobe.",
+    body: "Mully Reserve is a quarterly golf clothing subscription. A Mully stylist picks for their fit, and size exchanges are free.",
+    cta: RESERVE_CTA, href: "/subscription",
   },
   // Gift a Season claims, matching /lp/gift-season: stylist-picked in the
   // sizes the giver picks, paid once, never renews, free size exchanges
