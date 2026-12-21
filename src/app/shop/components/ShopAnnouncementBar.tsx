@@ -44,7 +44,7 @@ export function ShopAnnouncementBar({
   const items = [
     holidayCutoff
       ? { icon: TruckIcon, text: `Order by ${orderByShort()} for Christmas`, short: `Order by ${orderByShort()}` }
-      : { icon: TruckIcon, text: "Ships from Mully Fulfillment", short: "Mully Fulfillment" },
+      : { icon: TruckIcon, text: "Ships from Mully Fulfillment", short: "Ships from Mully" },
     { icon: TagIcon, text: SHOP_OFFER_LABEL, short: "Buy 2, 15% off one" },
     { icon: ReturnIcon, text: returnsLabel, short: returnsLabel },
   ];

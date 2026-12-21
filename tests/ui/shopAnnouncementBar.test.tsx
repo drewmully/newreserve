@@ -22,7 +22,7 @@ describe("shop announcement styling", () => {
   });
   it("preserves full and compact offer labels", () => {
     render(<ShopAnnouncementBar now={fall} />);
-    for (const text of ["Ships from Mully Fulfillment", "Buy 2, take 15% off one", "Mully Fulfillment", "Buy 2, 15% off one"]) {
+    for (const text of ["Ships from Mully Fulfillment", "Buy 2, take 15% off one", "Ships from Mully", "Buy 2, 15% off one"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     // Same label on desktop and mobile.
