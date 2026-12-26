@@ -5,6 +5,7 @@
  * tracking.
  */
 import Link from "next/link";
+import { InlineText } from "../InlineText";
 import { getProductByHandle, type ShopifyProduct } from "@/lib/shopify";
 import { ShopProductCard } from "../../shop/components/ShopProductCard";
 import {
@@ -94,6 +95,20 @@ export function ReserveAnswerBox({ heading, paragraphs }: { heading: string; par
         <Link className="bc-panel__cta" href={RESERVE_ANSWER_CTA.href}>{RESERVE_ANSWER_CTA.cta} →</Link>
       </section>
     </BlogCommerceSlot>
+  );
+}
+
+/**
+ * s40: plain short-answer block (no CTA, no tracking) for posts that carry an
+ * `answer` override but not the s20 Reserve answer box. Same look as the
+ * answer box so answer engines and readers get the quotable summary up top.
+ */
+export function ShortAnswerBox({ heading, paragraphs }: { heading: string; paragraphs: string[] }) {
+  return (
+    <section className="bc-answer" aria-labelledby="short-answer-title">
+      <h2 id="short-answer-title" className="bc-answer__title">{heading}</h2>
+      {paragraphs.map(p => <p key={p} className="bc-answer__body"><InlineText text={p} /></p>)}
+    </section>
   );
 }
 

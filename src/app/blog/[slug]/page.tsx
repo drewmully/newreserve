@@ -13,7 +13,7 @@ import { GiftSeasonLink } from "../GiftSeasonLink";
 import { canonical } from "@/lib/seo";
 import { BLOG_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows, splitRowsNoRepeat, withoutRestocking } from "@/lib/blogCommerce";
 import { letterMoneyPage } from "@/lib/letterIssues";
-import { ANSWER_BOX_ID, EndPanel, LetterEndCard, ProductRow, ReserveAnswerBox, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
+import { ANSWER_BOX_ID, EndPanel, LetterEndCard, ProductRow, ReserveAnswerBox, ReserveMid, ShortAnswerBox, getBlogCommerceProducts } from "../commerce/BlogCommerce";
 import { BlogStickyCta } from "../commerce/BlogStickyCta";
 import { BlogCommerceProvider } from "../commerce/BlogCommerceClient";
 import { serializeJsonLd } from "@/lib/safeJsonLd";
@@ -69,6 +69,8 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   const sent = letter ? sentLine(post.publishedAt) : null;
   // s20: answer box + sticky mobile bar, only where configured and the post has an answer.
   const answer = !letter && commerce?.reserveAnswer ? post.answer : undefined;
+  // s40: posts with an `answer` override but no Reserve answer box show it as a plain short answer.
+  const shortAnswer = !letter && !commerce?.reserveAnswer ? post.answer : undefined;
   // One FAQPage per post: section Q&As (blog_posts.sections) plus the coded override FAQ.
   const faqLd = faqPageJsonLd([...faqsFor(sections), ...(post.faq?.items ?? []).map(f => ({ question: f.q, answer: f.a }))]);
   return <ShopPageShell>
@@ -89,6 +91,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
         <div className="shop-article-copy">
           <p>{post.intro}</p>
           {answer && <ReserveAnswerBox heading={answer.heading} paragraphs={answer.paragraphs} />}
+          {shortAnswer && <ShortAnswerBox heading={shortAnswer.heading} paragraphs={shortAnswer.paragraphs} />}
           {post.highlights.length > 0 && <aside className="shop-article-highlights" aria-label="Key points">
             <ul>{post.highlights.map(point => <li key={point}>{point}</li>)}</ul>
           </aside>}
@@ -116,6 +119,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
           </Fragment>)}
           {post.faq && <BlogFaq heading={post.faq.heading} items={post.faq.items} />}
           <div className="shop-article-highlights"><p><InlineText text={post.closing} /></p></div>
+          {post.endLinks && <p className="shop-article-end-links"><InlineText text={post.endLinks} /></p>}
           {letter
             ? <LetterEndCard copy={endCopy} />
             : !endAfterRow && <EndPanel copy={endCopy} placement="end_before_row" />}
