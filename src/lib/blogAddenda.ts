@@ -529,7 +529,8 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
       "Mully Reserve's specific differentiator: a stylist-picked edit from premium brands, not mass-market closeouts",
     ],
     closing: "The subscription box you choose should reflect what you actually value: community, brand quality, variety, or price. If stylist-picked, multi-brand curation matters to you, Mully Reserve is the answer. Take the style quiz at mymully.com/subscription.",
-    dateModified: "2026-12-04",
+    // s39: worth-it FAQ item added (ships 2026-12-23).
+    dateModified: "2026-12-23",
     // s20 (2026-12): quotable answer box. Mully facts only (quarterly,
     // stylist-picked, premium brands, fit confirmed first, free size exchanges);
     // no prices, no cancel terms. Reserve is never called a box.
@@ -599,6 +600,15 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
           q: "How much does Mully Reserve cost?",
           a: "Current plan pricing is on the [Mully Reserve page](/subscription).",
         },
+        // s39 GEO: answers "is a golf clothing subscription worth it" with
+        // facts from /subscription and this post only (quarterly, stylist
+        // picks for your fit, fit confirmed first, free size exchanges,
+        // ShortPar4 monthly, the shop needs no subscription). No prices,
+        // no ship speeds, no cancel terms.
+        {
+          q: "Is a golf clothing subscription worth it?",
+          a: "It is worth it if you want someone else to handle your golf wardrobe and you care more about fit and brand than surprise. Mully Reserve is a quarterly golf clothing subscription: a Mully stylist picks for your fit after a short style quiz, your fit is confirmed before anything ships, and size exchanges are free. Skip it if you would rather choose every piece yourself or want a new delivery every month, which is what ShortPar4 does. If you like to pick your own, the [Mully shop](/shop) needs no subscription.",
+        },
         {
           q: "Is a golf mystery box worth it?",
           a: "If you like the surprise, it can be. A mystery box is chosen with little more than your size, and past-season stock is common: Stitch Golf's [Mystery Bag](https://stitchgolf.com/products/mystery-bag-polos) is 3 polos from previous lines, sold as final sale. If fit and brand matter more than the surprise, a stylist-picked service like Mully Reserve is the better bet.",
@@ -660,6 +670,22 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     closing: "Know the four contexts, dress for each one, and the only thing you will be thinking about on the first tee is your swing. If you want a Mully stylist to pick pieces that pass the dress code test, see how [Mully Reserve](/subscription) works.",
   },
 };
+
+/**
+ * s39: post titles whose year rolls over at a set time (ET). Applied to the
+ * title, H1, og:title and Article headline at render time; the slug, URL and
+ * canonical never change.
+ */
+export const TITLE_YEAR_ROLLOVER: Record<string, { from: string; to: string; at: string }> = {
+  // 2027-01-01 00:00 ET.
+  "best-golf-subscription-boxes-2026-compared": { from: "2026", to: "2027", at: "2027-01-01T05:00:00Z" },
+};
+
+export function postTitleFor(slug: string, title: string, now: Date = new Date()): string {
+  const r = TITLE_YEAR_ROLLOVER[slug];
+  if (!r || now.getTime() < Date.parse(r.at)) return title;
+  return title.replaceAll(r.from, r.to);
+}
 
 export function applyAddenda(slug: string, sections: BlogSection[], now: Date = new Date()): BlogSection[] {
   const cutoff = isPastGiftOrderBy(now)

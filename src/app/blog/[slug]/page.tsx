@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getRelatedPosts } from "../posts";
 import { ShopPageShell } from "../../shop/components/ShopPageShell";
-import { applyAddenda, BLOG_POST_OVERRIDES } from "@/lib/blogAddenda";
+import { applyAddenda, BLOG_POST_OVERRIDES, postTitleFor } from "@/lib/blogAddenda";
 import { Mullybox2Panel } from "../Mullybox2Panel";
 import { MullyboxNudge } from "../../components/MullyboxPromo";
 import { InlineText } from "../InlineText";
@@ -29,7 +29,7 @@ interface Props { params: Promise<{ slug: string }>; searchParams?: Promise<Reco
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await getPostBySlug((await params).slug);
   if (!found) return {};
-  const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug] };
+  const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug], title: postTitleFor(found.slug, found.title) };
   const letter = isLetter(post);
   return { title: `${post.title} | ${letter ? "The Mully Letter" : "Mully Journal"}`, description: post.excerpt, alternates: canonical(`/blog/${post.slug}`),
     openGraph: { title: post.title, description: post.excerpt, type: "article", images: [{ url: post.image, alt: post.imageAlt }],
@@ -45,7 +45,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   const giftLead = query?.gift_lead === "1" || (query?.gift_lead !== "0" && isGiftLead());
   const found = await getPostBySlug(slug);
   if (!found) notFound();
-  const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug] };
+  const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug], title: postTitleFor(found.slug, found.title) };
   const sections = applyAddenda(post.slug, post.sections);
   // Blog commerce: product rows and one primary next step to a money page (server-rendered).
   const commerce = BLOG_COMMERCE[post.slug];
