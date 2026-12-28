@@ -271,3 +271,25 @@ export function markSignedUp(source: string, now = Date.now()) {
 export function hasSignedUp(): boolean {
   try { return Boolean(ls()?.getItem(KEYS.signedUp)); } catch { return false; }
 }
+
+/** How the Take a Shot modal was closed (popup_close `method`). */
+export type CloseMethod = "x" | "backdrop" | "escape" | "keep_shopping";
+
+/**
+ * A tap on the dimmed backdrop closes the modal only while nothing is typed
+ * into it. On the email and phone steps an outside tap is usually a player
+ * dismissing the on-screen keyboard (iPad especially), so it is ignored.
+ */
+export function backdropCloses(step: string): boolean {
+  return step !== "email" && step !== "ask";
+}
+
+/**
+ * Pixels of the modal hidden behind the on-screen keyboard: how far the
+ * modal's bottom edge sits below the visible part of the screen. Measured from
+ * the modal, not the window, because on tablets the modal is centered and its
+ * bottom is already above the keyboard by the gap under it.
+ */
+export function keyboardInset(modalBottom: number, viewportOffsetTop: number, viewportHeight: number): number {
+  return Math.max(0, Math.round(modalBottom - (viewportOffsetTop + viewportHeight)));
+}

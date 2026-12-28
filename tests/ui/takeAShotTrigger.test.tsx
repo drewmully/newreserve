@@ -89,8 +89,52 @@ describe("TakeAShotModal tracking", () => {
     render(<TakeAShotModal openSignal={1} trigger="exit_intent" />);
     expect(event("popup_view")?.props).toMatchObject({ trigger_type: "exit_intent", device: "desktop", step: "play", variant: "take-a-shot" });
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(event("popup_close")?.props).toMatchObject({ step: "play", trigger_type: "exit_intent", played: false });
+    expect(event("popup_close")?.props).toMatchObject({ step: "play", trigger_type: "exit_intent", played: false, method: "x" });
     expect(Number(localStorage.getItem(KEYS.closedUnplayed))).toBeGreaterThan(0);
+  });
+
+  async function openModal() {
+    const { TakeAShotModal } = await import("@/app/shop/components/takeAShot/TakeAShotModal");
+    const { container } = render(<TakeAShotModal openSignal={1} trigger="launcher" />);
+    await waitFor(() => expect(gameOpts.current).not.toBeNull());
+    return container.querySelector("dialog")!;
+  }
+
+  it("a backdrop tap closes on the hole, with method backdrop", async () => {
+    const dialog = await openModal();
+    fireEvent.click(dialog);
+    expect(dialog.hasAttribute("open")).toBe(false);
+    expect(event("popup_close")?.props).toMatchObject({ step: "play", method: "backdrop" });
+  });
+
+  it("a backdrop tap on the email step keeps the modal open and only drops the keyboard", async () => {
+    const dialog = await openModal();
+    act(() => gameOpts.current!.gate());
+    const input = screen.getByPlaceholderText("you@example.com");
+    input.focus();
+    expect(document.activeElement).toBe(input);
+    fireEvent.click(dialog);
+    expect(dialog.hasAttribute("open")).toBe(true);
+    expect(event("popup_close")).toBeUndefined();
+    expect(document.activeElement).not.toBe(input);
+    // A tap inside the sheet is not a backdrop tap either.
+    fireEvent.click(input);
+    expect(dialog.hasAttribute("open")).toBe(true);
+  });
+
+  it("Escape closes with method escape", async () => {
+    const dialog = await openModal();
+    act(() => gameOpts.current!.gate());
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(dialog.hasAttribute("open")).toBe(false);
+    expect(event("popup_close")?.props).toMatchObject({ step: "email", method: "escape" });
+  });
+
+  it("the game's Keep shopping closes with method keep_shopping", async () => {
+    const dialog = await openModal();
+    act(() => (gameOpts.current as unknown as { onClose: () => void }).onClose());
+    expect(dialog.hasAttribute("open")).toBe(false);
+    expect(event("popup_close")?.props).toMatchObject({ method: "keep_shopping" });
   });
 
   const respond = (routes: Record<string, unknown>) => vi.stubGlobal("fetch", vi.fn(async (u: string) => ({
