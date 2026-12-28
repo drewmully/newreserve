@@ -71,6 +71,8 @@ export interface BlogPostOverride {
    * engines can lift it whole.
    */
   answer?: { heading: string; paragraphs: string[] };
+  /** One line of internal links rendered after the closing (s40). */
+  endLinks?: string;
 }
 
 export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
@@ -328,6 +330,19 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
   ],
   // 2026-12: seed the weather wear guides from the spring post.
   "what-to-wear-golfing-in-spring": [
+    // s40 CRO follow-up: the stored Reserve line gave a brand count and named
+    // a brand that is not in the live Reserve assortment. Brands kept are
+    // live on /subscription (Rhone, Olydoe, Duck Head, Quiet Golf, Field
+    // Day Sporting Co.), checked 2026-12-21. Penfold dropped per CRO: it is
+    // only a shop shag bag, not a Reserve brand. The second paragraph is the stored text, unchanged.
+    {
+      kind: "replace",
+      heading: "Let a stylist build the spring layers",
+      paragraphs: [
+        "If you'd rather not assemble the system piece by piece, [Mully Reserve](/subscription) is one curated shipment each season. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist picks 4 to 6 pieces from brands like Rhone, Olydoe, Duck Head, Quiet Golf and Field Day Sporting Co.",
+        "Your sizing is confirmed before anything ships, and size exchanges are free.",
+      ],
+    },
     {
       kind: "append",
       heading: "Spring golf outfits by temperature",
@@ -513,6 +528,48 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     // 2026-12: no hard-coded prices.
     intro: "The question comes up constantly: Greyson or Peter Millar? Both brands sit at the premium end of golf apparel. Both have devoted followings. But they are not doing the same thing, and wearing the wrong one to the wrong occasion is the kind of detail that separates a well-dressed golfer from someone who just spent money on clothes.",
     closing: "Two brands, two philosophies, one honest answer: the better choice depends on where you are going after you finish the round.",
+  },
+  // s40 (2026-12-23) spring pre-season refresh: a short answer by
+  // temperature band with spring months, and month-by-month FAQ items (the
+  // stored section FAQ keeps its 4; one FAQPage carries both). The money
+  // page stays Mully Reserve (/subscription) via BLOG_COMMERCE intent.
+  // Bands match the stored "Spring golf outfits by temperature" section.
+  "what-to-wear-golfing-in-spring": {
+    dateModified: "2026-12-23",
+    // s40: links to /shop/vests and /shop/quarter-zips (first mention in the
+    // short answer and the FAQ) and two restored archive posts, by title.
+    endLinks: "More for the new season: [Choosing the Perfect Golf Hat: Tips for Comfort and Performance](/blogs/news/choosing-the-perfect-golf-hat-tips-for-comfort-and-performance) and [Golf Outing Ideas: 35 Formats, Themes, Contests, and Extras (With a Planning Checklist)](/blogs/news/golf-outing-ideas-35-formats-themes-contests-and-extras-with-a-planning-checklist).",
+    answer: {
+      heading: "The short answer",
+      paragraphs: [
+        "In the 40s (most March mornings): a long sleeve polo, a [quarter-zip](/shop/quarter-zips) and a [vest](/shop/vests) or light jacket, with pants.",
+        "In the 50s (late March and April): two layers, a long sleeve polo under a vest or a short sleeve polo under a half zip, with pants.",
+        "In the 60s (April and May): a polo and one light layer you take off at the turn. Pants for an early tee time, shorts for a dry afternoon.",
+        "In the 70s and up (late May): a polo and shorts, with a light layer in the bag.",
+        "The months shift with where you play, so dress for the forecast at your tee time.",
+      ],
+    },
+    faq: {
+      heading: "Spring golf by month",
+      items: [
+        {
+          q: "What should I wear golfing in March?",
+          a: "Plan for the 40s and 50s. Start in three layers (a long sleeve polo, a [quarter-zip](/shop/quarter-zips) and a [vest](/shop/vests) or light jacket) with pants, and expect to take one off as it warms up.",
+        },
+        {
+          q: "What should I wear golfing in April?",
+          a: "Two layers most days. A long sleeve polo under a vest, or a short sleeve polo under a half zip, with pants. Keep a [rain layer](/guides/what-to-wear/golf-in-the-rain) in the bag for showers.",
+        },
+        {
+          q: "What should I wear golfing in May?",
+          a: "A polo and one light layer. Start in a half zip or vest and take it off at the turn. Shorts work once it reaches the 70s, or in the 60s for a dry afternoon round.",
+        },
+        {
+          q: "What should I wear golfing in 60 degree weather?",
+          a: "A polo plus one light layer you can carry. Pants for an early tee time, shorts if it is afternoon and dry. More on cooler days in our [55 degree guide](/guides/what-to-wear/golf-in-55-degrees).",
+        },
+      ],
+    },
   },
   "best-golf-polos-2026-quiet-golf-rhone": {
     closing: "Build a two polo rotation and let fabric do the work.",
