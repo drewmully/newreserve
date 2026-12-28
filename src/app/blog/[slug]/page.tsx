@@ -11,7 +11,7 @@ import { MullyboxNudge } from "../../components/MullyboxPromo";
 import { InlineText } from "../InlineText";
 import { GiftSeasonLink } from "../GiftSeasonLink";
 import { canonical } from "@/lib/seo";
-import { BLOG_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isShopPage, primaryMoneyPage, productHandlesFor, splitRows, splitRowsNoRepeat, withoutRestocking } from "@/lib/blogCommerce";
+import { BLOG_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isNewSeasonLead, isShopPage, primaryMoneyPage, productHandlesFor, splitRows, splitRowsNoRepeat, withoutRestocking } from "@/lib/blogCommerce";
 import { letterMoneyPage } from "@/lib/letterIssues";
 import { ANSWER_BOX_ID, EndPanel, LetterEndCard, ProductRow, ReserveAnswerBox, ReserveMid, getBlogCommerceProducts } from "../commerce/BlogCommerce";
 import { BlogStickyCta } from "../commerce/BlogStickyCta";
@@ -43,6 +43,9 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   // ?gift_lead=1 previews the gift lead (see isGiftLead) on any day;
   // ?gift_lead=0 previews each post's own money page while it runs.
   const giftLead = query?.gift_lead === "1" || (query?.gift_lead !== "0" && isGiftLead());
+  // s38: ?new_season_lead=1 previews the new-season lead (see isNewSeasonLead)
+  // on any day; ?new_season_lead=0 previews each post's own money page while it runs.
+  const newSeasonLead = query?.new_season_lead === "1" || (query?.new_season_lead !== "0" && isNewSeasonLead());
   const found = await getPostBySlug(slug);
   if (!found) notFound();
   const post = { ...found, ...BLOG_POST_OVERRIDES[found.slug] };
@@ -54,7 +57,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   const locked = Boolean(commerce?.locked);
   const leading = giftLead && !locked;
   const ownPage = letter ? letterMoneyPage(post.slug) : endIntentFor(post.slug, post.category, commerce);
-  const moneyPage = primaryMoneyPage(ownPage, { giftLead, locked });
+  const moneyPage = primaryMoneyPage(ownPage, { giftLead, newSeasonLead, locked });
   const endCopy = endCopyFor(moneyPage, locked);
   const endAfterRow = !letter && isShopPage(moneyPage);
   const [related, products] = await Promise.all([

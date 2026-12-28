@@ -10,7 +10,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAllPublishedPosts } from "../../../blog/posts";
 import { ShopPageShell } from "../../../shop/components/ShopPageShell";
 import { LEGACY_HANDLES, LEGACY_POSTS, getLegacyPost, type LegacyPost } from "@/lib/legacyBlog";
-import { ARCHIVE_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, primaryMoneyPage, splitRows, withoutRestocking } from "@/lib/blogCommerce";
+import { ARCHIVE_COMMERCE, dropsRestockingCards, endCopyFor, endIntentFor, isGiftLead, isGiftPage, isNewSeasonLead, primaryMoneyPage, splitRows, withoutRestocking } from "@/lib/blogCommerce";
 import { EndPanel, ProductRow, getBlogCommerceProducts } from "../../../blog/commerce/BlogCommerce";
 import { BlogCommerceProvider } from "../../../blog/commerce/BlogCommerceClient";
 import { InlineText } from "../../../blog/InlineText";
@@ -75,8 +75,9 @@ export default async function LegacyPostPage({ params }: Props) {
   // (server-rendered; the hourly revalidate picks up gift lead changes).
   const commerce = ARCHIVE_COMMERCE[handle];
   const giftLead = isGiftLead() && !commerce?.locked;
+  const newSeasonLead = !giftLead && isNewSeasonLead() && !commerce?.locked;
   const ownPage = endIntentFor(handle, null, commerce);
-  const moneyPage = primaryMoneyPage(ownPage, { giftLead, locked: commerce?.locked });
+  const moneyPage = primaryMoneyPage(ownPage, { giftLead, newSeasonLead, locked: commerce?.locked });
   const [allPosts, products] = await Promise.all([
     getAllPublishedPosts(),
     getBlogCommerceProducts(commerce?.products ?? []),
