@@ -145,7 +145,7 @@ export async function SubscriptionHome() {
       </section>
 
       {/* SPRING PRE-SEASON: after the builder so the join path stays first.
-          Off until SPRING_PRESEASON.start is set; ?spring_preview=1 on previews. */}
+          Live from SPRING_PRESEASON.start (2027-01-12 00:00 ET); ?spring_preview=1 on previews. */}
       <SpringPreseason live={isSpringPreseasonLive()} previewAllowed={springPreviewAllowed()} joinHref={JOIN_HREF} placement="home" />
 
       {/* PROOF: what could be in yours (live, in stock) */}

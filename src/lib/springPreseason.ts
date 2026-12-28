@@ -2,19 +2,19 @@
  * Spring Reserve pre-season (early sign-up / first look). Client-safe.
  *
  * Gate: the section renders when the pre-season window is open, or on a
- * non-production deploy with ?spring_preview=1. The window has no dates
- * yet: DREW TO CONFIRM. While SPRING_PRESEASON.start is null the section
- * never renders on production, whatever the clock says. Dates here are
- * internal only and are never shown in copy.
+ * non-production deploy with ?spring_preview=1. The window opens
+ * 2027-01-12 00:00 ET (CMO sign-off) and has no end yet. Setting start to
+ * null turns it off. Dates here are internal only and never shown in copy.
  *
  * Copy rules: no dates, prices, offers, cancel terms or shipping timelines,
- * no em dashes, "Reserve" never "box". Brands are the four the live
- * /subscription page names (checked 12/28/2026).
+ * no em dashes, "Reserve" never "box". The brands card names no brands
+ * (the Spring buy isn't confirmed). SPRING_BRANDS is the list the live
+ * /subscription page names (checked 12/28/2026), kept for reference only.
  */
 
 /** ISO instants (UTC), or null while unconfirmed. end null = open-ended once started. */
 export const SPRING_PRESEASON: { start: string | null; end: string | null } = {
-  start: null,
+  start: "2027-01-12T05:00:00Z", // 2027-01-12 00:00 ET (CMO sign-off, 12/28/2026)
   end: null,
 };
 
@@ -61,9 +61,9 @@ export const SPRING_COPY = {
   body: "Lighter layers, easy polos and the brands you know, picked by your Mully stylist for warmer rounds.",
   joinCta: "Start your Reserve",
   captureTitle: "Get first look at Spring",
-  captureBody: "We'll email you when Spring Reserve opens.",
+  captureBody: "We'll send you a first look at Spring Reserve.",
   captureButton: "Get first look",
-  done: "You're on the list. We'll email you when Spring Reserve opens.",
+  done: "You're on the list. We'll send you a first look at Spring Reserve.",
   cards: [
     {
       kicker: "Layers",
@@ -82,7 +82,7 @@ export const SPRING_COPY = {
     {
       kicker: "Brands",
       title: "The brands you know",
-      body: `${SPRING_BRANDS.join(", ")} and more.`,
+      body: "Brands you know from past Reserve seasons.",
       image: "/real/season-winter.webp",
       alt: "An olive quarter-zip pullover.",
     },

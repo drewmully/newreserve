@@ -4,7 +4,7 @@
  * Spring Reserve pre-season section: what Spring brings, the primary Reserve
  * join CTA, and a "Get first look at Spring" email capture. Gated by
  * src/lib/springPreseason.ts: `live` comes from the server (date window,
- * null until confirmed); ?spring_preview=1 shows it on non-production deploys
+ * from 2027-01-12 00:00 ET); ?spring_preview=1 shows it on non-production deploys
  * only. Rendering is client-side for the preview so the page stays static.
  *
  * The capture posts to the existing /api/shop/signup route (email stage,

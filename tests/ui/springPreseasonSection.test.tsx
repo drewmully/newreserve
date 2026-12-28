@@ -28,9 +28,17 @@ const setSearch = (s: string) => window.history.replaceState(null, "", `/${s}`);
 afterEach(() => { setSearch(""); trackEvent.mockClear(); vi.restoreAllMocks(); });
 
 describe("spring pre-season gate", () => {
-  it("is off while the window is unconfirmed (start null), whatever the date", () => {
-    expect(SPRING_PRESEASON.start).toBeNull();
-    expect(isSpringPreseasonLive(new Date("2027-01-20T12:00:00Z"))).toBe(false);
+  it("opens 2027-01-12 00:00 ET with no end", () => {
+    expect(SPRING_PRESEASON).toEqual({ start: "2027-01-12T05:00:00Z", end: null });
+    // 1/11 23:59 ET is off, 1/12 00:01 ET is on.
+    expect(isSpringPreseasonLive(new Date("2027-01-12T04:59:00Z"))).toBe(false);
+    expect(isSpringPreseasonLive(new Date("2027-01-12T05:01:00Z"))).toBe(true);
+    expect(isSpringPreseasonLive(new Date("2027-01-12T05:00:00Z"))).toBe(true);
+    expect(isSpringPreseasonLive(new Date("2026-12-28T17:00:00Z"))).toBe(false);
+    expect(isSpringPreseasonLive(new Date("2027-06-01T12:00:00Z"))).toBe(true);
+  });
+  it("is off whatever the date when start is null", () => {
+    expect(isSpringPreseasonLive(new Date("2027-01-20T12:00:00Z"), { start: null, end: null })).toBe(false);
   });
   it("opens at start and closes at end", () => {
     const w = { start: "2027-01-15T05:00:00Z", end: "2027-03-01T05:00:00Z" };
@@ -74,8 +82,15 @@ describe("spring pre-season copy", () => {
     expect(text).not.toMatch(/\d+\s*(pieces|days|weeks)/i);
     expect(text).not.toMatch(/discount|% off|free gift|cancel|ships in|delivery/i);
   });
-  it("names the brands from the live /subscription page", () => {
-    for (const b of SPRING_BRANDS) expect(text).toContain(b);
+  it("names no brands in the brands card (the Spring buy isn't confirmed) and no brands anywhere", () => {
+    expect(SPRING_COPY.cards[2]).toMatchObject({ title: "The brands you know", body: "Brands you know from past Reserve seasons." });
+    for (const b of SPRING_BRANDS) expect(text).not.toContain(b);
+  });
+  it("promises a first look, not an opening", () => {
+    expect(SPRING_COPY.captureBody).toBe("We'll send you a first look at Spring Reserve.");
+    expect(SPRING_COPY.done).toBe("You're on the list. We'll send you a first look at Spring Reserve.");
+    expect(JSON.stringify(SPRING_COPY)).not.toMatch(/when Spring Reserve opens/);
+    expect(text).not.toMatch(/opens/);
   });
   it("keeps the Reserve join CTA primary and every card in the same format", () => {
     expect(html).toContain('href="#build"');
