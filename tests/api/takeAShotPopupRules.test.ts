@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAPS, backdropCloses, deviceFor, excludedPath, exitIntentReady, isEmailOrSmsVisit, isPaidSocial, keyboardInset, klaviyoCookieKnown,
+  CAPS, backdropCloses, deviceFor, excludedPath, exitIntentReady, isEmailOrSmsVisit, isPaidSocial, keyboardInset, klaviyoCookieKnown, sheetTopLimit,
   launcherVisible, pageKindFor, pageTypeFor, suppressReason, timedTrigger, type SuppressInput,
 } from "@/lib/takeAShot/popupRules";
 import { takeAShotRedemption } from "@/lib/takeAShot/redemption";
@@ -206,5 +206,15 @@ describe("modal backdrop and keyboard", () => {
     expect(keyboardInset(664, 0, 664)).toBe(0);
     expect(keyboardInset(600, 0, 794)).toBe(0);
     expect(keyboardInset(700.4, 0, 400)).toBe(300);
+  });
+});
+
+describe("sheet top with the keyboard up", () => {
+  it("stays below the header row and the close button, with a gap", () => {
+    // iPhone, pill hidden: header 50px, close button 8 + 44 = 52px.
+    expect(sheetTopLimit(50, 52)).toBe(58);
+    // Header taller than the close button.
+    expect(sheetTopLimit(77.4, 52)).toBe(84);
+    expect(sheetTopLimit(0, 0, 0)).toBe(0);
   });
 });

@@ -137,6 +137,29 @@ describe("TakeAShotModal tracking", () => {
     expect(event("popup_close")?.props).toMatchObject({ method: "keep_shopping" });
   });
 
+  it("with the keyboard up, marks the modal data-kb and caps the sheet below the header; clears it when the keyboard drops", async () => {
+    const listeners: Record<string, () => void> = {};
+    const vv = { height: 664, offsetTop: 0, addEventListener: (t: string, f: () => void) => { listeners[t] = f; }, removeEventListener: () => {} };
+    vi.stubGlobal("visualViewport", vv);
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ bottom: 664 } as DOMRect);
+    try {
+      const dialog = await openModal();
+      const modal = dialog.querySelector<HTMLElement>(".tas__modal")!;
+      act(() => gameOpts.current!.gate());
+      expect(modal.hasAttribute("data-kb")).toBe(false);
+      vv.height = 328;
+      act(() => listeners.resize());
+      expect(modal.style.getPropertyValue("--tas-kb")).toBe("336px");
+      expect(modal.hasAttribute("data-kb")).toBe(true);
+      expect(modal.dataset.step).toBe("email");
+      expect(modal.style.getPropertyValue("--tas-top")).toMatch(/^\d+px$/);
+      vv.height = 664;
+      act(() => listeners.resize());
+      expect(modal.style.getPropertyValue("--tas-kb")).toBe("0px");
+      expect(modal.hasAttribute("data-kb")).toBe(false);
+    } finally { rect.mockRestore(); }
+  });
+
   const respond = (routes: Record<string, unknown>) => vi.stubGlobal("fetch", vi.fn(async (u: string) => ({
     ok: true, json: async () => routes[String(u).split("/").pop()!] ?? { status: "ok" },
   })));

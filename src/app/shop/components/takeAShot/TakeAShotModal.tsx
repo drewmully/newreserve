@@ -13,7 +13,7 @@ import { EMAIL_CONSENT, SMS_CONSENT } from "@/lib/shopSignup";
 import { saveShopReward } from "@/lib/shopRewards";
 import { getClientAnonymousId } from "@/lib/tracking";
 import { signalVisitorIdentified } from "@/lib/visitorIdentified";
-import { KEYS, backdropCloses, keyboardInset, markSignedUp, writeValue, type CloseMethod, type TriggerType } from "@/lib/takeAShot/popupRules";
+import { KEYS, backdropCloses, keyboardInset, markSignedUp, sheetTopLimit, writeValue, type CloseMethod, type TriggerType } from "@/lib/takeAShot/popupRules";
 import { fetchReserveQuarterPrice, renewalLine } from "@/lib/takeAShot/reservePrice";
 import { trackPopup } from "@/lib/takeAShot/popupTracking";
 import { CODE_TERMS, FLOOR_PERCENT, MAX_PERCENT, SHOTS } from "@/lib/takeAShot/config";
@@ -230,8 +230,11 @@ export function TakeAShotModal({ openSignal, trigger = "manual", onClosed }: { o
     const shell = dialog.current?.querySelector<HTMLElement>(".tas__modal");
     if (shell) shell.scrollTop = 0;
     dialog.current?.querySelector<HTMLElement>("[data-step-focus]")?.focus({ preventScroll: true });
+    // The header changes with the step (the pill hides on the email step), so re-measure.
+    keyboardUpdate.current();
   }, [step]);
   // Keep the sheets (and their button) above the on-screen keyboard.
+  const keyboardUpdate = useRef<() => void>(() => {});
   useEffect(() => {
     const vv = typeof window !== "undefined" ? window.visualViewport : null;
     const el = dialog.current;
@@ -240,8 +243,19 @@ export function TakeAShotModal({ openSignal, trigger = "manual", onClosed }: { o
       // Set on the modal itself: the sheets read --tas-kb from .tas__modal.
       const modal = el.querySelector<HTMLElement>(".tas__modal");
       if (!modal) return;
-      modal.style.setProperty("--tas-kb", `${keyboardInset(modal.getBoundingClientRect().bottom, vv.offsetTop, vv.height)}px`);
+      const kb = keyboardInset(modal.getBoundingClientRect().bottom, vv.offsetTop, vv.height);
+      modal.style.setProperty("--tas-kb", `${kb}px`);
+      // data-kb: the CSS drops the email step's pill and caps the sheet top at --tas-top.
+      modal.toggleAttribute("data-kb", kb > 0);
+      if (kb > 0) {
+        // Measured after data-kb is set, so a hidden pill no longer counts.
+        const head = modal.querySelector<HTMLElement>(".tas__head");
+        const x = modal.querySelector<HTMLElement>(".tas__close");
+        const top = sheetTopLimit(head ? head.offsetTop + head.offsetHeight : 0, x ? x.offsetTop + x.offsetHeight : 0);
+        modal.style.setProperty("--tas-top", `${top}px`);
+      }
     };
+    keyboardUpdate.current = update;
     vv.addEventListener("resize", update); vv.addEventListener("scroll", update);
     update();
     return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };

@@ -39,6 +39,10 @@ dialog.tas::backdrop{background:rgba(30,22,16,.55)}
 .tas__sheet{position:absolute;left:0;right:0;bottom:var(--tas-kb,0px);z-index:20;max-height:calc(100% - var(--tas-kb,0px) - 56px);overflow-y:auto;overscroll-behavior:contain;background:#FAF7F0;border-radius:18px 18px 0 0;box-shadow:0 -12px 32px rgba(20,14,8,.28);transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.16,1,.3,1),visibility 0s linear .32s}
 .tas__sheet[data-open]{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.16,1,.3,1),visibility 0s}
 .tas__sheet--email{min-height:min(55%,calc(100% - var(--tas-kb,0px) - 56px))}
+/* Keyboard up: the sheet stops below the header row and the close button, and the email step drops the pill. */
+.tas__modal[data-kb] .tas__sheet{max-height:calc(100% - var(--tas-kb,0px) - var(--tas-top,56px))}
+.tas__modal[data-kb] .tas__sheet--email{min-height:min(55%,calc(100% - var(--tas-kb,0px) - var(--tas-top,56px)))}
+.tas__modal[data-kb][data-step="email"] .tas__tag{display:none}
 .tas__sheet-in{display:flex;flex-direction:column;gap:12px;padding:22px 20px calc(16px + env(safe-area-inset-bottom))}
 .tas__sheet-in::before{content:"";align-self:center;width:40px;height:4px;border-radius:2px;background:#E2D8C6;margin:-10px 0 2px}
 .tas__sheet-cta{position:sticky;bottom:0;display:flex;flex-direction:column;gap:6px;padding-top:6px;margin-top:auto;background:#FAF7F0}
