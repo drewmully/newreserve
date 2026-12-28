@@ -116,3 +116,11 @@ describe("spring pre-season placement", () => {
     expect(sub).toContain('joinHref="#quiz"');
   });
 });
+
+describe("spring card photos", () => {
+  it("uses a different photo on every card (the brands card is not a second polo)", () => {
+    const images = SPRING_COPY.cards.map((c) => c.image);
+    expect(new Set(images).size).toBe(images.length);
+    expect(SPRING_COPY.cards[2].image).toBe("/real/season-winter.webp");
+  });
+});

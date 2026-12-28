@@ -83,8 +83,8 @@ export const SPRING_COPY = {
       kicker: "Brands",
       title: "The brands you know",
       body: `${SPRING_BRANDS.join(", ")} and more.`,
-      image: "/real/season-summer.webp",
-      alt: "A light blue golf polo.",
+      image: "/real/season-winter.webp",
+      alt: "An olive quarter-zip pullover.",
     },
   ] satisfies SpringCard[],
 } as const;
