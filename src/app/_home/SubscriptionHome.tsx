@@ -17,6 +17,8 @@ import { HomeStickyCta } from "./HomeStickyCta";
 import { HomeCtaTracker } from "./HomeCtaTracker";
 import { ReserveBuilder } from "./ReserveBuilder";
 import { giftHolidayState } from "@/lib/giftGuideDates";
+import { SpringPreseason } from "@/components/spring/SpringPreseason";
+import { isSpringPreseasonLive, springPreviewAllowed } from "@/lib/springPreseason";
 
 const JOIN_HREF = "#build";
 const GIFT_HREF = "/lp/gift-season";
@@ -141,6 +143,10 @@ export async function SubscriptionHome() {
           </div>
         </div>
       </section>
+
+      {/* SPRING PRE-SEASON: after the builder so the join path stays first.
+          Off until SPRING_PRESEASON.start is set; ?spring_preview=1 on previews. */}
+      <SpringPreseason live={isSpringPreseasonLive()} previewAllowed={springPreviewAllowed()} joinHref={JOIN_HREF} placement="home" />
 
       {/* PROOF: what could be in yours (live, in stock) */}
       {showcase.length >= 4 ? (

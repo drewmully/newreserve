@@ -19,6 +19,8 @@
 import type { Metadata } from "next";
 import ConsultQuizFirstClient from "../lp/consult/ConsultQuizFirstClient";
 import { canonical } from "@/lib/seo";
+import { SpringPreseason } from "@/components/spring/SpringPreseason";
+import { isSpringPreseasonLive, springPreviewAllowed } from "@/lib/springPreseason";
 
 // s41 (2026-12-21): /subscription had the same title as /lp/discover,
 // /lp/consult and /lp/subscription; it now has its own. Only the title (and
@@ -28,6 +30,10 @@ const SUBSCRIPTION_TITLE = "Mully Reserve: Quarterly Golf Clothing Subscription 
 const SUBSCRIPTION_DESCRIPTION =
   "Take the 60-second style quiz and fit confirmed before anything ships. One stylist-picked Reserve each quarter, with free size exchanges.";
 const SUBSCRIPTION_IMAGE = "/shop-redesign/lifestyle/loch-green-1600.jpg";
+
+// Re-render every 5 minutes (like the homepage) so the Spring pre-season
+// window opens on its date without a deploy.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   alternates: canonical("/subscription"),
@@ -47,5 +53,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <ConsultQuizFirstClient />;
+  // Spring pre-season sits after the quiz, so the quiz stays the first path.
+  return (
+    <ConsultQuizFirstClient
+      afterQuiz={<SpringPreseason live={isSpringPreseasonLive()} previewAllowed={springPreviewAllowed()} joinHref="#quiz" placement="subscription" />}
+    />
+  );
 }

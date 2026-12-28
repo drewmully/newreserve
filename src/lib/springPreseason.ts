@@ -1,0 +1,90 @@
+/**
+ * Spring Reserve pre-season (early sign-up / first look). Client-safe.
+ *
+ * Gate: the section renders when the pre-season window is open, or on a
+ * non-production deploy with ?spring_preview=1. The window has no dates
+ * yet: DREW TO CONFIRM. While SPRING_PRESEASON.start is null the section
+ * never renders on production, whatever the clock says. Dates here are
+ * internal only and are never shown in copy.
+ *
+ * Copy rules: no dates, prices, offers, cancel terms or shipping timelines,
+ * no em dashes, "Reserve" never "box". Brands are the four the live
+ * /subscription page names (checked 12/28/2026).
+ */
+
+/** ISO instants (UTC), or null while unconfirmed. end null = open-ended once started. */
+export const SPRING_PRESEASON: { start: string | null; end: string | null } = {
+  start: null,
+  end: null,
+};
+
+export const SPRING_PREVIEW_PARAM = "spring_preview";
+
+/** Signup source on /api/shop/signup (allowlisted in SHOP_SIGNUP_SOURCES). */
+export const SPRING_SIGNUP_SOURCE = "spring-preseason";
+export const SPRING_SIGNUP_INTEREST = "spring";
+
+export function isSpringPreseasonLive(
+  now: Date = new Date(),
+  window: { start: string | null; end: string | null } = SPRING_PRESEASON,
+): boolean {
+  if (!window.start) return false;
+  const t = now.getTime();
+  const start = Date.parse(window.start);
+  if (Number.isNaN(start) || t < start) return false;
+  if (window.end) {
+    const end = Date.parse(window.end);
+    if (!Number.isNaN(end) && t >= end) return false;
+  }
+  return true;
+}
+
+/** True only for ?spring_preview=1 (first value if repeated). */
+export function isSpringPreviewParam(search: string | URLSearchParams | null | undefined): boolean {
+  if (!search) return false;
+  const params = typeof search === "string" ? new URLSearchParams(search) : search;
+  return params.get(SPRING_PREVIEW_PARAM) === "1";
+}
+
+/** The preview param works everywhere except the production deploy. */
+export function springPreviewAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV !== "production";
+}
+
+export const SPRING_BRANDS = ["Rhone", "Olydoe", "Duck Head", "Quiet Golf"] as const;
+
+export type SpringCard = { kicker: string; title: string; body: string; image: string; alt: string };
+
+export const SPRING_COPY = {
+  kicker: "Spring Reserve",
+  headline: "Spring is taking shape.",
+  body: "Lighter layers, easy polos and the brands you know, picked by your Mully stylist for warmer rounds.",
+  joinCta: "Start your Reserve",
+  captureTitle: "Get first look at Spring",
+  captureBody: "We'll email you when Spring Reserve opens.",
+  captureButton: "Get first look",
+  done: "You're on the list. We'll email you when Spring Reserve opens.",
+  cards: [
+    {
+      kicker: "Layers",
+      title: "Lighter layers",
+      body: "Vests and quarter-zips for cool starts that warm up by the turn.",
+      image: "/real/tile-apparel.webp",
+      alt: "A rust quilted golf vest.",
+    },
+    {
+      kicker: "Polos",
+      title: "Polos for warmer rounds",
+      body: "Breathable fabrics and fresh spring colors, picked in your size.",
+      image: "/real/season-spring.webp",
+      alt: "A striped golf polo.",
+    },
+    {
+      kicker: "Brands",
+      title: "The brands you know",
+      body: `${SPRING_BRANDS.join(", ")} and more.`,
+      image: "/real/season-summer.webp",
+      alt: "A light blue golf polo.",
+    },
+  ] satisfies SpringCard[],
+} as const;

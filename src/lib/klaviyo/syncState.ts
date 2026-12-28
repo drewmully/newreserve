@@ -117,7 +117,7 @@ function leadInputs(id: string, d: Data, opts: BuildOptions): StageInputs {
         ...(popup ? { mully_reward_percent: SHOP_REWARDS.email.percent, mully_reward_code: SHOP_REWARDS.email.code } : {}),
         ...(Array.isArray(d.interests) ? { mully_interests: d.interests } : {}),
         mully_email_consent_captured: true,
-        mully_signup_landing_path: popup ? "/" : "/shop/gifts",
+        mully_signup_landing_path: popup ? "/" : SHOP_SIGNUP_SOURCES[emailSource].landingPath,
       },
       eventProperties: {
         interest,
