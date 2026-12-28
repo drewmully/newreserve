@@ -82,7 +82,7 @@ export const SPRING_COPY = {
     {
       kicker: "Brands",
       title: "The brands you know",
-      body: "Brands you know from past Reserve seasons.",
+      body: "Familiar names from past Reserve seasons, picked for your fit.",
       image: "/real/season-winter.webp",
       alt: "An olive quarter-zip pullover.",
     },

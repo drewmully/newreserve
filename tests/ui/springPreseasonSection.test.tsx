@@ -83,7 +83,7 @@ describe("spring pre-season copy", () => {
     expect(text).not.toMatch(/discount|% off|free gift|cancel|ships in|delivery/i);
   });
   it("names no brands in the brands card (the Spring buy isn't confirmed) and no brands anywhere", () => {
-    expect(SPRING_COPY.cards[2]).toMatchObject({ title: "The brands you know", body: "Brands you know from past Reserve seasons." });
+    expect(SPRING_COPY.cards[2]).toMatchObject({ title: "The brands you know", body: "Familiar names from past Reserve seasons, picked for your fit." });
     for (const b of SPRING_BRANDS) expect(text).not.toContain(b);
   });
   it("promises a first look, not an opening", () => {
