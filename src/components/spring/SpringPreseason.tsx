@@ -71,8 +71,8 @@ export function SpringPreseasonSection({ joinHref, placement }: { joinHref: stri
         <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
           {c.cards.map((card) => (
             <li key={card.title} className="bg-white border border-obsidian/[0.08] grid grid-cols-[104px_1fr] md:grid-cols-1 items-center md:items-stretch">
-              <div className="relative aspect-square md:aspect-[4/3] bg-[#f4f1ea]">
-                <Image src={card.image} alt={card.alt} fill sizes="(min-width:768px) 360px, 104px" className="object-contain p-3 md:p-6 mix-blend-multiply" />
+              <div className="relative aspect-square md:aspect-[4/3] bg-[#f4f1e9]">
+                <Image src={card.image} alt={card.alt} fill sizes="(min-width:768px) 360px, 104px" className="object-contain p-1 md:p-3 mix-blend-darken" />
               </div>
               <div className="p-4 md:p-6">
                 <div className="text-[10px] tracking-[0.22em] uppercase text-sage mb-1.5">{card.kicker}</div>
