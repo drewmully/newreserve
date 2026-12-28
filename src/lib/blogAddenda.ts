@@ -152,13 +152,15 @@ export const BLOG_ADDENDA: Record<string, BlogAddendum[]> = {
     // links to /subscription instead of being hard-coded.
     // 2026-12-04 GEO refresh: competitor facts re-checked on each live site
     // and cited; stale competitor prices and the old BBB grade removed.
+    // s43: the opener gives /subscription a descriptive anchor and drops
+    // the contrast line.
     // Mully copy uses only facts that agree across live pages (no cancel
     // terms, no picks preview, no shipping speed).
     {
       kind: "replace",
       heading: "Mully Reserve",
       paragraphs: [
-        "Mully Reserve is structured differently from the other four. It is a styling subscription, not a blind box. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist builds a quarterly edit of 4 to 6 pieces from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf. Fit confirmed before anything ships. Current plan pricing lives on the [Mully Reserve page](/subscription).",
+        "Mully Reserve is a [quarterly golf clothing subscription](/subscription), and it works differently from the other four. You take a short style quiz on fit, sizing and the brands you already wear, and a Mully stylist builds a quarterly edit of 4 to 6 pieces from premium brands like Rhone, Olydoe, Duck Head and Quiet Golf. Fit confirmed before anything ships. Current plan pricing lives on the [Mully Reserve page](/subscription).",
         "The core value proposition is curation, not randomness. Members are not receiving clearance inventory from brands that need to move product. Every piece is chosen for your fit and the way you play, and Reserve includes free size exchanges if a fit misses. This is the closest model to what Huckberry built in outdoor lifestyle: taste-forward curation from a curated set of brands. Best for: the golfer who cares about brand quality and wants to spend on gear he would have bought anyway, just less of it.",
       ],
     },
@@ -587,7 +589,9 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
     ],
     closing: "The subscription box you choose should reflect what you actually value: community, brand quality, variety, or price. If stylist-picked, multi-brand curation matters to you, Mully Reserve is the answer. Take the style quiz at mymully.com/subscription.",
     // s39: worth-it FAQ item added (ships 2026-12-23).
-    dateModified: "2026-12-23",
+    // s43: brand worth-it FAQ item and descriptive /subscription anchor
+    // (ships 2026-12-30).
+    dateModified: "2026-12-30",
     // s20 (2026-12): quotable answer box. Mully facts only (quarterly,
     // stylist-picked, premium brands, fit confirmed first, free size exchanges);
     // no prices, no cancel terms. Reserve is never called a box.
@@ -665,6 +669,14 @@ export const BLOG_POST_OVERRIDES: Record<string, BlogPostOverride> = {
         {
           q: "Is a golf clothing subscription worth it?",
           a: "It is worth it if you want someone else to handle your golf wardrobe and you care more about fit and brand than surprise. Mully Reserve is a quarterly golf clothing subscription: a Mully stylist picks for your fit after a short style quiz, your fit is confirmed before anything ships, and size exchanges are free. Skip it if you would rather choose every piece yourself or want a new delivery every month, which is what ShortPar4 does. If you like to pick your own, the [Mully shop](/shop) needs no subscription.",
+        },
+        // s43 GEO: answers "is mully worth it" with facts live on
+        // /subscription (quiz, stylist, 4 to 6 pieces each quarter, named
+        // brands, fit confirmed first, free size exchanges). No prices, no
+        // ship speeds; Reserve is never called a box.
+        {
+          q: "Is Mully Reserve worth it?",
+          a: "Mully Reserve is worth it if you want a stylist to handle your golf wardrobe. After a short style quiz, a Mully stylist picks 4 to 6 pieces each quarter from brands like Rhone, Olydoe, Duck Head and Quiet Golf. Your fit is confirmed before anything ships, and size exchanges are free. Current plan pricing is on the [Mully Reserve page](/subscription).",
         },
         {
           q: "Is a golf mystery box worth it?",

@@ -26,10 +26,10 @@ describe("GEO refresh: comparison post", () => {
     for (const r of o.comparison!.rows.slice(1)) expect(r.service).toMatch(/\]\(https:\/\//);
     expect(o.comparison!.rows[0].service).toContain("](/subscription)");
   });
-  it("FAQ has 4 to 6 items and FAQPage JSON-LD parses with plain-text answers", () => {
+  it("FAQ has 4 to 7 items and FAQPage JSON-LD parses with plain-text answers", () => {
     const n = o.faq!.items.length;
     expect(n).toBeGreaterThanOrEqual(4);
-    expect(n).toBeLessThanOrEqual(6);
+    expect(n).toBeLessThanOrEqual(7);
     const ld = roundTrip(blogFaqJsonLd(o.faq!.items));
     expect(ld["@type"]).toBe("FAQPage");
     expect(ld.mainEntity).toHaveLength(n);
@@ -39,7 +39,7 @@ describe("GEO refresh: comparison post", () => {
     const post = { slug: SLUG, title: "t", excerpt: "e", image: "/x.jpg", publishedAt: "2026-04-19T17:52:53Z", updatedAt: "2026-04-19T17:52:53Z", ...o } as BlogPost & { dateModified?: string };
     const ld = roundTrip(blogArticleJsonLd(post));
     expect(ld["@type"]).toBe("Article");
-    expect(ld.dateModified).toBe("2026-12-23");
+    expect(ld.dateModified).toBe("2026-12-30");
   });
   it("Mully copy has no em dashes, no Mully prices, no retired claims", () => {
     const text = JSON.stringify([o, BLOG_ADDENDA[SLUG]]);
