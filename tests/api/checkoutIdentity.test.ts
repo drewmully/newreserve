@@ -28,7 +28,9 @@ describe("checkout uid signing", () => {
     const [, ts, sig] = token.split(".");
     expect(verifyCheckoutUid(`uid_b.${ts}.${sig}`)).toBeNull();
     expect(verifyCheckoutUid(`uid_a.${Number(ts) - 1}.${sig}`)).toBeNull();
-    expect(verifyCheckoutUid(`uid_a.${ts}.${sig.slice(0, -1)}${sig.endsWith("A") ? "B" : "A"}`)).toBeNull();
+    // Tamper the first character: the last base64url character can carry unused padding bits,
+    // so changing it may decode to the same bytes and verify (an intermittent false failure).
+    expect(verifyCheckoutUid(`uid_a.${ts}.${sig.startsWith("A") ? "B" : "A"}${sig.slice(1)}`)).toBeNull();
     expect(verifyCheckoutUid("garbage")).toBeNull();
     expect(verifyCheckoutUid(null)).toBeNull();
   });
