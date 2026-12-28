@@ -17,16 +17,17 @@ const Q = "Is a golf clothing subscription worth it?";
 
 describe("worth-it FAQ", () => {
   const item = o.faq!.items.find(f => f.q === Q)!;
-  it("is in the FAQ, which stays at 4 to 6 items", () => {
+  it("is in the FAQ, which stays at 4 to 7 items", () => {
     expect(item).toBeDefined();
     expect(o.faq!.items.length).toBeGreaterThanOrEqual(4);
-    expect(o.faq!.items.length).toBeLessThanOrEqual(6);
+    expect(o.faq!.items.length).toBeLessThanOrEqual(7);
     expect(o.faq!.items.map(f => f.q)).toEqual([
       "What is the best golf subscription box?",
       "What is the best golf gift subscription?",
       "How often does Mully Reserve ship?",
       "How much does Mully Reserve cost?",
       Q,
+      "Is Mully Reserve worth it?",
       "Is a golf mystery box worth it?",
     ]);
   });
