@@ -5,14 +5,14 @@ dialog.tas::backdrop{background:rgba(30,22,16,.55)}
 .tas__modal{position:relative;width:100%;height:100%;max-width:440px;max-height:820px;background:#5E9244;color:#2B2018;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;animation:tas-up .25s cubic-bezier(.16,1,.3,1)}
 @keyframes tas-up{from{transform:translateY(12px);opacity:.6}to{transform:none;opacity:1}}
 @media (min-width:520px) and (min-height:700px){.tas__modal{height:min(820px,calc(100vh - 48px));border-radius:16px;box-shadow:0 24px 60px rgba(20,14,8,.35)}}
-.tas__close{position:absolute;top:10px;right:10px;z-index:30;width:40px;height:40px;border:0;border-radius:50%;background:rgba(250,247,240,.92);color:#2B2018;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tas__close{position:absolute;top:8px;right:8px;z-index:30;width:44px;height:44px;border:0;border-radius:50%;background:rgba(250,247,240,.92);color:#2B2018;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .tas__close:focus-visible,.tas__btn:focus-visible,.tas__input:focus-visible,.tas__check input:focus-visible,.tas__link:focus-visible{outline:2px solid #1F3A2C;outline-offset:2px}
 .tas__sub{margin:0;font-size:15px;line-height:1.4;color:#5C4E42}
 .tas__label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B5B4D}
 .tas__field{display:flex;flex-direction:column;gap:6px}
 .tas__input{width:100%;box-sizing:border-box;height:50px;border:1.5px solid #D9CFBF;border-radius:10px;background:#fff;padding:0 14px;font-size:16px;color:#2B2018;font-family:inherit}
-.tas__check{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.45;color:#5C4E42;cursor:pointer}
-.tas__check input{margin:2px 0 0;width:18px;height:18px;flex:0 0 auto;accent-color:#1F3A2C}
+.tas__check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;margin:-6px 0;font-size:12px;line-height:1.45;color:#5C4E42;cursor:pointer}
+.tas__check input{margin:0;width:24px;height:24px;flex:0 0 auto;accent-color:#1F3A2C}
 .tas__check a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .tas__btn{height:54px;border:0;border-radius:999px;background:#1F3A2C;color:#FAF7F0;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:background .15s,opacity .15s}
 .tas__btn:hover{background:#16241C}
@@ -29,16 +29,16 @@ dialog.tas::backdrop{background:rgba(30,22,16,.55)}
 .tas__turnstile{width:100%}
 .tas__turnstile:empty{display:none}
 /* Game first: a short headline band over the live hole, then the hole. */
-.tas__modal{--tas-kb:0px;overflow:clip}
+.tas__modal{overflow:clip}
 .tas__head{position:relative;z-index:5;flex:0 0 auto;padding:16px 60px 12px 20px;background:#FAF7F0;box-shadow:0 1px 0 #E2D8C6}
 .tas__h1{font-family:"Playfair Display",Georgia,serif;font-size:28px;line-height:1.08;margin:0;font-weight:600;letter-spacing:-.015em;outline:none;text-wrap:balance}
 .tas__tag{margin:6px 0 0;display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;border-radius:999px;padding:4px 10px;background:#C9A24A;color:#1E1610}
 .tas__stage{position:relative;flex:1 1 auto;min-height:0;background:#5E9244}
 .tas__loadfail{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:24px;background:#FAF7F0;text-align:center}
 /* Sheets slide up over the bottom of the game and ride above the keyboard. */
-.tas__sheet{position:absolute;left:0;right:0;bottom:var(--tas-kb);z-index:20;max-height:calc(100% - var(--tas-kb) - 56px);overflow-y:auto;overscroll-behavior:contain;background:#FAF7F0;border-radius:18px 18px 0 0;box-shadow:0 -12px 32px rgba(20,14,8,.28);transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.16,1,.3,1),visibility 0s linear .32s}
+.tas__sheet{position:absolute;left:0;right:0;bottom:var(--tas-kb,0px);z-index:20;max-height:calc(100% - var(--tas-kb,0px) - 56px);overflow-y:auto;overscroll-behavior:contain;background:#FAF7F0;border-radius:18px 18px 0 0;box-shadow:0 -12px 32px rgba(20,14,8,.28);transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.16,1,.3,1),visibility 0s linear .32s}
 .tas__sheet[data-open]{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.16,1,.3,1),visibility 0s}
-.tas__sheet--email{min-height:55%}
+.tas__sheet--email{min-height:min(55%,calc(100% - var(--tas-kb,0px) - 56px))}
 .tas__sheet-in{display:flex;flex-direction:column;gap:12px;padding:22px 20px calc(16px + env(safe-area-inset-bottom))}
 .tas__sheet-in::before{content:"";align-self:center;width:40px;height:4px;border-radius:2px;background:#E2D8C6;margin:-10px 0 2px}
 .tas__sheet-cta{position:sticky;bottom:0;display:flex;flex-direction:column;gap:6px;padding-top:6px;margin-top:auto;background:#FAF7F0}
@@ -46,7 +46,7 @@ dialog.tas::backdrop{background:rgba(30,22,16,.55)}
 .tas__h2{font-family:"Playfair Display",Georgia,serif;font-size:24px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.01em;outline:none;text-wrap:balance}
 .tas__ask-form{display:flex;flex-direction:column;gap:10px;margin-top:4px;padding-top:14px;border-top:1px solid #E2D8C6}
 .tas__ask-h{font-family:"Playfair Display",Georgia,serif;font-size:20px;line-height:1.15;margin:0;font-weight:600}
-.tas__inline{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.tas__inline{border:0;background:none;padding:12px 6px;margin:-12px -6px;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .tas__fine{text-align:center}
 @media (min-width:520px){.tas__head{padding:22px 64px 16px 28px}.tas__h1{font-size:34px}.tas__sheet-in{padding:24px 28px 20px}}
 @media (prefers-reduced-motion:reduce){.tas__modal,.tas__sheet{animation:none;transition:none}}

@@ -13,7 +13,7 @@ import { EMAIL_CONSENT, SMS_CONSENT } from "@/lib/shopSignup";
 import { saveShopReward } from "@/lib/shopRewards";
 import { getClientAnonymousId } from "@/lib/tracking";
 import { signalVisitorIdentified } from "@/lib/visitorIdentified";
-import { KEYS, markSignedUp, writeValue, type TriggerType } from "@/lib/takeAShot/popupRules";
+import { KEYS, backdropCloses, keyboardInset, markSignedUp, writeValue, type CloseMethod, type TriggerType } from "@/lib/takeAShot/popupRules";
 import { fetchReserveQuarterPrice, renewalLine } from "@/lib/takeAShot/reservePrice";
 import { trackPopup } from "@/lib/takeAShot/popupTracking";
 import { CODE_TERMS, FLOOR_PERCENT, MAX_PERCENT, SHOTS } from "@/lib/takeAShot/config";
@@ -148,11 +148,11 @@ export function TakeAShotModal({ openSignal, trigger = "manual", onClosed }: { o
     void api("keep", { sid: asked.sid }, keepalive).catch(() => {});
   }, []);
 
-  const close = useCallback(() => {
+  const close = useCallback((method?: CloseMethod) => {
     if (!dialog.current?.open) return;
     keepIfAsked(true);
     remember(played ? 365 : 14);
-    track("popup_close", { played });
+    track("popup_close", method ? { played, method } : { played });
     if (!played) writeValue(KEYS.closedUnplayed, String(Date.now()));
     dialog.current.close();
     window.dispatchEvent(new Event("mully:tas-closed"));
@@ -195,7 +195,7 @@ export function TakeAShotModal({ openSignal, trigger = "manual", onClosed }: { o
         setPhone(""); setSmsOk(false); setError("");
         setStep("ask");
       },
-      onClose: () => closeRef.current(),
+      onClose: () => closeRef.current("keep_shopping"),
     };
     // The game reads opts.terms when it shows the code, so keep it live.
     Object.defineProperty(opts, "terms", { enumerable: true, get: () => termsRef.current.terms });
@@ -236,7 +236,12 @@ export function TakeAShotModal({ openSignal, trigger = "manual", onClosed }: { o
     const vv = typeof window !== "undefined" ? window.visualViewport : null;
     const el = dialog.current;
     if (!vv || !el) return;
-    const update = () => el.style.setProperty("--tas-kb", `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+    const update = () => {
+      // Set on the modal itself: the sheets read --tas-kb from .tas__modal.
+      const modal = el.querySelector<HTMLElement>(".tas__modal");
+      if (!modal) return;
+      modal.style.setProperty("--tas-kb", `${keyboardInset(modal.getBoundingClientRect().bottom, vv.offsetTop, vv.height)}px`);
+    };
     vv.addEventListener("resize", update); vv.addEventListener("scroll", update);
     update();
     return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
@@ -403,11 +408,16 @@ export function TakeAShotModal({ openSignal, trigger = "manual", onClosed }: { o
     void navigator.clipboard?.writeText(code).then(() => { b.textContent = "Copied"; });
   };
   return <dialog ref={dialog} className="tas" aria-labelledby="tas-title"
-    onCancel={(e) => { e.preventDefault(); close(); }}
+    onCancel={(e) => { e.preventDefault(); close("escape"); }}
     onClose={() => { previousFocus.current?.focus({ preventScroll: true }); onClosed?.(); }}
-    onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+    onClick={(e) => {
+      if (e.target !== e.currentTarget) return;
+      // On the email and phone steps an outside tap only dismisses the keyboard.
+      if (backdropCloses(ctx.current.step)) close("backdrop");
+      else if (document.activeElement instanceof HTMLElement && dialog.current?.contains(document.activeElement)) document.activeElement.blur();
+    }}>
     <div className="tas__modal" data-step={step} onScroll={(e) => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0; }}>
-      <button className="tas__close" type="button" aria-label="Close" onClick={close}>×</button>
+      <button className="tas__close" type="button" aria-label="Close" onClick={() => close("x")}>×</button>
       <header className="tas__head">
         <h2 className="tas__h1" id="tas-title" tabIndex={-1} data-step-focus={step === "play" ? "" : undefined}>Take a shot at {MAX_PERCENT}% off.</h2>
         <p className="tas__tag">{FLOOR_PERCENT.email}% just for playing</p>
@@ -449,7 +459,7 @@ export function TakeAShotModal({ openSignal, trigger = "manual", onClosed }: { o
               <button className="tas__copy" type="button" onClick={copy(claim.code)}>Copy</button>
             </div>
           </> : <p className="tas__sub">One game per person. We sent your code to the email you played with.</p>}
-          <button className="tas__btn" type="button" onClick={() => { if (claim) saveShopReward({ code: claim.code, percent: claim.pct, expiresAt: claim.expiresAt }); close(); }}>Keep shopping</button>
+          <button className="tas__btn" type="button" onClick={() => { if (claim) saveShopReward({ code: claim.code, percent: claim.pct, expiresAt: claim.expiresAt }); close("keep_shopping"); }}>Keep shopping</button>
         </div>
       </section>}
 

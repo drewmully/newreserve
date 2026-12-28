@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAPS, deviceFor, excludedPath, exitIntentReady, isEmailOrSmsVisit, isPaidSocial, klaviyoCookieKnown,
+  CAPS, backdropCloses, deviceFor, excludedPath, exitIntentReady, isEmailOrSmsVisit, isPaidSocial, keyboardInset, klaviyoCookieKnown,
   launcherVisible, pageKindFor, pageTypeFor, suppressReason, timedTrigger, type SuppressInput,
 } from "@/lib/takeAShot/popupRules";
 import { takeAShotRedemption } from "@/lib/takeAShot/redemption";
@@ -187,5 +187,24 @@ describe("reserve renewal price", () => {
   it("writes the renewal line, with or without a price", () => {
     expect(renewalLine("$250")).toBe("Reserve renewals bill at the regular $250 quarterly price.");
     expect(renewalLine(null)).toBe("Reserve renewals bill at the regular quarterly price.");
+  });
+});
+
+describe("modal backdrop and keyboard", () => {
+  it("a backdrop tap closes only off the email and phone steps", () => {
+    for (const step of ["play", "game", "existing"]) expect(backdropCloses(step), step).toBe(true);
+    for (const step of ["email", "ask"]) expect(backdropCloses(step), step).toBe(false);
+  });
+  it("keyboardInset is how far the modal bottom sits below the visible viewport", () => {
+    // Phone, full-height modal: 664 tall, 336px keyboard.
+    expect(keyboardInset(664, 0, 328)).toBe(336);
+    // iPad portrait: modal centered, bottom at 1007 of 1194; 400px keyboard leaves 794 visible.
+    expect(keyboardInset(1007, 0, 794)).toBe(213);
+    // iOS panned the visual viewport down 120px to show the input.
+    expect(keyboardInset(1007, 120, 794)).toBe(93);
+    // No keyboard, or the modal ends above it.
+    expect(keyboardInset(664, 0, 664)).toBe(0);
+    expect(keyboardInset(600, 0, 794)).toBe(0);
+    expect(keyboardInset(700.4, 0, 400)).toBe(300);
   });
 });
