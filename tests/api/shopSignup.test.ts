@@ -114,3 +114,21 @@ describe("shop consent capture",()=>{
     expect(normalizeSignupPhone("call me")).toBeNull();
   });
 });
+describe("spring-preseason source",()=>{
+  it("accepts only its spring interest, gets no reward, and lands Klaviyo on /",async()=>{
+    const base={stage:"email",email:"spring@example.com",consent:true,source:"spring-preseason"};
+    expect((await POST(req({...base,interest:"gifts"}))).status).toBe(400);
+    const r=await POST(req({...base,interest:"spring"}));
+    const body=await r.json();
+    expect(body.ok).toBe(true);expect(body).not.toHaveProperty("reward");
+    const path=store.writes.find(w=>/^shop_marketing_leads\/[^/]+$/.test(w.path))!.path;
+    const doc=store.docs.get(path)!;
+    expect(doc).toMatchObject({source:"spring-preseason",interest:"spring",emailConsent:{source:"spring-preseason",text:EMAIL_CONSENT}});
+    const {email:stage}=buildStageInputs("shop_marketing_leads",path.split("/")[1],doc);
+    expect(stage!.source).toBe("spring-preseason");
+    expect(stage!.properties).toMatchObject({mully_signup_landing_path:"/",mully_interest:"spring"});
+    expect(stage!.properties).not.toHaveProperty("mully_reward_code");
+    const gift=buildStageInputs("shop_marketing_leads","g",{email:"g@example.com",source:"gift-reminders",interest:"gifts",emailConsent:{granted:true,source:"gift-reminders"}});
+    expect(gift.email!.properties).toMatchObject({mully_signup_landing_path:"/shop/gifts"});
+  });
+});

@@ -50,6 +50,9 @@ const VALID_EVENTS = new Set([
   "reveal_cta_clicked",
   "reserve_added_to_cart",
   "newsletter_signup",
+  // Spring Reserve pre-season section (home and /subscription).
+  "spring_preseason_view",
+  "spring_preseason_cta_click",
   "first_order_shipping_revealed",
   // Pro Shop funnel — for the dashboard shop tab + /shop/* public pages
   "proshop_view",

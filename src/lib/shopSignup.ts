@@ -10,7 +10,10 @@ export const SHOP_INTERESTS = [
  * popup, keeps using SHOP_INTERESTS.
  */
 export const SHOP_SIGNUP_SOURCES = {
-  "gift-reminders": { interest: "gifts" },
+  "gift-reminders": { interest: "gifts", landingPath: "/shop/gifts" },
+  // Spring Reserve pre-season first look (src/lib/springPreseason.ts). No
+  // reward code. No Klaviyo flow triggers on this source yet.
+  "spring-preseason": { interest: "spring", landingPath: "/" },
 } as const;
 export type ShopSignupSource = "shop-edit-popup" | keyof typeof SHOP_SIGNUP_SOURCES;
 export function shopSignupSource(raw: unknown): ShopSignupSource {

@@ -26,7 +26,7 @@
  * quiz already lives on the page.
  */
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { trackEvent } from "@/lib/tracking";
 import { captureAttributionFromUrl } from "@/lib/attribution";
 import { GlassHeader } from "@/app/components/ClientComponents";
@@ -38,7 +38,7 @@ import {
 import { ConsultLPBody } from "./ConsultLPBody";
 import { ShopOutfitGuide } from "@/app/lp/_shared/ShopOutfitGuide";
 
-export default function ConsultQuizFirstClient() {
+export default function ConsultQuizFirstClient({ afterQuiz }: { afterQuiz?: ReactNode } = {}) {
   useEffect(() => {
     captureAttributionFromUrl();
     // Same event as the modal-quiz arm so top-of-funnel aggregates cleanly,
@@ -99,6 +99,9 @@ export default function ConsultQuizFirstClient() {
           the hero, so we only want the "Back to the quiz" nudge to appear
           if the user has scrolled past the quiz entirely. */}
       <StickyRevealSentinel />
+
+      {/* Optional seasonal slot (the /subscription Spring pre-season section). */}
+      {afterQuiz}
 
       {/* Shared below-hero body — identical to the modal arm so the two
           A/B arms don't drift on reviews, proof, "Have a guy",
