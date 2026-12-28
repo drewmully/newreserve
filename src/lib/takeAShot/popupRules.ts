@@ -293,3 +293,11 @@ export function backdropCloses(step: string): boolean {
 export function keyboardInset(modalBottom: number, viewportOffsetTop: number, viewportHeight: number): number {
   return Math.max(0, Math.round(modalBottom - (viewportOffsetTop + viewportHeight)));
 }
+
+/**
+ * With the keyboard up, the raised sheet may not rise above this line (px
+ * from the modal top): below the header row and the close button, plus a gap.
+ */
+export function sheetTopLimit(headBottom: number, closeBottom: number, gap = 6): number {
+  return Math.ceil(Math.max(0, headBottom, closeBottom) + gap);
+}
