@@ -124,7 +124,7 @@ describe("/returns token flow", () => {
   it("lookup copy explains the unworn-with-tags rule and the subscription schedule", () => {
     render(<ReturnsPage />);
     expect(screen.getByText(/unworn, unwashed items with tags attached, for both Pro Shop and Reserve orders/)).toBeInTheDocument();
-    expect(screen.getByText(/refunded if you start the return within 14 days of delivery, and receive store credit from day 15 to day 30/)).toBeInTheDocument();
+    expect(screen.getByText(/Returns are issued as store credit for use at MyMully.com\/shop, less a \$15 shipping fee/)).toBeInTheDocument();
   });
 
   it("shows store-credit copy for a subscription item past day 14", async () => {
@@ -155,6 +155,6 @@ describe("/returns token flow", () => {
     await lookUp();
     expect(screen.getByTestId("resolution-91")).toHaveTextContent("Refund to original payment");
     expect(screen.getByTestId("resolution-93")).toHaveTextContent("Store credit");
-    expect(screen.getByText("Estimated refund and store credit")).toBeInTheDocument();
+    expect(screen.getByText("Estimated return value")).toBeInTheDocument();
   });
 });

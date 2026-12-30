@@ -8,7 +8,10 @@ import { ShopPageShell } from "../shop/components/ShopPageShell";
 import {
   RESOLUTION_LABELS,
   RETURN_REASONS,
+  RETURN_POLICY_SUMMARY,
   RETURN_RULES,
+  STORE_CREDIT_POLICY_EFFECTIVE_LABEL,
+  isNoCostReason,
   type OrderReturnType,
   type ReturnResolution,
 } from "@/lib/returns/policy";
@@ -60,7 +63,8 @@ function summarizeResolutions(list: Array<ReturnResolution | "mixed" | null | un
 const SUMMARY_LABELS: Record<ResolutionSummary, { short: string; title: string }> = {
   refund_original_payment: { short: "refund", title: "Estimated refund" },
   store_credit: { short: "store credit", title: "Estimated store credit" },
-  mixed: { short: "refund and store credit", title: "Estimated refund and store credit" },
+  replacement_or_refund: { short: "replacement or refund", title: "Replacement or refund value" },
+  mixed: { short: "return value", title: "Estimated return value" },
 };
 
 interface OrderData {
@@ -72,6 +76,8 @@ interface OrderData {
   returnToken: string;
   orderType?: OrderReturnType;
   policy?: OrderPolicy;
+  /** Order was placed on or after the store-credit effective date. */
+  storeCreditTerms?: boolean;
   /** Return shipping fee computed server-side. */
   returnShippingCost?: number;
 }
@@ -413,9 +419,21 @@ function ReturnsContent() {
     }
   }
 
-  /* ── Shipping cost by tier ── */
+  /* ── Shipping cost ── */
+
+  const storeCreditTerms = order?.storeCreditTerms === true;
+
+  /** Damaged, defective and wrong items cost nothing under the current terms. */
+  function isNoCostSelection(lineItemId: string): boolean {
+    return storeCreditTerms && isNoCostReason(selections.get(lineItemId)?.reason ?? "");
+  }
+
+  function resolutionFor(item: ReturnableItem): ReturnResolution | null | undefined {
+    return isNoCostSelection(item.lineItemId) ? "replacement_or_refund" : item.resolution;
+  }
 
   function shippingCost(): number {
+    if (selectedItems.length > 0 && selectedItems.every((s) => isNoCostSelection(s.lineItemId))) return 0;
     // Server-computed fee from lookup (what create will actually charge).
     if (typeof order?.returnShippingCost === "number") return order.returnShippingCost;
     if (tier === "member" || tier === "black") return 0;
@@ -430,13 +448,20 @@ function ReturnsContent() {
         (selectedItems.length > 0
           ? selectedItems.map((sel) => order.items.find((it) => it.lineItemId === sel.lineItemId))
           : order.items.filter((it) => it.returnableQty > 0 && !it.isFinalSale)
-        ).map((it) => it?.resolution),
+        ).map((it) => (it ? resolutionFor(it) : it)),
       )
     : "store_credit";
   const resolutionSummary: ResolutionSummary = confirmation?.resolution ?? selectedResolution;
   const isRefund = resolutionSummary === "refund_original_payment";
-  const hasRefund = resolutionSummary !== "store_credit";
-  const hasCredit = resolutionSummary !== "refund_original_payment";
+  const resolutions = selectedItems.map((sel) => {
+    const item = order?.items.find((it) => it.lineItemId === sel.lineItemId);
+    return item ? resolutionFor(item) : null;
+  });
+  const hasRefund = !storeCreditTerms && resolutionSummary !== "store_credit";
+  const hasCredit = storeCreditTerms
+    ? resolutions.includes("store_credit")
+    : resolutionSummary !== "refund_original_payment";
+  const hasNoCost = resolutions.includes("replacement_or_refund");
   const creditLabel = SUMMARY_LABELS[resolutionSummary].short;
 
   function netCredit(): number {
@@ -485,7 +510,9 @@ function ReturnsContent() {
                 <p className="text-sm text-charcoal/60 max-w-md mx-auto leading-relaxed">
                   Enter your order details below and we&rsquo;ll pull up your items.
                   Returns are accepted within 30 days of delivery for unworn, unwashed items with tags attached, for both Pro Shop and Reserve orders.
-                  Pro Shop items are refunded to your original payment method. Reserve items are refunded if you start the return within 14 days of delivery, and receive store credit from day 15 to day 30.
+                  {" "}{RETURN_POLICY_SUMMARY}
+                  {" "}Orders placed before {STORE_CREDIT_POLICY_EFFECTIVE_LABEL} keep the{" "}
+                  <Link href="/policies/refund" className="underline">earlier terms</Link>.{" "}
                   Final sale items can&rsquo;t be returned.
                 </p>
               </div>
@@ -695,12 +722,12 @@ function ReturnsContent() {
                               {ineligibleLabel(item)}
                             </span>
                           )}
-                          {isEligible && item.resolution && (
+                          {isEligible && resolutionFor(item) && (
                             <span
                               data-testid={`resolution-${item.lineItemId}`}
                               className="block text-[11px] text-forest mt-1"
                             >
-                              {RESOLUTION_LABELS[item.resolution]}
+                              {RESOLUTION_LABELS[resolutionFor(item)!]}
                             </span>
                           )}
                         </div>
@@ -821,8 +848,8 @@ function ReturnsContent() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-obsidian">{item.title}</p>
                         <p className="text-xs text-charcoal/40">{item.variantTitle} &middot; Qty {sel.quantity}</p>
-                        {item.resolution && (
-                          <p className="text-[11px] text-forest mt-0.5">{RESOLUTION_LABELS[item.resolution]}</p>
+                        {resolutionFor(item) && (
+                          <p className="text-[11px] text-forest mt-0.5">{RESOLUTION_LABELS[resolutionFor(item)!]}</p>
                         )}
                       </div>
                       <span className="text-sm font-medium text-obsidian shrink-0">
@@ -858,8 +885,10 @@ function ReturnsContent() {
                 <p className="text-xs text-charcoal/50 leading-relaxed">
                   Items must be unworn and unwashed with tags attached.{" "}
                   {hasRefund && <>Refunds go to your original payment method once we receive and inspect your items.{" "}</>}
-                  {hasCredit && <>Store credit is applied to your Mully Pro Shop account once we receive and inspect your items.{" "}</>}
-                  {resolutionSummary === "mixed" && <>Any return shipping fee comes off the refund first.{" "}</>}
+                  {hasCredit && !storeCreditTerms && <>Store credit is applied to your Mully Pro Shop account once we receive and inspect your items.{" "}</>}
+                  {hasCredit && storeCreditTerms && <>Store credit for use at MyMully.com/shop is issued once we receive and inspect your items. Refunds to your original payment method are reviewed case by case: email info@mymully.com.{" "}</>}
+                  {hasNoCost && <>Damaged, defective or wrong items are replaced or refunded at no cost.{" "}</>}
+                  {hasRefund && resolutionSummary === "mixed" && <>Any return shipping fee comes off the refund first.{" "}</>}
                   You&rsquo;ll receive an email confirmation.
                 </p>
               </div>
@@ -924,7 +953,13 @@ function ReturnsContent() {
                     "We review your return request",
                     "You receive a prepaid shipping label via email",
                     "Drop off your package at the carrier",
-                    isRefund
+                    storeCreditTerms
+                      ? hasCredit
+                        ? hasNoCost
+                          ? "Once we inspect your items, we issue store credit and replace or refund damaged, defective or wrong items"
+                          : "Store credit for MyMully.com/shop is issued once we inspect your items"
+                        : "We replace or refund your items at no cost once we inspect them"
+                      : isRefund
                       ? "Your refund is issued to your original payment method once we inspect your items"
                       : hasRefund
                         ? "Refund items go back to your original payment method and store credit items are credited once we inspect them"

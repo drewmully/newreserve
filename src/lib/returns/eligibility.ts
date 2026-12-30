@@ -8,10 +8,11 @@
  * 1000-point single-query cost limit).
  */
 import {
-  RETURN_RULES,
   classifyOrder,
   resolutionAt,
   returnDeadline,
+  rulesFor,
+  usesStoreCreditTerms,
   type OrderReturnType,
   type ReturnResolution,
   type ReturnRules,
@@ -202,6 +203,8 @@ export interface OrderEligibility {
   createdAt: string;
   orderType: OrderReturnType;
   rules: ReturnRules;
+  /** Order was placed on or after the store-credit effective date. */
+  storeCreditTerms: boolean;
   lines: LineEligibility[];
   /** At least one successful fulfillment exists. */
   hasFulfillments: boolean;
@@ -218,7 +221,7 @@ export function computeEligibility(order: RawOrder, now: Date = new Date()): Ord
       hasSellingPlan: Boolean(li.sellingPlan?.sellingPlanId),
     })),
   });
-  const rules = RETURN_RULES[orderType];
+  const rules = rulesFor(orderType, order.createdAt);
 
   // Quantity already in an active return, by fulfillment line item and by line.
   const returnedByFli: Record<string, number> = {};
@@ -313,6 +316,7 @@ export function computeEligibility(order: RawOrder, now: Date = new Date()): Ord
     createdAt: order.createdAt,
     orderType,
     rules,
+    storeCreditTerms: usesStoreCreditTerms(order.createdAt),
     lines,
     hasFulfillments: successful.length > 0,
     allFulfillmentsOutsideWindow:

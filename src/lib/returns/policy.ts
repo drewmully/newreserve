@@ -13,7 +13,7 @@
 
 export type OrderReturnType = "pro_shop" | "subscription";
 
-export type ReturnResolution = "refund_original_payment" | "store_credit";
+export type ReturnResolution = "refund_original_payment" | "store_credit" | "replacement_or_refund";
 
 /**
  * One step of a resolution schedule: returns requested up to and including
@@ -43,36 +43,64 @@ export interface ReturnRules {
   condition: "unworn_with_tags";
 }
 
+/**
+ * Orders placed at or after this moment get the store-credit terms (owner
+ * decision, Dec 30 2026). Earlier orders keep LEGACY_RETURN_RULES and the
+ * tiered return shipping fee. This is the only place the date is set: page
+ * copy, emails and eligibility all derive from it.
+ */
+export const STORE_CREDIT_POLICY_EFFECTIVE_AT = "2027-01-01T00:00:00-05:00";
+
+export const STORE_CREDIT_POLICY_EFFECTIVE_LABEL = new Date(STORE_CREDIT_POLICY_EFFECTIVE_AT).toLocaleDateString(
+  "en-US",
+  { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" }
+);
+
+/** Flat return shipping fee per return request under the store-credit terms. */
+export const STORE_CREDIT_RETURN_FEE = 15;
+
+export const RETURN_POLICY_SUMMARY = `Returns are issued as store credit for use at MyMully.com/shop, less a $${STORE_CREDIT_RETURN_FEE} shipping fee. Refunds to your original payment method are reviewed case by case. Damaged, defective or wrong items are replaced or refunded at no cost.`;
+
+export function usesStoreCreditTerms(orderCreatedAt: string): boolean {
+  return Date.parse(orderCreatedAt) >= Date.parse(STORE_CREDIT_POLICY_EFFECTIVE_AT);
+}
+
+const SHARED_RULES = {
+  windowDays: 30,
+  windowStart: "delivered",
+  exchangeAllowed: true,
+  finalSaleExcluded: true,
+  condition: "unworn_with_tags",
+} as const;
+
+/** Current terms: store credit for the whole window, both order types. */
 export const RETURN_RULES: Record<OrderReturnType, ReturnRules> = {
-  // /policies/refund: 30 days from delivery, unworn/unwashed with tags,
-  // refund to the original payment method, final sale excluded.
-  pro_shop: {
-    windowDays: 30,
-    windowStart: "delivered",
-    resolutionSchedule: [{ throughDay: 30, resolution: "refund_original_payment" }],
-    exchangeAllowed: true,
-    finalSaleExcluded: true,
-    condition: "unworn_with_tags",
-  },
-  // Owner decision (Nov 2026): refund to original payment if requested
-  // within 14 days of delivery, store credit from day 15 through day 30,
-  // closed after day 30. Same condition and final-sale rules as Pro Shop.
+  pro_shop: { ...SHARED_RULES, resolutionSchedule: [{ throughDay: 30, resolution: "store_credit" }] },
+  subscription: { ...SHARED_RULES, resolutionSchedule: [{ throughDay: 30, resolution: "store_credit" }] },
+};
+
+/** Terms for orders placed before STORE_CREDIT_POLICY_EFFECTIVE_AT. */
+export const LEGACY_RETURN_RULES: Record<OrderReturnType, ReturnRules> = {
+  // Refund to the original payment method for the whole window.
+  pro_shop: { ...SHARED_RULES, resolutionSchedule: [{ throughDay: 30, resolution: "refund_original_payment" }] },
+  // Refund within 14 days of delivery, store credit from day 15 through 30.
   subscription: {
-    windowDays: 30,
-    windowStart: "delivered",
+    ...SHARED_RULES,
     resolutionSchedule: [
       { throughDay: 14, resolution: "refund_original_payment" },
       { throughDay: 30, resolution: "store_credit" },
     ],
-    exchangeAllowed: true,
-    finalSaleExcluded: true,
-    condition: "unworn_with_tags",
   },
 };
+
+export function rulesFor(type: OrderReturnType, orderCreatedAt: string): ReturnRules {
+  return (usesStoreCreditTerms(orderCreatedAt) ? RETURN_RULES : LEGACY_RETURN_RULES)[type];
+}
 
 export const RESOLUTION_LABELS: Record<ReturnResolution, string> = {
   refund_original_payment: "Refund to original payment",
   store_credit: "Store credit",
+  replacement_or_refund: "Replacement or refund",
 };
 
 /**
@@ -194,6 +222,7 @@ export const RETURN_REASONS = [
   "Didn't like the fit",
   "Not as described",
   "Damaged or defective",
+  "Wrong item received",
   "Changed my mind",
   "Other",
 ] as const;
@@ -207,6 +236,7 @@ export const RETURN_REASON_MAP: Record<string, string> = {
   "Didn't like the fit": "UNWANTED",
   "Not as described": "NOT_AS_DESCRIBED",
   "Damaged or defective": "DEFECTIVE",
+  "Wrong item received": "WRONG_ITEM",
   "Changed my mind": "UNWANTED",
   Other: "OTHER",
 };
@@ -215,10 +245,32 @@ export function isAllowedReturnReason(reason: unknown): reason is string {
   return typeof reason === "string" && Object.prototype.hasOwnProperty.call(RETURN_REASON_MAP, reason);
 }
 
-/* ── Return shipping fee by tier (unchanged amounts) ── */
+/** Reasons that cost the customer nothing under the store-credit terms. */
+const NO_COST_REASONS = new Set(["Damaged or defective", "Wrong item received"]);
 
+export function isNoCostReason(reason: string): boolean {
+  return NO_COST_REASONS.has(reason);
+}
+
+/* ── Return shipping fee ── */
+
+/** Tiered fee, only for orders placed before the store-credit terms. */
 export function returnShippingCostByTier(tier: string | null | undefined): number {
   if (tier === "member" || tier === "black") return 0;
   if (tier === "access") return 5.95;
   return 9.95;
+}
+
+/**
+ * Fee for one return request. Under the store-credit terms it is flat, and
+ * waived when every item is damaged, defective or wrong.
+ */
+export function returnShippingFee(input: {
+  orderCreatedAt: string;
+  tier: string | null | undefined;
+  reasons?: readonly string[];
+}): number {
+  if (!usesStoreCreditTerms(input.orderCreatedAt)) return returnShippingCostByTier(input.tier);
+  if (input.reasons?.length && input.reasons.every(isNoCostReason)) return 0;
+  return STORE_CREDIT_RETURN_FEE;
 }

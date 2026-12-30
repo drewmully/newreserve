@@ -38,7 +38,7 @@ describe("shop category pages copy", () => {
       expect(page.lede.split(/\s+/).length).toBeLessThanOrEqual(25);
       expect(copy).not.toMatch(/100%|raglan|chin guard/i);
       const ret = page.faqs.find((f) => f.link?.href === "/returns");
-      expect(ret?.a).toBe("Yes. You have 30 days from delivery, and size exchanges are free. Request one on the Returns page and we email a prepaid label.");
+      expect(ret?.a).toBe("Yes. You have 30 days from delivery, and size exchanges are free. Returns are issued as store credit, less a return shipping fee. Start either one on the Returns page and we email a prepaid label.");
       expect(ret?.a).toContain(ret!.link!.text);
       const words = `${page.lede} ${page.about}`.split(/\s+/).length;
       expect(words).toBeGreaterThanOrEqual(60);

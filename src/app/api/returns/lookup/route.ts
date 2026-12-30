@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { loadOrderEligibility } from "@/lib/returns/eligibility";
-import { outsideWindowMessage, returnShippingCostByTier } from "@/lib/returns/policy";
+import { outsideWindowMessage, returnShippingFee } from "@/lib/returns/policy";
 import { returnTokenError, signReturnToken } from "@/lib/returns/token";
 import { resolveReturnTier } from "@/lib/returns/tier";
 
@@ -179,7 +179,8 @@ export async function POST(request: NextRequest) {
         condition: order.rules.condition,
         exchangeAllowed: order.rules.exchangeAllowed,
       },
-      returnShippingCost: returnShippingCostByTier(tier),
+      storeCreditTerms: order.storeCreditTerms,
+      returnShippingCost: returnShippingFee({ orderCreatedAt: order.createdAt, tier }),
     });
   } catch (err) {
     console.error("[returns/lookup]", err);
