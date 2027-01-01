@@ -8,10 +8,12 @@ import {
 import {
   RESOLUTION_LABELS,
   RETURN_REASON_MAP,
+  STORE_CREDIT_RETURN_FEE,
   type ReturnResolution,
   isAllowedReturnReason,
+  isNoCostReason,
   outsideWindowMessage,
-  returnShippingCostByTier,
+  returnShippingFee,
 } from "@/lib/returns/policy";
 import { returnTokenError, verifyReturnToken } from "@/lib/returns/token";
 import { resolveReturnTier } from "@/lib/returns/tier";
@@ -24,7 +26,7 @@ const MAX_QTY = 100;
 
 type ItemResolution = ReturnResolution | "mixed";
 
-function combine(parts: ReturnResolution[]): ItemResolution {
+function combine(parts: ItemResolution[]): ItemResolution {
   return parts.every((r) => r === parts[0]) ? parts[0] : "mixed";
 }
 
@@ -130,6 +132,7 @@ export async function POST(request: NextRequest) {
     let itemsCreditAmount = 0;
     let refundValue = 0;
     let storeCreditValue = 0;
+    let noCostValue = 0;
     const itemResults: Array<{
       lineItemId: string;
       title: string;
@@ -161,7 +164,12 @@ export async function POST(request: NextRequest) {
           "quantity_exceeded"
         );
       }
-      const parts = allocateReturnQuantity(line, item.quantity);
+      // Damaged, defective or wrong items are replaced or refunded at no cost.
+      const noCost = order.storeCreditTerms && isNoCostReason(item.reason);
+      const allocated = allocateReturnQuantity(line, item.quantity);
+      const parts = noCost
+        ? allocated.map((p) => ({ ...p, resolution: "replacement_or_refund" as const }))
+        : allocated;
       if (!parts.length) {
         console.error("[returns/create] allocation failed", token.orderId, item);
         return bad(GENERIC_ERROR, 422, "invalid_items");
@@ -173,11 +181,14 @@ export async function POST(request: NextRequest) {
           fulfillmentLineItemId: p.fulfillmentLineItemId,
           quantity: p.quantity,
           returnReason: RETURN_REASON_MAP[item.reason] ?? "OTHER",
-          customerNote: `${item.reason}. Resolution: ${RESOLUTION_LABELS[p.resolution]}`,
+          customerNote: `${item.reason}. Resolution: ${RESOLUTION_LABELS[p.resolution]}${
+            order.storeCreditTerms && !noCost ? ` (less $${STORE_CREDIT_RETURN_FEE} return shipping per request)` : ""
+          }`,
         });
         const value = line.unitPrice * p.quantity;
         if (p.resolution === "refund_original_payment") refundValue += value;
-        else storeCreditValue += value;
+        else if (p.resolution === "store_credit") storeCreditValue += value;
+        else noCostValue += value;
       }
       itemsCreditAmount += line.unitPrice * item.quantity;
       itemResults.push({
@@ -222,20 +233,20 @@ export async function POST(request: NextRequest) {
     const shopifyReturn = returnRequestData.returnRequest.return;
     console.log("[returns/create] Return requested:", shopifyReturn.id, shopifyReturn.status);
 
-    // 4. Return shipping by tier, computed server-side only.
+    // 4. Return shipping, computed server-side only.
     const tier = await resolveReturnTier(request, order.email);
-    const shippingCost = returnShippingCostByTier(tier);
+    const shippingCost = returnShippingFee({
+      orderCreatedAt: order.createdAt,
+      tier,
+      reasons: items.map((i) => i.reason),
+    });
     const estimatedCreditAmount = Math.max(0, itemsCreditAmount - shippingCost);
     // The flat fee comes off the refund first, then off store credit.
     const feeFromRefund = Math.min(refundValue, shippingCost);
     const estimatedRefundAmount = round2(refundValue - feeFromRefund);
     const estimatedStoreCreditAmount = round2(Math.max(0, storeCreditValue - (shippingCost - feeFromRefund)));
-    const resolution: ItemResolution =
-      refundValue > 0 && storeCreditValue > 0
-        ? "mixed"
-        : refundValue > 0
-          ? "refund_original_payment"
-          : "store_credit";
+    const resolution = combine(itemResults.flatMap((i) => (i.resolution === "mixed" ? ["mixed" as const] : [i.resolution])));
+    const estimatedReplacementValue = round2(noCostValue);
 
     // 5. Confirmation email. Never fails the request.
     try {
@@ -244,12 +255,14 @@ export async function POST(request: NextRequest) {
         returnId: shopifyReturn.id,
         orderName: order.orderName,
         orderType: order.orderType,
+        storeCreditTerms: order.storeCreditTerms,
         items: itemResults,
         itemsCreditAmount,
         shippingCost,
         estimatedCreditAmount,
         estimatedRefundAmount,
         estimatedStoreCreditAmount,
+        estimatedReplacementValue,
       });
     } catch (err) {
       console.error("[returns/create] confirmation email failed:", shopifyReturn.id, err);
@@ -263,6 +276,7 @@ export async function POST(request: NextRequest) {
       estimatedCreditAmount,
       estimatedRefundAmount,
       estimatedStoreCreditAmount,
+      estimatedReplacementValue,
       orderType: order.orderType,
       resolution,
       items: itemResults.map(({ lineItemId, quantity, resolution: r }) => ({ lineItemId, quantity, resolution: r })),

@@ -393,7 +393,7 @@ export function ShopPDPClient({
               selectedVariant?.currentlyNotInStock && !unavailable
                 ? { k: "Restocking", v: <>Est. ships <EstShipDate weeks={product.preOrderEtaWeeks} /></> }
                 : { k: "Mully Fulfillment", v: "Shipping at checkout" },
-              { k: "Easy Returns", v: "30 days from delivery, unworn with tags" },
+              { k: "Easy Returns", v: "30 days from delivery for store credit, less $15 shipping" },
               { k: "Questions", v: "info@mymully.com" },
             ].map((item, i) => (
               <div

@@ -260,7 +260,7 @@ export function giftGuideFaqs(now: Date = new Date()): GiftFaq[] {
       };
   const returns: GiftFaq = {
     q: "Can gifts be returned or exchanged?",
-    a: "Unworn, unwashed pieces with tags attached can be returned within 30 days of delivery, and the refund goes to the original payment method. Size exchanges are free: start one on the Returns page with the order number and email.",
+    a: "Unworn, unwashed pieces with tags attached can be returned within 30 days of delivery, and are issued as store credit for use at MyMully.com/shop, less a $15 shipping fee. Refunds to the original payment method are reviewed case by case. Damaged, defective or wrong items are replaced or refunded at no cost. Size exchanges are free: start one on the Returns page with the order number and email.",
   };
   if (!GIFT_SEASON_LIVE) {
     return [
@@ -271,7 +271,7 @@ export function giftGuideFaqs(now: Date = new Date()): GiftFaq[] {
       shipping,
       {
         q: "What if I am not sure of his size?",
-        a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. Unworn items with tags attached can be returned within 30 days of delivery.",
+        a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. Unworn items with tags attached can be returned within 30 days of delivery for store credit, less a $15 shipping fee.",
       },
       returns,
     ].filter((f): f is GiftFaq => f !== null);
@@ -288,7 +288,7 @@ export function giftGuideFaqs(now: Date = new Date()): GiftFaq[] {
     shipping,
     {
       q: "What if I am not sure of his size?",
-      a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. With Gift a Season you pick his usual sizes. A Mully stylist picks for his fit, and size exchanges are free. For single pieces, unworn items with tags attached can be returned within 30 days of delivery.",
+      a: "Most of the tops we ship this time of year go out in L or XL, and each product page has the brand's size chart. With Gift a Season you pick his usual sizes. A Mully stylist picks for his fit, and size exchanges are free. For single pieces, unworn items with tags attached can be returned within 30 days of delivery for store credit, less a $15 shipping fee.",
     },
     returns,
   ].filter((f): f is GiftFaq => f !== null);

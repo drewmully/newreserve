@@ -1,4 +1,9 @@
 import { canonical } from "@/lib/seo";
+import {
+  RETURN_POLICY_SUMMARY,
+  STORE_CREDIT_POLICY_EFFECTIVE_LABEL,
+  STORE_CREDIT_RETURN_FEE,
+} from "@/lib/returns/policy";
 
 export const metadata = {
   title: "Returns and Refund Policy | Mully",
@@ -13,7 +18,7 @@ export const metadata = {
 export default function RefundPolicyPage() {
   return (
     <article>
-      <PolicyHeader title="Refund Policy" updated="November 16, 2026" />
+      <PolicyHeader title="Refund Policy" updated={STORE_CREDIT_POLICY_EFFECTIVE_LABEL} />
 
       <div className="policy-prose">
         <p>
@@ -28,24 +33,26 @@ export default function RefundPolicyPage() {
           To start a return, go to our <a href="/returns">Returns page</a> and look up your order with your order number and email. If you can&rsquo;t complete it there, email <a href="mailto:info@mymully.com">info@mymully.com</a> with your order number and reason for return.
         </p>
 
-        <h2>Return Shipping</h2>
-        <ul>
-          <li><strong>Reserve Member &amp; Black tier:</strong> Free return shipping via prepaid label.</li>
-          <li><strong>Reserve Access tier:</strong> Flat-rate $5.95 return shipping, deducted from your refund or store credit.</li>
-          <li><strong>Free tier:</strong> Flat-rate $9.95 return shipping, deducted from your refund or store credit.</li>
-        </ul>
-
-        <h2>Refunds</h2>
+        <h2>Store Credit and Refunds</h2>
         <p>
-          How you&rsquo;re paid back depends on what you ordered and when you start the return:
+          For orders placed on or after <strong>{STORE_CREDIT_POLICY_EFFECTIVE_LABEL}</strong>:
         </p>
+        <p>{RETURN_POLICY_SUMMARY}</p>
+        <ul>
+          <li>The ${STORE_CREDIT_RETURN_FEE} shipping fee is deducted from your store credit and applies to all membership tiers.</li>
+          <li>To ask for a refund to your original payment method, email <a href="mailto:info@mymully.com">info@mymully.com</a> with your order number.</li>
+          <li>Size exchanges are free.</li>
+        </ul>
+        <p>
+          Once we receive and inspect your return, we&rsquo;ll process it within <strong>5&ndash;7 business days</strong>. You&rsquo;ll receive an email confirmation when it has been processed.
+        </p>
+
+        <h2>Orders Placed Before {STORE_CREDIT_POLICY_EFFECTIVE_LABEL}</h2>
         <ul>
           <li><strong>Mully Pro Shop orders:</strong> Refund to your original payment method for returns started within 30 days of delivery.</li>
           <li><strong>Mully Reserve orders:</strong> Refund to your original payment method if you start the return within 14 days of delivery. From day 15 through day 30 after delivery, returns are issued as store credit to your Mully Pro Shop account.</li>
+          <li><strong>Return shipping:</strong> Free for Reserve Member and Black tiers, $5.95 for the Reserve Access tier and $9.95 for the Free tier, deducted from your refund or store credit.</li>
         </ul>
-        <p>
-          Once we receive and inspect your return, we&rsquo;ll process your refund or store credit within <strong>5&ndash;7 business days</strong>. You&rsquo;ll receive an email confirmation when it has been processed.
-        </p>
 
         <h2>Exchanges</h2>
         <p>
@@ -60,9 +67,9 @@ export default function RefundPolicyPage() {
           <li>Gift cards</li>
         </ul>
 
-        <h2>Damaged or Defective Items</h2>
+        <h2>Damaged, Defective or Wrong Items</h2>
         <p>
-          If your item arrives damaged or defective, contact us within <strong>7 days of delivery</strong> with photos and your order number. We&rsquo;ll send a replacement or issue a full refund at no additional cost to you.
+          If your item arrives damaged or defective, or you receive the wrong item, contact us within <strong>7 days of delivery</strong> with photos and your order number. We&rsquo;ll replace it or refund it at no cost to you.
         </p>
 
         <h2>Membership Cancellations</h2>

@@ -1,7 +1,7 @@
 import { absoluteImageUrl } from "./variantPhotoOverrides";
 import type { ShopifyProduct, ShopifyProductVariant } from "./shopify";
 import { SITE_URL } from "./seo";
-import { RETURN_RULES } from "./returns/policy";
+import { RETURN_RULES, STORE_CREDIT_RETURN_FEE } from "./returns/policy";
 
 const plain = (html = "") => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 const numericId = (gid: string) => gid.split("/").pop() || gid;
@@ -41,8 +41,7 @@ export function validGtin(barcode?: string | null): string | undefined {
 
 /**
  * Return policy taken from the same rules /returns and /policies/refund use
- * (src/lib/returns/policy.ts). Return fees are omitted on purpose: they vary
- * by membership tier and are pending an owner decision.
+ * (src/lib/returns/policy.ts): store credit, less a flat return shipping fee.
  */
 function returnPolicy() {
   return {
@@ -51,6 +50,9 @@ function returnPolicy() {
     returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
     merchantReturnDays: RETURN_RULES.pro_shop.windowDays,
     returnMethod: "https://schema.org/ReturnByMail",
+    refundType: "https://schema.org/StoreCreditRefund",
+    returnFees: "https://schema.org/ReturnShippingFees",
+    returnShippingFeesAmount: { "@type": "MonetaryAmount", value: STORE_CREDIT_RETURN_FEE, currency: "USD" },
   };
 }
 

@@ -80,7 +80,7 @@ export const SHOP_CATEGORY_PAGES: Record<"vests" | "quarter-zips", ShopCategoryP
       },
       {
         q: "Can I return or exchange it if the size is wrong?",
-        a: "Yes. You have 30 days from delivery, and size exchanges are free. Request one on the Returns page and we email a prepaid label.",
+        a: "Yes. You have 30 days from delivery, and size exchanges are free. Returns are issued as store credit, less a return shipping fee. Start either one on the Returns page and we email a prepaid label.",
         link: { text: "Returns page", href: "/returns" },
       },
     ],
@@ -120,7 +120,7 @@ export const SHOP_CATEGORY_PAGES: Record<"vests" | "quarter-zips", ShopCategoryP
       },
       {
         q: "Can I return or exchange it if the size is wrong?",
-        a: "Yes. You have 30 days from delivery, and size exchanges are free. Request one on the Returns page and we email a prepaid label.",
+        a: "Yes. You have 30 days from delivery, and size exchanges are free. Returns are issued as store credit, less a return shipping fee. Start either one on the Returns page and we email a prepaid label.",
         link: { text: "Returns page", href: "/returns" },
       },
     ],

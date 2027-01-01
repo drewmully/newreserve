@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   RETURN_REASON_MAP,
   RETURN_REASONS,
+  LEGACY_RETURN_RULES,
   RETURN_RULES,
+  STORE_CREDIT_POLICY_EFFECTIVE_AT,
+  STORE_CREDIT_POLICY_EFFECTIVE_LABEL,
+  returnShippingFee,
+  rulesFor,
   UNKNOWN_DELIVERY_TRANSIT_BUFFER_DAYS,
   classifyOrder,
   isAllowedReturnReason,
@@ -33,9 +38,32 @@ describe("returns policy: order classification", () => {
   });
 });
 
+describe("returns policy: store-credit effective date", () => {
+  const boundary = Date.parse(STORE_CREDIT_POLICY_EFFECTIVE_AT);
+
+  it("switches terms by order date, at midnight Eastern", () => {
+    expect(STORE_CREDIT_POLICY_EFFECTIVE_LABEL).toBe("January 1, 2027");
+    expect(rulesFor("pro_shop", at(boundary - 1))).toBe(LEGACY_RETURN_RULES.pro_shop);
+    expect(rulesFor("pro_shop", at(boundary))).toBe(RETURN_RULES.pro_shop);
+    for (const type of ["pro_shop", "subscription"] as const) {
+      expect(RETURN_RULES[type].resolutionSchedule).toEqual([{ throughDay: 30, resolution: "store_credit" }]);
+    }
+  });
+
+  it("charges a flat $15 to every tier, waived only when all items are damaged or wrong", () => {
+    const orderCreatedAt = at(boundary);
+    for (const tier of ["free", "access", "member", "black"]) {
+      expect(returnShippingFee({ orderCreatedAt, tier })).toBe(15);
+    }
+    expect(returnShippingFee({ orderCreatedAt, tier: "free", reasons: ["Damaged or defective", "Wrong item received"] })).toBe(0);
+    expect(returnShippingFee({ orderCreatedAt, tier: "free", reasons: ["Damaged or defective", "Too small"] })).toBe(15);
+    expect(returnShippingFee({ orderCreatedAt: at(boundary - 1), tier: "access", reasons: ["Too small"] })).toBe(5.95);
+  });
+});
+
 describe("returns policy: per-type rules", () => {
   it("Pro Shop: 30 days from delivery, refund to original payment, unworn with tags", () => {
-    expect(RETURN_RULES.pro_shop).toMatchObject({
+    expect(LEGACY_RETURN_RULES.pro_shop).toMatchObject({
       windowDays: 30,
       windowStart: "delivered",
       resolutionSchedule: [{ throughDay: 30, resolution: "refund_original_payment" }],
@@ -45,7 +73,7 @@ describe("returns policy: per-type rules", () => {
     });
   });
   it("Subscription: refund through day 14, store credit days 15-30, unworn with tags", () => {
-    expect(RETURN_RULES.subscription).toMatchObject({
+    expect(LEGACY_RETURN_RULES.subscription).toMatchObject({
       windowDays: 30,
       windowStart: "delivered",
       resolutionSchedule: [
@@ -56,11 +84,11 @@ describe("returns policy: per-type rules", () => {
       exchangeAllowed: true,
       finalSaleExcluded: true,
     });
-    expect("pendingOwnerDecision" in RETURN_RULES.subscription).toBe(false);
+    expect("pendingOwnerDecision" in LEGACY_RETURN_RULES.subscription).toBe(false);
   });
   it("resolutionAt: subscription day 14/15/30/31 and Pro Shop", () => {
     const at = (days: number, type: "pro_shop" | "subscription" = "subscription") =>
-      resolutionAt({ deliveredAt: new Date(Date.UTC(2026, 9, 1)).toISOString(), createdAt: "2026-09-28T00:00:00Z" }, RETURN_RULES[type], new Date(Date.UTC(2026, 9, 1) + days * 86_400_000))?.resolution ?? null;
+      resolutionAt({ deliveredAt: new Date(Date.UTC(2026, 9, 1)).toISOString(), createdAt: "2026-09-28T00:00:00Z" }, LEGACY_RETURN_RULES[type], new Date(Date.UTC(2026, 9, 1) + days * 86_400_000))?.resolution ?? null;
     expect(at(0)).toBe("refund_original_payment");
     expect(at(14)).toBe("refund_original_payment");
     expect(at(14.01)).toBe("store_credit");
@@ -73,12 +101,12 @@ describe("returns policy: per-type rules", () => {
     expect(at(31, "pro_shop")).toBeNull();
   });
   it("out-of-window copy mentions 30 days from delivery", () => {
-    expect(outsideWindowMessage(RETURN_RULES.pro_shop)).toContain("30 days from delivery");
+    expect(outsideWindowMessage(LEGACY_RETURN_RULES.pro_shop)).toContain("30 days from delivery");
   });
 });
 
 describe("returns policy: delivery-based window", () => {
-  const rules = RETURN_RULES.pro_shop;
+  const rules = LEGACY_RETURN_RULES.pro_shop;
   const delivered = NOW.getTime() - 5 * DAY;
 
   it("starts at the Shopify delivered date", () => {

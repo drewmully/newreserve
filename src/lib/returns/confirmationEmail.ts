@@ -13,6 +13,7 @@ export interface ReturnConfirmationInput {
   returnId: string;
   orderName: string;
   orderType: OrderReturnType;
+  storeCreditTerms: boolean;
   items: Array<{
     title: string;
     variantTitle: string;
@@ -25,12 +26,14 @@ export interface ReturnConfirmationInput {
   estimatedCreditAmount: number;
   estimatedRefundAmount: number;
   estimatedStoreCreditAmount: number;
+  /** Value of damaged, defective or wrong items (store-credit terms only). */
+  estimatedReplacementValue: number;
 }
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 function resolutionLabel(r: ReturnResolution | "mixed"): string {
-  return r === "mixed" ? "Part refund, part store credit" : RESOLUTION_LABELS[r];
+  return r === "mixed" ? "Mixed" : RESOLUTION_LABELS[r];
 }
 
 export function buildReturnConfirmationText(input: ReturnConfirmationInput): { subject: string; text: string } {
@@ -38,16 +41,23 @@ export function buildReturnConfirmationText(input: ReturnConfirmationInput): { s
     const variant = i.variantTitle ? ` (${i.variantTitle})` : "";
     return `- ${i.title}${variant} x ${i.quantity}: ${i.reason}. ${resolutionLabel(i.resolution)}`;
   });
-  const hasRefund = input.estimatedRefundAmount > 0 || input.items.some((i) => i.resolution !== "store_credit");
-  const hasCredit = input.estimatedStoreCreditAmount > 0 || input.items.some((i) => i.resolution !== "refund_original_payment");
+  const includes = (r: ReturnResolution) => input.items.some((i) => i.resolution === r || i.resolution === "mixed");
+  const hasRefund = input.estimatedRefundAmount > 0 || (!input.storeCreditTerms && includes("refund_original_payment"));
+  const hasNoCost = input.estimatedReplacementValue > 0;
+  const hasCredit =
+    input.estimatedStoreCreditAmount > 0 || input.items.some((i) => i.resolution === "store_credit") ||
+    (!input.storeCreditTerms && includes("store_credit"));
 
   const totals: string[] = [];
   if (hasRefund) totals.push(`Estimated refund to original payment: ${money(input.estimatedRefundAmount)}`);
   if (hasCredit) totals.push(`Estimated store credit: ${money(input.estimatedStoreCreditAmount)}`);
+  if (hasNoCost) totals.push(`Replacement or refund at no cost: ${money(input.estimatedReplacementValue)}`);
 
+  const where = input.storeCreditTerms ? "for use at MyMully.com/shop" : "to your Mully Pro Shop account";
   const resolutionLines: string[] = [];
   if (hasRefund) resolutionLines.push("refund your original payment method for refund items");
-  if (hasCredit) resolutionLines.push("add store credit to your Mully Pro Shop account for store credit items");
+  if (hasCredit) resolutionLines.push(`add store credit ${where} for store credit items`);
+  if (hasNoCost) resolutionLines.push("replace or refund damaged, defective or wrong items at no cost");
 
   const text = [
     "Hi there,",
@@ -65,6 +75,9 @@ export function buildReturnConfirmationText(input: ReturnConfirmationInput): { s
     "1. We review your request. You'll get an email from us when it's approved, with your return shipping instructions.",
     "2. Please don't send anything back until you have those instructions. Items must be unworn and unwashed, with tags attached.",
     `3. Once your items arrive and pass inspection, we'll ${resolutionLines.join(" and ")}.`,
+    ...(input.storeCreditTerms && hasCredit
+      ? ["", "Refunds to your original payment method are reviewed case by case. To ask for one, email info@mymully.com."]
+      : []),
     "",
     "Questions? Just reply to this email or write to info@mymully.com and include your order number.",
     "",

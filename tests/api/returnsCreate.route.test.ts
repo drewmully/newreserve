@@ -343,4 +343,47 @@ describe("POST /api/returns/create", () => {
       ]);
     });
   });
+
+  describe("orders placed after the store-credit effective date", () => {
+    const LATER = new Date("2027-02-15T15:00:00.000Z");
+    const newOrder = () =>
+      order({
+        createdAt: daysAgo(14, LATER),
+        lineItems: [line({ id: 91, title: "Club Polo", price: "50.00" }), line({ id: 92, title: "Cap", price: "20.00" })],
+        fulfillments: [
+          fulfillment(1, [{ fli: 501, lineItem: 91 }, { fli: 502, lineItem: 92 }], { createdAt: daysAgo(6, LATER), deliveredAt: daysAgo(3, LATER) }),
+        ],
+      });
+    const submit = async (body: Array<{ lineItemId: string; quantity: number; reason: string }>) => {
+      vi.setSystemTime(LATER);
+      mockShopify(newOrder());
+      const { POST, signReturnToken } = await load();
+      const res = await POST(req({ returnToken: tokenFor(signReturnToken), items: body }));
+      expect(res.status).toBe(200);
+      return res.json();
+    };
+
+    it("issues store credit less $15", async () => {
+      const json = await submit([{ lineItemId: "91", quantity: 1, reason: "Too large" }]);
+      expect(json).toMatchObject({ resolution: "store_credit", shippingCost: 15, estimatedRefundAmount: 0, estimatedStoreCreditAmount: 35 });
+      const mail = mocks.sendPlainText.mock.calls[0][0].text;
+      expect(mail).toContain("Estimated store credit: $35.00");
+      expect(mail).toContain("MyMully.com/shop");
+      expect(mail).toContain("reviewed case by case");
+    });
+
+    it("replaces or refunds damaged items at no cost", async () => {
+      const json = await submit([{ lineItemId: "91", quantity: 1, reason: "Damaged or defective" }]);
+      expect(json).toMatchObject({ resolution: "replacement_or_refund", shippingCost: 0, estimatedStoreCreditAmount: 0, estimatedReplacementValue: 50 });
+      expect(mocks.sendPlainText.mock.calls[0][0].text).not.toContain("store credit");
+    });
+
+    it("takes the fee from store credit when a wrong item is returned with another", async () => {
+      const json = await submit([
+        { lineItemId: "91", quantity: 1, reason: "Wrong item received" },
+        { lineItemId: "92", quantity: 1, reason: "Changed my mind" },
+      ]);
+      expect(json).toMatchObject({ resolution: "mixed", shippingCost: 15, estimatedStoreCreditAmount: 5, estimatedReplacementValue: 50 });
+    });
+  });
 });
